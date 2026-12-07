@@ -1,0 +1,3785 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AutoControl">
+  <meta name="theme-color" content="#0E3B52">
+  <title>AutoControl · SEAT &amp; CUPRA</title>
+
+  <!-- Chart.js y SheetJS (protegidos con comprobación si no hay conexión) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+
+  <style>
+    /* ============================================================
+       1. VARIABLES DE TEMA (MODO OSCURO CUPRA / MODO CLARO)
+       ============================================================ */
+    :root {
+      --bg-app: #0E1318;
+      --bg-card: #161E26;
+      --bg-card-alt: #1E2833;
+      --border: #263340;
+      --text-main: #F2F5F8;
+      --text-muted: #94A3B8;
+      --copper: #C58356;
+      --copper-light: #E3A272;
+      --copper-dark: #A96538;
+      --copper-soft: rgba(197, 131, 86, 0.16);
+      --green: #22C55E;
+      --green-soft: rgba(34, 197, 94, 0.15);
+      --red: #EF4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --blue: #38BDF8;
+      --blue-soft: rgba(56, 189, 248, 0.16);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --electric: #38BDF8;
+      --electric-soft: rgba(56, 189, 248, 0.15);
+      --nav-bg: rgba(14, 19, 24, 0.98);
+      --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.30);
+      --shadow-nav: 0 -6px 20px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --bg-app: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --bg-card-alt: #E2E8F0;
+      --border: #CBD5E1;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --copper: #B46E3F;
+      --copper-light: #C58356;
+      --copper-dark: #8F522B;
+      --copper-soft: rgba(180, 110, 63, 0.13);
+      --green: #16A34A;
+      --green-soft: rgba(22, 163, 74, 0.12);
+      --red: #DC2626;
+      --red-soft: rgba(220, 38, 38, 0.12);
+      --blue: #0284C7;
+      --blue-soft: rgba(2, 132, 199, 0.12);
+      --amber: #D97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --electric: #0284C7;
+      --electric-soft: rgba(2, 132, 199, 0.12);
+      --nav-bg: rgba(255, 255, 255, 0.98);
+      --shadow-card: 0 4px 14px rgba(15, 23, 42, 0.07);
+      --shadow-nav: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      color-scheme: light;
+    }
+
+    /* ============================================================
+       2. RESET Y BASE MÓVIL VERTICAL (360px - 430px)
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.4;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    img { display: block; max-width: 100%; }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-app);
+    }
+
+    /* ============================================================
+       3. CABECERA DUAL SEAT · CUPRA
+       ============================================================ */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      background: linear-gradient(135deg, #0E3B52 0%, #072231 100%);
+      border-bottom: 2px solid #C58356;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
+      padding: max(12px, env(safe-area-inset-top)) 12px 11px;
+      color: #FFFFFF;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .logos-pair {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .logo-svg {
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+    }
+
+    .logo-sep {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 2px;
+    }
+
+    .brand-titles {
+      min-width: 0;
+      line-height: 1.08;
+    }
+
+    .brand-titles h1 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .brand-sub .seat-txt { color: #E2E8F0; }
+    .brand-sub .dot-txt { color: #DF9B6D; margin: 0 2px; }
+    .brand-sub .cupra-txt { color: #DF9B6D; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .closing-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(227, 162, 114, 0.5);
+      color: #FDE8D7;
+      padding: 5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .theme-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #E3A272;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .theme-btn:active { transform: scale(0.94); }
+
+    /* ============================================================
+       4. CONTENIDO PRINCIPAL Y PESTAÑAS (.tab-view)
+       ============================================================ */
+    .app-main {
+      flex: 1;
+      padding: 13px 12px 108px;
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    .stack { display: flex; flex-direction: column; gap: 13px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 9px; }
+
+    /* ============================================================
+       5. TARJETAS, GRIDS, MATRÍCULA SIN CORTE Y FECHAS COMPLETAS
+       ============================================================ */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+    }
+    .card-flush { padding: 0; overflow: hidden; }
+    .card-accent { border-color: var(--copper); }
+
+    .subcard {
+      background-color: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      min-width: 0;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .vehicle-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .eu-plate {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      background: #FFFFFF;
+      color: #0F172A;
+      font-weight: 800;
+      font-size: 11.5px;
+      letter-spacing: 0.05em;
+      line-height: 1;
+    }
+    .eu-plate-band {
+      background: #1D4ED8;
+      color: #FFFFFF;
+      font-size: 8.5px;
+      font-weight: 900;
+      padding: 5px 4px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .eu-plate-num {
+      padding: 4px 8px;
+      white-space: nowrap;
+    }
+
+    .dates-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .date-chip {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      white-space: normal;
+      min-width: 0;
+    }
+    .date-chip-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+    .date-chip-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 2px 0 0;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+    .eyebrow-copper { color: var(--copper); }
+    .title-sm { font-size: 14px; font-weight: 800; margin: 0; color: var(--text-main); }
+    .title-md { font-size: 16px; font-weight: 900; margin: 0; color: var(--text-main); }
+    .kpi-big { font-size: 23px; font-weight: 900; margin: 2px 0 0; color: var(--text-main); line-height: 1.1; }
+    .text-muted { color: var(--text-muted); font-size: 12px; margin: 0; }
+    .text-xs { font-size: 11px; }
+    .text-sm { font-size: 13px; }
+    .font-bold { font-weight: 700; }
+    .font-black { font-weight: 900; }
+    .text-center { text-align: center; }
+
+    .divider {
+      height: 1px;
+      background-color: var(--border);
+      margin: 10px 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-copper { background: var(--copper-soft); color: var(--copper); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 8px 11px; font-size: 11.5px; border-radius: 10px; }
+    .btn-xs { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+
+    .btn-primary { background: var(--copper); color: #FFFFFF; }
+    .btn-amber { background: var(--amber); color: #FFFFFF; }
+    .btn-electric { background: var(--electric); color: #FFFFFF; }
+    .btn-secondary { background: var(--bg-card-alt); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-copper-soft { background: var(--copper-soft); color: var(--copper); border: 1px solid var(--copper); }
+    .btn-green-soft { background: var(--green-soft); color: var(--green); border: 1px solid var(--green); }
+    .btn-red-soft { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
+    .btn-danger { background: var(--red); color: #FFFFFF; }
+    .btn-link { color: var(--copper); font-weight: 800; font-size: 11.5px; text-decoration: underline; padding: 2px 4px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .input {
+      width: 100%;
+      background-color: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 11px;
+      padding: 10px 11px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .input:focus { outline: none; border-color: var(--copper); }
+    .input-sm { padding: 6px 9px; font-size: 12px; border-radius: 9px; width: auto; max-width: 100%; }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .seg-btn {
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .seg-btn.active { background: var(--copper); color: #FFFFFF; }
+    .seg-btn.active-amber { background: var(--amber); color: #FFFFFF; }
+    .seg-btn.active-electric { background: var(--electric); color: #FFFFFF; }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: var(--bg-card-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+      background: linear-gradient(90deg, #A96538, #E3A272);
+    }
+
+    .photo-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--bg-card-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      gap: 4px;
+      color: var(--text-muted);
+    }
+    .photo-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.68);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .bell-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #C58356, #F59E0B);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+    @keyframes bellShake {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(14deg); }
+      30% { transform: rotate(-12deg); }
+      45% { transform: rotate(10deg); }
+      60% { transform: rotate(-8deg); }
+    }
+    .bell-anim { display: inline-block; animation: bellShake 1.8s ease-in-out infinite; transform-origin: top center; }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 215px;
+      margin-top: 10px;
+    }
+
+    /* ============================================================
+       6. NAVEGACIÓN INFERIOR BLINDADA (#bottom-nav)
+       ============================================================ */
+    #bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 9999;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      background-color: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      box-shadow: var(--shadow-nav);
+      padding: 6px 4px max(8px, env(safe-area-inset-bottom));
+    }
+
+    .nav-grid {
+      max-width: 460px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 2px;
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .nav-btn svg { width: 20px; height: 20px; }
+    .nav-btn.active {
+      color: var(--copper);
+      background-color: var(--copper-soft);
+      font-weight: 800;
+    }
+
+    /* ============================================================
+       7. MODALES BLINDADOS (display: none por defecto) Y TOAST
+       ============================================================ */
+    .modal-backdrop {
+      display: none;
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(0, 0, 0, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      pointer-events: auto;
+    }
+    .modal-dialog {
+      width: 100%;
+      max-width: 400px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 17px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .toast {
+      display: none;
+      pointer-events: none;
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10010;
+      background: #0E3B52;
+      border: 1.5px solid #C58356;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 9px 15px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.visible { display: block; }
+
+    .hidden-input { display: none; }
+
+    /* ============================================================
+       8. PANTALLA DE BLOQUEO PIN LOCAL (OCULTA POR DEFECTO)
+       ============================================================ */
+    #pin-lock-screen {
+      display: none;
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50000;
+      background: radial-gradient(circle at 50% 30%, #0E3B52 0%, #071926 65%, #040D14 100%);
+      color: #F2F5F8;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #pin-lock-screen.open {
+      display: flex;
+      pointer-events: auto;
+    }
+    .pin-card {
+      width: 100%;
+      max-width: 310px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .pin-dots {
+      display: flex;
+      gap: 14px;
+      margin: 4px 0;
+    }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #C58356;
+      background: transparent;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    .pin-dot.filled {
+      background: #E3A272;
+      transform: scale(1.1);
+    }
+    .pin-dot.error {
+      border-color: #EF4444;
+      background: #EF4444;
+    }
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 260px;
+    }
+    .pin-key {
+      height: 58px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(197, 131, 86, 0.35);
+      color: #FFFFFF;
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pin-key:active {
+      background: rgba(197, 131, 86, 0.35);
+      transform: scale(0.95);
+    }
+    .pin-key-aux {
+      font-size: 14px;
+      font-weight: 800;
+      color: #E3A272;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .pin-error-msg {
+      min-height: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #FCA5A5;
+      margin: 0;
+      text-align: center;
+    }
+
+    /* ============================================================
+       9. MINI VÍDEO / INTRO ANIMADA DE ARRANQUE (~2.4 SEGUNDOS)
+       ============================================================ */
+    #splash-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #0d324d 0%, #041524 58%, #01080f 100%);
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1), transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #splash-intro.splash-exit {
+      opacity: 0;
+      transform: scale(1.05);
+      pointer-events: none;
+    }
+
+    #splash-intro.splash-hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    .splash-stone {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.46;
+      mix-blend-mode: overlay;
+      pointer-events: none;
+    }
+
+    .splash-glow {
+      position: absolute;
+      width: 290px;
+      height: 290px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(238, 111, 18, 0.42) 0%, rgba(194, 74, 4, 0.16) 44%, rgba(0, 0, 0, 0) 72%);
+      filter: blur(18px);
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.7);
+      animation: splashGlowPulse 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes splashGlowPulse {
+      0% { opacity: 0; transform: scale(0.65); }
+      28% { opacity: 0.95; transform: scale(1.08); }
+      68% { opacity: 0.72; transform: scale(0.98); }
+      100% { opacity: 0.45; transform: scale(1.06); }
+    }
+
+    .splash-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .splash-spark {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FFE2C2 0%, #EE6F12 65%, transparent 100%);
+      box-shadow: 0 0 8px rgba(255, 148, 54, 0.85);
+      opacity: 0;
+      animation: splashSparkFloat 2.4s ease-out forwards;
+    }
+
+    @keyframes splashSparkFloat {
+      0% { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.4); }
+      30% { opacity: 0.9; }
+      80% { opacity: 0.55; }
+      100% { opacity: 0; transform: translate3d(var(--dx, 14px), -54px, 0) scale(1.1); }
+    }
+
+    .splash-stage {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .splash-logo-wrap {
+      position: relative;
+      width: 156px;
+      height: 146px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.82);
+      animation: splashLogoIn 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
+    }
+
+    @keyframes splashLogoIn {
+      0% { opacity: 0; transform: scale(0.82) translateY(8px); filter: brightness(0.7); }
+      65% { opacity: 1; transform: scale(1.03) translateY(0); filter: brightness(1.18); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: brightness(1); }
+    }
+
+    .splash-cupra-svg {
+      width: 154px;
+      height: 142px;
+      overflow: visible;
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 18px rgba(238, 111, 18, 0.35));
+    }
+
+    .splash-shine-beam {
+      transform: translateX(-230px);
+      animation: splashLogoSweep 1.05s cubic-bezier(0.4, 0, 0.2, 1) 0.55s forwards;
+    }
+    .splash-shine-beam-2 {
+      transform: translateX(-250px);
+      animation: splashLogoSweep 0.95s cubic-bezier(0.4, 0, 0.2, 1) 0.92s forwards;
+    }
+
+    @keyframes splashLogoSweep {
+      0% { transform: translateX(-230px); }
+      100% { transform: translateX(250px); }
+    }
+
+    .splash-glint {
+      transform-box: fill-box;
+      transform-origin: center;
+      opacity: 0;
+      transform: scale(0) rotate(0deg);
+    }
+    .splash-glint-1 { animation: splashGlintPop 0.68s ease-in-out 0.95s forwards; }
+    .splash-glint-2 { animation: splashGlintPop 0.65s ease-in-out 1.25s forwards; }
+
+    @keyframes splashGlintPop {
+      0% { opacity: 0; transform: scale(0) rotate(0deg); }
+      40% { opacity: 1; transform: scale(1.2) rotate(35deg); }
+      70% { opacity: 0.85; transform: scale(0.85) rotate(65deg); }
+      100% { opacity: 0; transform: scale(0) rotate(95deg); }
+    }
+
+    .splash-word-wrap {
+      position: relative;
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .splash-word {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 27px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.28em;
+      padding-left: 0.28em;
+      overflow: hidden;
+      animation: splashTracking 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
+    }
+
+    @keyframes splashTracking {
+      0% { letter-spacing: 0.34em; padding-left: 0.34em; }
+      100% { letter-spacing: 0.14em; padding-left: 0.14em; }
+    }
+
+    .splash-word span {
+      display: inline-block;
+      background: linear-gradient(180deg, #FFD39E 0%, #FF9436 42%, #EE6F12 72%, #B84302 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.82));
+      opacity: 0;
+      transform: translateY(14px) scale(0.9);
+      animation: splashLetterIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: calc(0.35s + var(--i) * 0.055s);
+    }
+
+    @keyframes splashLetterIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.9); filter: drop-shadow(0 0 12px rgba(255, 184, 112, 0.9)); }
+      65% { opacity: 1; transform: translateY(-2px) scale(1.04); filter: drop-shadow(0 0 8px rgba(255, 148, 54, 0.55)); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.82)); }
+    }
+
+    .splash-word::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: -45%;
+      width: 38%;
+      height: 140%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 240, 220, 0.72) 50%, transparent 100%);
+      transform: skewX(-22deg);
+      pointer-events: none;
+      opacity: 0;
+      animation: splashTextSweep 0.92s cubic-bezier(0.4, 0, 0.2, 1) 0.92s forwards;
+    }
+
+    @keyframes splashTextSweep {
+      0% { left: -45%; opacity: 0; }
+      18% { opacity: 1; }
+      82% { opacity: 1; }
+      100% { left: 120%; opacity: 0; }
+    }
+
+    .splash-laser {
+      margin-top: 10px;
+      width: 210px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent 0%, #EE6F12 22%, #FFE0B8 50%, #EE6F12 78%, transparent 100%);
+      box-shadow: 0 0 12px rgba(255, 148, 54, 0.9);
+      transform: scaleX(0);
+      opacity: 0;
+      animation: splashLaserDraw 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards;
+    }
+
+    @keyframes splashLaserDraw {
+      0% { transform: scaleX(0); opacity: 0; }
+      35% { transform: scaleX(1); opacity: 1; }
+      75% { transform: scaleX(0.92); opacity: 0.75; }
+      100% { transform: scaleX(0.35); opacity: 0; }
+    }
+
+    .splash-skip-hint {
+      position: absolute;
+      bottom: max(26px, env(safe-area-inset-bottom));
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(226, 232, 240, 0.42);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       PANTALLA DE INTRO ANIMADA (~2.4s) · TOCA PARA SALTAR
+       ============================================================ -->
+  <div id="splash-intro" role="presentation" aria-label="Animación de inicio AutoControl CUPRA">
+    <svg class="splash-stone" aria-hidden="true">
+      <defs>
+        <filter id="stoneMineral" x="0%" y="0%" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.032 0.085" numOctaves="4" seed="7" result="noise"/>
+          <feDiffuseLighting in="noise" lighting-color="#3877a3" surfaceScale="2.6" result="lit">
+            <feDistantLight azimuth="48" elevation="38"/>
+          </feDiffuseLighting>
+        </filter>
+      </defs>
+      <rect width="100%" height="100%" filter="url(#stoneMineral)"/>
+    </svg>
+
+    <div class="splash-glow"></div>
+
+    <div class="splash-particles" aria-hidden="true">
+      <span class="splash-spark" style="left:22%; top:62%; width:3px; height:3px; --dx:16px; animation-delay:0.2s;"></span>
+      <span class="splash-spark" style="left:76%; top:58%; width:4px; height:4px; --dx:-18px; animation-delay:0.35s;"></span>
+      <span class="splash-spark" style="left:36%; top:34%; width:2.5px; height:2.5px; --dx:12px; animation-delay:0.5s;"></span>
+      <span class="splash-spark" style="left:66%; top:32%; width:3px; height:3px; --dx:-14px; animation-delay:0.62s;"></span>
+      <span class="splash-spark" style="left:50%; top:72%; width:3.5px; height:3.5px; --dx:8px; animation-delay:0.45s;"></span>
+      <span class="splash-spark" style="left:18%; top:46%; width:2.5px; height:2.5px; --dx:22px; animation-delay:0.75s;"></span>
+      <span class="splash-spark" style="left:82%; top:44%; width:3px; height:3px; --dx:-20px; animation-delay:0.55s;"></span>
+    </div>
+
+    <div class="splash-stage">
+      <div class="splash-logo-wrap">
+        <svg viewBox="0 0 200 176" class="splash-cupra-svg" aria-label="CUPRA">
+          <defs>
+            <linearGradient id="splashCupraMetal" x1="12%" y1="0%" x2="88%" y2="100%">
+              <stop offset="0%" stop-color="#FFB870"/>
+              <stop offset="32%" stop-color="#EE6F12"/>
+              <stop offset="68%" stop-color="#C24A04"/>
+              <stop offset="100%" stop-color="#FF9436"/>
+            </linearGradient>
+            <linearGradient id="splashCupraBevel" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FFE6C8" stop-opacity="0.88"/>
+              <stop offset="48%" stop-color="#FF9436" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#6B2400" stop-opacity="0.45"/>
+            </linearGradient>
+            <linearGradient id="splashBeamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+              <stop offset="42%" stop-color="#FFE5C4" stop-opacity="0.65"/>
+              <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+              <stop offset="58%" stop-color="#FFE5C4" stop-opacity="0.65"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+            </linearGradient>
+            <clipPath id="splashCupraClip">
+              <path d="M 100 46 L 4 12 L 36 64 L 50 57 L 43 42 L 74 55 L 46 67 Q 41 70 44 76 L 96.5 162 L 98 140 L 76 79 L 100 67 L 124 79 L 102 140 L 103.5 162 L 156 76 Q 159 70 154 67 L 126 55 L 157 42 L 150 57 L 164 64 L 196 12 Z"/>
+            </clipPath>
+          </defs>
+
+          <path d="M 100 46 L 4 12 L 36 64 L 50 57 L 43 42 L 74 55 L 46 67 Q 41 70 44 76 L 96.5 162 L 98 140 L 76 79 L 100 67 L 124 79 L 102 140 L 103.5 162 L 156 76 Q 159 70 154 67 L 126 55 L 157 42 L 150 57 L 164 64 L 196 12 Z"
+                fill="url(#splashCupraMetal)" stroke="#FFC78E" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M 100 46 L 4 12 L 43 42 L 74 55 L 100 58 L 126 55 L 157 42 L 196 12 Z"
+                fill="url(#splashCupraBevel)"/>
+          <g clip-path="url(#splashCupraClip)">
+            <polygon class="splash-shine-beam" points="-50,-20 18,-20 -36,200 -104,200" fill="url(#splashBeamGrad)"/>
+            <polygon class="splash-shine-beam-2" points="-30,-20 6,-20 -48,200 -84,200" fill="url(#splashBeamGrad)" opacity="0.55"/>
+          </g>
+          <g class="splash-glint splash-glint-1">
+            <path d="M 192 14 L 194.2 5 L 196.4 14 L 205 16.2 L 196.4 18.4 L 194.2 27 L 192 18.4 L 183 16.2 Z" fill="#FFF3E0"/>
+          </g>
+          <g class="splash-glint splash-glint-2">
+            <path d="M 98.2 158 L 100 150 L 101.8 158 L 110 159.8 L 101.8 161.6 L 100 170 L 98.2 161.6 L 90 159.8 Z" fill="#FFF3E0"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="splash-word-wrap">
+        <div class="splash-word" aria-label="AUTOCONTROL">
+          <span style="--i:0">A</span><span style="--i:1">U</span><span style="--i:2">T</span><span style="--i:3">O</span><span style="--i:4">C</span><span style="--i:5">O</span><span style="--i:6">N</span><span style="--i:7">T</span><span style="--i:8">R</span><span style="--i:9">O</span><span style="--i:10">L</span>
+        </div>
+        <div class="splash-laser"></div>
+      </div>
+    </div>
+
+    <span class="splash-skip-hint">Toca para continuar</span>
+  </div>
+
+  <!-- ============================================================
+       PANTALLA DE BLOQUEO PIN LOCAL (OCULTA POR DEFECTO)
+       ============================================================ -->
+  <div id="pin-lock-screen" role="dialog" aria-modal="true" aria-label="Desbloqueo con PIN">
+    <div class="pin-card">
+      <svg viewBox="0 0 200 176" width="54" height="50" aria-hidden="true">
+        <path d="M 100 46 L 4 12 L 36 64 L 50 57 L 43 42 L 74 55 L 46 67 Q 41 70 44 76 L 96.5 162 L 98 140 L 76 79 L 100 67 L 124 79 L 102 140 L 103.5 162 L 156 76 Q 159 70 154 67 L 126 55 L 157 42 L 150 57 L 164 64 L 196 12 Z"
+              fill="#C58356" stroke="#E3A272" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+      <div class="text-center">
+        <p class="eyebrow eyebrow-copper">AutoControl Protegido</p>
+        <h2 class="title-md" style="color:#FFFFFF; margin-top:4px;">Introduce tu PIN</h2>
+      </div>
+      <div id="pin-lock-dots" class="pin-dots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <p id="pin-lock-error" class="pin-error-msg"></p>
+      <div class="pin-keypad" id="pin-lock-keypad">
+        <button type="button" class="pin-key" data-pin-digit="1">1</button>
+        <button type="button" class="pin-key" data-pin-digit="2">2</button>
+        <button type="button" class="pin-key" data-pin-digit="3">3</button>
+        <button type="button" class="pin-key" data-pin-digit="4">4</button>
+        <button type="button" class="pin-key" data-pin-digit="5">5</button>
+        <button type="button" class="pin-key" data-pin-digit="6">6</button>
+        <button type="button" class="pin-key" data-pin-digit="7">7</button>
+        <button type="button" class="pin-key" data-pin-digit="8">8</button>
+        <button type="button" class="pin-key" data-pin-digit="9">9</button>
+        <button type="button" class="pin-key pin-key-aux" data-pin-action="clear">Limpiar</button>
+        <button type="button" class="pin-key" data-pin-digit="0">0</button>
+        <button type="button" class="pin-key pin-key-aux" data-pin-action="back">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- ============================================================
+         CABECERA DUAL FIJA SEAT · CUPRA
+         ============================================================ -->
+    <header class="app-header">
+      <div class="header-row">
+        <div class="brand-group">
+          <div class="logos-pair">
+            <!-- Logo SEAT oficial 3D cromado -->
+            <svg viewBox="0 0 120 102" width="38" height="32" class="logo-svg" aria-label="SEAT">
+              <defs>
+                <filter id="seatChromeShadow" x="-15%" y="-15%" width="130%" height="140%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#020810" flood-opacity="0.72"/>
+                </filter>
+                <linearGradient id="seatFaceTop" x1="15%" y1="0%" x2="88%" y2="100%">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="32%" stop-color="#F1F5F9"/>
+                  <stop offset="68%" stop-color="#D4DCE5"/>
+                  <stop offset="100%" stop-color="#B4BDC8"/>
+                </linearGradient>
+                <linearGradient id="seatFaceBot" x1="12%" y1="0%" x2="85%" y2="100%">
+                  <stop offset="0%" stop-color="#F8FAFC"/>
+                  <stop offset="35%" stop-color="#DCE2EA"/>
+                  <stop offset="72%" stop-color="#B8C2CF"/>
+                  <stop offset="100%" stop-color="#9CA7B6"/>
+                </linearGradient>
+                <linearGradient id="seatBevelTop" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#4B5563"/>
+                  <stop offset="35%" stop-color="#D1D5DB"/>
+                  <stop offset="70%" stop-color="#9CA3AF"/>
+                  <stop offset="100%" stop-color="#4B5563"/>
+                </linearGradient>
+                <linearGradient id="seatNotchDark" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0F172A"/>
+                  <stop offset="50%" stop-color="#1E293B"/>
+                  <stop offset="100%" stop-color="#334155"/>
+                </linearGradient>
+                <linearGradient id="seatBevelSmoke" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#6B7280"/>
+                  <stop offset="50%" stop-color="#374151"/>
+                  <stop offset="100%" stop-color="#1F2937"/>
+                </linearGradient>
+                <linearGradient id="seatSpecWhite" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="55%" stop-color="#F1F5F9"/>
+                  <stop offset="100%" stop-color="#CBD5E1"/>
+                </linearGradient>
+              </defs>
+
+              <g filter="url(#seatChromeShadow)">
+                <path d="M 10 42 C 10 21, 12 10, 29 7.5 C 52 5.2, 82 5.5, 105 8.2 C 109 8.7, 110.5 10.5, 110.8 14.5 L 111.5 34.5 L 47 34.2 C 42 34.2, 39.5 35.2, 37.5 36.8 L 111.5 47.5 L 111.5 60.5 L 10 42 Z"
+                      fill="url(#seatBevelTop)" stroke="#111827" stroke-width="1.35" stroke-linejoin="round"/>
+                <path d="M 105 8.2 C 109 8.7, 110.5 10.5, 110.8 14.5 L 111.5 34.5 L 106.5 30.2 L 106 14.2 Z"
+                      fill="url(#seatBevelSmoke)"/>
+                <path d="M 111.5 34.5 L 47 34.2 C 41 34.2, 36.5 35.8, 33.5 38.8 L 41.5 37.2 C 44 35.4, 47 34.8, 51 34.8 L 106.5 30.2 Z"
+                      fill="url(#seatNotchDark)"/>
+                <path d="M 33.5 38.8 L 111.5 47.5 L 107.2 50.8 L 41.5 40.5 Z"
+                      fill="url(#seatBevelSmoke)"/>
+                <path d="M 14.2 39.4 C 14.2 22.5, 16 14, 30.2 11.8 C 52 9.8, 81 10, 103.5 12.2 C 105.8 12.5, 106.5 13.8, 106.6 16 L 106.8 30.2 L 48.5 29.8 C 39.5 29.8, 34 33, 31 38.5 L 107.2 50.8 L 107.2 56.5 L 14.2 39.4 Z"
+                      fill="url(#seatFaceTop)"/>
+                <path d="M 14.2 39.4 C 14.2 22.5, 16 14, 30.2 11.8"
+                      fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M 107.2 50.8 L 40 40.2"
+                      fill="none" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.9"/>
+                <path d="M 62 10.2 L 88 10.8 L 76 29.8 L 50 29.8 Z"
+                      fill="#FFFFFF" fill-opacity="0.35"/>
+
+                <path d="M 110 60 C 110 81, 108 92, 91 94.5 C 68 96.8, 38 96.5, 15 93.8 C 11 93.3, 9.5 91.5, 9.2 87.5 L 8.5 67.5 L 73 67.8 C 78 67.8, 80.5 66.8, 82.5 65.2 L 8.5 54.5 L 8.5 41.5 L 110 60 Z"
+                      fill="url(#seatBevelSmoke)" stroke="#111827" stroke-width="1.35" stroke-linejoin="round"/>
+                <path d="M 8.5 41.5 L 110 60 L 105.8 62.6 L 12.8 45.5 Z"
+                      fill="url(#seatSpecWhite)"/>
+                <path d="M 8.5 54.5 L 82.5 65.2 C 80 67.4, 77 68.4, 72 68.4 L 13.2 71.8 L 8.5 67.5 L 73 67.8 C 75.5 67.8, 77 67.2, 78 66.2 L 12.8 56.2 Z"
+                      fill="url(#seatNotchDark)"/>
+                <path d="M 105.8 62.6 C 105.8 79.5, 104 88, 89.8 90.2 C 68 92.2, 39 92, 16.5 89.8 C 14.2 89.5, 13.5 88.2, 13.4 86 L 13.2 71.8 L 71.5 72.2 C 80.5 72.2, 86 69, 89 63.5 L 12.8 51.2 L 12.8 45.5 L 105.8 62.6 Z"
+                      fill="url(#seatFaceBot)"/>
+                <path d="M 105.8 62.6 C 105.8 79.5, 104 88, 89.8 90.2 C 68 92.2, 39 92, 16.5 89.8"
+                      fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-opacity="0.88" stroke-linecap="round"/>
+                <path d="M 12.8 45.5 L 12.8 51.2 M 13.2 71.8 L 13.4 86"
+                      fill="none" stroke="#FFFFFF" stroke-width="1.15" stroke-opacity="0.85"/>
+                <path d="M 32 72 L 56 72 L 45 91.5 L 22 90.5 Z"
+                      fill="#FFFFFF" fill-opacity="0.28"/>
+              </g>
+            </svg>
+            <span class="logo-sep"></span>
+            <!-- Logo CUPRA metálico cobrizo -->
+            <svg viewBox="0 0 200 176" width="32" height="32" class="logo-svg" aria-label="CUPRA">
+              <defs>
+                <filter id="cupraMetalShadow" x="-15%" y="-15%" width="130%" height="140%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#020810" flood-opacity="0.7"/>
+                </filter>
+                <linearGradient id="cupraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#E7AA7E"/>
+                  <stop offset="50%" stop-color="#C58356"/>
+                  <stop offset="100%" stop-color="#8F5127"/>
+                </linearGradient>
+                <linearGradient id="cupraHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FFE0C7" stop-opacity="0.75"/>
+                  <stop offset="55%" stop-color="#C58356" stop-opacity="0.1"/>
+                  <stop offset="100%" stop-color="#5E3114" stop-opacity="0.35"/>
+                </linearGradient>
+              </defs>
+              <g filter="url(#cupraMetalShadow)">
+                <path d="M 100 46 L 4 12 L 36 64 L 50 57 L 43 42 L 74 55 L 46 67 Q 41 70 44 76 L 96.5 162 L 98 140 L 76 79 L 100 67 L 124 79 L 102 140 L 103.5 162 L 156 76 Q 159 70 154 67 L 126 55 L 157 42 L 150 57 L 164 64 L 196 12 Z"
+                      fill="url(#cupraGrad)" stroke="#E7AA7E" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M 100 46 L 4 12 L 43 42 L 74 55 L 100 58 L 126 55 L 157 42 L 196 12 Z"
+                      fill="url(#cupraHighlight)"/>
+              </g>
+            </svg>
+          </div>
+          <div class="brand-titles">
+            <h1>AutoControl</h1>
+            <p class="brand-sub"><span class="seat-txt">SEAT</span><span class="dot-txt">·</span><span class="cupra-txt">CUPRA</span></p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <span id="header-closing-pill" class="closing-pill">Día 15</span>
+          <button type="button" id="btn-theme-header" class="theme-btn" aria-label="Cambiar modo claro/oscuro">
+            <svg id="icon-sun" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+            </svg>
+            <svg id="icon-moon" width="17" height="17" style="display:none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============================================================
+         CONTENIDO PRINCIPAL (5 PESTAÑAS)
+         ============================================================ -->
+    <main class="app-main">
+
+      <!-- ==========================================================
+           PESTAÑA 1: RESUMEN
+           ========================================================== -->
+      <section id="view-resumen" class="tab-view active">
+        <div class="stack">
+
+          <div class="card card-flush">
+            <div id="resumen-photo-trigger" class="photo-box">
+              <img id="resumen-car-photo" src="" alt="Vehículo actual" style="display:none">
+              <div id="resumen-car-placeholder" class="photo-placeholder">
+                <span style="font-size: 28px;">📷</span>
+                <span class="title-sm">Toca para subir la foto de tu coche</span>
+                <span class="text-xs">Compresión automática para iPhone</span>
+              </div>
+              <span class="photo-pill">📷 Foto</span>
+            </div>
+            <input type="file" id="input-current-photo" class="hidden-input" accept="image/*">
+
+            <div style="padding: 14px;" class="stack-sm">
+              <div class="vehicle-title-row">
+                <p id="resumen-car-model" class="title-md">Mi Vehículo</p>
+                <div id="resumen-car-plate"></div>
+              </div>
+
+              <div class="dates-grid">
+                <div class="date-chip">
+                  <p class="date-chip-lbl">Recogida</p>
+                  <p id="resumen-date-pickup" class="date-chip-val">--</p>
+                </div>
+                <div class="date-chip">
+                  <p class="date-chip-lbl">Entrega</p>
+                  <p id="resumen-date-delivery" class="date-chip-val">--</p>
+                </div>
+              </div>
+
+              <div class="row-between">
+                <span class="eyebrow eyebrow-copper">Tiempo restante hasta entrega</span>
+                <span id="resumen-delivery-pct" class="text-xs font-black" style="color: var(--copper);">0%</span>
+              </div>
+              <p id="resumen-delivery-headline" class="title-sm">--</p>
+              <div class="progress-track">
+                <div id="resumen-delivery-bar" class="progress-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOQUE A -->
+          <div class="card stack-sm">
+            <div class="row-between">
+              <p class="eyebrow eyebrow-copper">A. Kilómetros restantes del contrato</p>
+              <span id="kpi-contract-pct" class="badge badge-copper">0%</span>
+            </div>
+
+            <div>
+              <p class="text-muted text-xs">Todavía puedes recorrer hasta el límite</p>
+              <p id="kpi-contract-rem" class="kpi-big">25.000 km</p>
+            </div>
+
+            <div class="progress-track">
+              <div id="kpi-contract-bar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+
+            <div id="kpi-contract-over-warn" class="subcard" style="display:none; background: var(--red-soft); border-color: var(--red);">
+              <p class="text-xs font-bold" style="color: var(--red); margin:0;">⚠️ Has superado el kilometraje máximo contratado.</p>
+            </div>
+
+            <div class="grid-2">
+              <div class="subcard">
+                <p class="eyebrow">Máximo total</p>
+                <p id="kpi-contract-max" class="title-sm" style="margin-top:2px;">25.000 km</p>
+              </div>
+              <div class="subcard">
+                <p class="eyebrow">Kilometraje actual</p>
+                <p id="kpi-contract-cur" class="title-sm" style="margin-top:2px;">0 km</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOQUE B -->
+          <div class="card card-accent stack-sm">
+            <div class="row-between">
+              <p class="eyebrow eyebrow-copper">B. Kilómetros disponibles este mes</p>
+              <span id="kpi-avail-months-badge" class="badge badge-copper">-- meses</span>
+            </div>
+
+            <div>
+              <p id="kpi-avail-val" class="kpi-big" style="color: var(--copper);">2.083 km</p>
+              <p id="kpi-avail-sub" class="text-muted text-xs" style="margin-top:3px;">Km restantes / Meses restantes hasta entrega</p>
+            </div>
+
+            <div class="grid-2">
+              <div class="subcard">
+                <p class="eyebrow">Teórico mensual</p>
+                <p id="kpi-avail-theo" class="title-sm" style="margin-top:2px;">2.083 km/mes</p>
+              </div>
+              <div class="subcard">
+                <p class="eyebrow">Diferencia vs teórico</p>
+                <p id="kpi-avail-diff" class="title-sm" style="margin-top:2px;">0 km/mes</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOQUE C -->
+          <div id="kpi-dev-card" class="card stack-sm">
+            <div class="row-between">
+              <p id="kpi-dev-eyebrow" class="eyebrow">C. Estado actual y desviación (Ref. día 15)</p>
+              <span id="kpi-dev-badge" class="badge badge-blue">Sin desviación</span>
+            </div>
+
+            <div class="row-between">
+              <div>
+                <p id="kpi-dev-headline" class="title-md">0 km de margen</p>
+                <p id="kpi-dev-ref" class="text-muted text-xs" style="margin-top:2px;">Referencia: --</p>
+              </div>
+              <button type="button" id="btn-go-update-km" class="btn btn-primary btn-sm">Actualizar kilometraje</button>
+            </div>
+
+            <div class="grid-2">
+              <div class="subcard">
+                <p class="eyebrow">Teórico acumulado</p>
+                <p id="kpi-dev-theo" class="title-sm" style="margin-top:2px;">0 km</p>
+              </div>
+              <div class="subcard">
+                <p class="eyebrow">Real acumulado</p>
+                <p id="kpi-dev-real" class="title-sm" style="margin-top:2px;">0 km</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOQUE D -->
+          <div class="card stack-sm">
+            <div class="row-between">
+              <span class="eyebrow eyebrow-copper">D. Gasto acumulado (Gasolina + Eléctrico)</span>
+              <span id="kpi-cost-100" class="badge badge-green">0,00 €/100 km</span>
+            </div>
+            <div class="row-between">
+              <div>
+                <p class="text-muted text-xs">Total combinado</p>
+                <p id="kpi-exp-total" class="kpi-big">0,00 €</p>
+              </div>
+              <button type="button" id="btn-go-add-exp" class="btn btn-primary btn-sm">+ Añadir gasto</button>
+            </div>
+            <div class="grid-2">
+              <div class="subcard">
+                <p class="text-xs font-bold" style="color: var(--amber); margin:0;">⛽ Gasolina</p>
+                <p id="kpi-exp-gas" class="title-md" style="margin-top:3px;">0,00 €</p>
+                <p id="kpi-exp-liters" class="text-muted text-xs">0,0 L</p>
+              </div>
+              <div class="subcard">
+                <p class="text-xs font-bold" style="color: var(--electric); margin:0;">⚡ Eléctrico</p>
+                <p id="kpi-exp-elec" class="title-md" style="margin-top:3px;">0,00 €</p>
+                <p id="kpi-exp-kwh" class="text-muted text-xs">0,0 kWh</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack-sm">
+            <div class="row-between">
+              <h2 class="title-sm">Desglose Mensual (Km + Gastos)</h2>
+              <select id="resumen-period-filter" class="input input-sm">
+                <option value="all">Todos los meses</option>
+              </select>
+            </div>
+            <div id="resumen-monthly-list" class="stack-sm"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==========================================================
+           PESTAÑA 2: KILÓMETROS
+           ========================================================== -->
+      <section id="view-kilometros" class="tab-view">
+        <div class="stack">
+
+          <div class="card card-accent stack-sm">
+            <div class="row-between">
+              <div>
+                <p class="eyebrow eyebrow-copper">Control dinámico de kilometraje</p>
+                <h2 id="km-form-title" class="title-sm" style="margin-top:2px;">Introducir kilometraje actual</h2>
+              </div>
+              <button type="button" id="btn-km-cancel-edit" class="btn-link" style="display:none; color: var(--red);">Cancelar</button>
+            </div>
+
+            <form id="form-km" class="stack-sm">
+              <input type="hidden" id="km-edit-id" value="">
+
+              <div class="field">
+                <div class="row-between">
+                  <label for="km-date">Fecha de lectura</label>
+                  <button type="button" id="btn-km-today" class="btn btn-copper-soft btn-xs">📅 Hoy</button>
+                </div>
+                <input type="date" id="km-date" class="input" required>
+                <p id="km-ref-info" class="text-xs font-bold" style="color: var(--copper); margin: 2px 0 0;">Referencia aplicada: --</p>
+              </div>
+
+              <div class="field">
+                <div class="row-between">
+                  <label for="km-odometer">Kilometraje actual del vehículo (odómetro)</label>
+                  <span id="km-prev-hint" class="text-xs font-bold" style="color: var(--text-muted);">Último: 0 km</span>
+                </div>
+                <input type="number" id="km-odometer" class="input" step="1" min="0" required placeholder="Ej: 12500">
+              </div>
+
+              <div id="live-dev-box" class="subcard stack-sm" style="gap: 7px;">
+                <div class="row-between">
+                  <span class="eyebrow">Resultado de desviación</span>
+                  <span id="live-dev-badge" class="badge badge-blue">Sin desviación</span>
+                </div>
+                <p id="live-dev-headline" class="title-sm">Introduce el kilometraje para calcular</p>
+                <div class="grid-2">
+                  <div>
+                    <p class="eyebrow">Desde ref. (Real / Teórico)</p>
+                    <p id="live-period-compare" class="text-xs font-bold" style="margin-top:2px;">-- / -- km</p>
+                  </div>
+                  <div>
+                    <p class="eyebrow">Acumulado (Real / Teórico)</p>
+                    <p id="live-acum-compare" class="text-xs font-bold" style="margin-top:2px;">-- / -- km</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="km-note">Nota (opcional)</label>
+                <input type="text" id="km-note" class="input" placeholder="Ej: Control mensual día 15, viaje...">
+              </div>
+
+              <button type="submit" id="btn-km-submit" class="btn btn-primary btn-block">Guardar kilometraje y recalcular</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 class="title-sm">1. Kilometraje Real vs. Teórico Acumulado</h3>
+            <p class="text-muted text-xs" style="margin-top:2px;">Evolución desde la fecha inicial hasta el límite contratado.</p>
+            <div class="chart-wrap"><canvas id="chart-acumulado"></canvas></div>
+          </div>
+
+          <div class="card">
+            <h3 class="title-sm">2. Comparativa Mensual (Teórico vs. Real)</h3>
+            <p class="text-muted text-xs" style="margin-top:2px;">Teórico mensual (<span id="chart2-quota-lbl" style="color: var(--copper); font-weight:700;">2.083 km/mes</span>). Rojo = desviación positiva, Verde = margen.</p>
+            <div class="chart-wrap"><canvas id="chart-mensual"></canvas></div>
+          </div>
+
+          <div class="stack-sm">
+            <h3 id="km-monthly-title" class="title-sm">Control Mensual (Día 15)</h3>
+            <div id="km-monthly-list" class="stack-sm"></div>
+          </div>
+
+          <div class="stack-sm">
+            <h3 class="title-sm">Lecturas Registradas</h3>
+            <div id="km-history-list" class="stack-sm"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==========================================================
+           PESTAÑA 3: GASTOS
+           ========================================================== -->
+      <section id="view-gastos" class="tab-view">
+        <div class="stack">
+
+          <div class="card stack-sm">
+            <div class="row-between">
+              <h2 id="exp-form-title" class="title-sm">Nuevo Repostaje o Carga</h2>
+              <button type="button" id="btn-exp-cancel-edit" class="btn-link" style="display:none; color: var(--red);">Cancelar</button>
+            </div>
+
+            <div class="segmented">
+              <button type="button" id="btn-exp-gas" class="seg-btn active-amber">⛽ Gasolina</button>
+              <button type="button" id="btn-exp-elec" class="seg-btn">⚡ Eléctrico (kW)</button>
+            </div>
+
+            <form id="form-exp" class="stack-sm">
+              <input type="hidden" id="exp-edit-id" value="">
+
+              <div class="field">
+                <div class="row-between">
+                  <label for="exp-date">Fecha</label>
+                  <span id="exp-period-hint" class="text-xs font-bold" style="color: var(--copper);">Periodo: --</span>
+                </div>
+                <input type="date" id="exp-date" class="input" required>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label id="exp-price-lbl" for="exp-price">Precio gasolina (€/L)</label>
+                  <input type="number" id="exp-price" class="input" step="0.001" min="0.001" required placeholder="1.589">
+                </div>
+                <div class="field">
+                  <label for="exp-spent">Total gastado (€)</label>
+                  <input type="number" id="exp-spent" class="input" step="0.01" min="0.01" required placeholder="55.00">
+                </div>
+              </div>
+
+              <div id="exp-live-box" class="subcard row-between" style="background: var(--amber-soft); border-color: var(--amber);">
+                <span id="exp-calc-lbl" class="text-xs font-bold" style="color: var(--amber);">Litros aproximados:</span>
+                <span id="exp-calc-val" class="title-sm">0,00 L</span>
+              </div>
+
+              <div class="field">
+                <label for="exp-note">Nota (opcional)</label>
+                <input type="text" id="exp-note" class="input" placeholder="Ej: Estación de servicio, carga en casa...">
+              </div>
+
+              <button type="submit" id="btn-exp-submit" class="btn btn-amber btn-block">Guardar repostaje de gasolina</button>
+            </form>
+          </div>
+
+          <div class="card grid-3 text-center">
+            <div class="subcard" style="padding: 8px 4px;">
+              <p class="eyebrow" style="color: var(--amber);">⛽ Gasolina</p>
+              <p id="exp-sum-gas" class="title-sm" style="margin-top:3px;">0,00 €</p>
+              <p id="exp-sum-liters" class="text-muted text-xs">0,0 L</p>
+            </div>
+            <div class="subcard" style="padding: 8px 4px;">
+              <p class="eyebrow" style="color: var(--electric);">⚡ Eléctrico</p>
+              <p id="exp-sum-elec" class="title-sm" style="margin-top:3px;">0,00 €</p>
+              <p id="exp-sum-kwh" class="text-muted text-xs">0,0 kWh</p>
+            </div>
+            <div class="subcard" style="padding: 8px 4px;">
+              <p class="eyebrow eyebrow-copper">Total</p>
+              <p id="exp-sum-total" class="title-sm" style="margin-top:3px; color: var(--copper);">0,00 €</p>
+              <p id="exp-sum-km" class="text-muted text-xs">0 km</p>
+            </div>
+          </div>
+
+          <div class="stack-sm">
+            <div class="row-between">
+              <h3 class="title-sm">Historial de Gastos</h3>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <select id="filter-exp-type" class="input input-sm">
+                  <option value="all">Todos</option>
+                  <option value="gasoline">⛽ Gasolina</option>
+                  <option value="electric">⚡ Eléctrico</option>
+                </select>
+                <select id="filter-exp-period" class="input input-sm">
+                  <option value="all">Todos</option>
+                </select>
+              </div>
+            </div>
+            <div id="exp-history-list" class="stack-sm"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==========================================================
+           PESTAÑA 4: HISTÓRICOS
+           ========================================================== -->
+      <section id="view-historicos" class="tab-view">
+        <div class="stack">
+
+          <div class="grid-2">
+            <div class="card">
+              <p class="eyebrow">Coches históricos</p>
+              <p id="hist-kpi-count" class="kpi-big">0</p>
+            </div>
+            <div class="card">
+              <p class="eyebrow">Km históricos totales</p>
+              <p id="hist-kpi-km" class="kpi-big" style="color: var(--copper);">0 km</p>
+            </div>
+          </div>
+
+          <div class="stack-sm">
+            <button type="button" id="btn-new-hist" class="btn btn-primary btn-block">+ Nuevo coche histórico</button>
+            <div class="grid-2">
+              <button type="button" id="btn-hist-export-xlsx" class="btn btn-green-soft btn-sm">📊 Exportar Excel</button>
+              <button type="button" id="btn-hist-import-xlsx" class="btn btn-copper-soft btn-sm">📥 Importar Excel</button>
+            </div>
+          </div>
+
+          <input type="file" id="input-direct-hist-photo" class="hidden-input" accept="image/*">
+          <div id="hist-list" class="stack"></div>
+
+        </div>
+      </section>
+
+      <!-- ==========================================================
+           PESTAÑA 5: AJUSTES
+           ========================================================== -->
+      <section id="view-ajustes" class="tab-view">
+        <div class="stack">
+
+          <!-- Vehículo actual -->
+          <div class="card stack-sm">
+            <div class="row-between">
+              <h2 class="title-sm">Vehículo actual</h2>
+              <span class="eyebrow eyebrow-copper">SEAT · CUPRA</span>
+            </div>
+
+            <div id="settings-photo-trigger" class="photo-box" style="border-radius: 12px; border: 1.5px dashed var(--border);">
+              <img id="settings-car-photo" src="" alt="Vehículo actual" style="display:none">
+              <div id="settings-car-placeholder" class="photo-placeholder">
+                <span style="font-size: 26px;">📷</span>
+                <span class="text-sm font-bold">Toca para subir foto</span>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <button type="button" id="btn-settings-pick-photo" class="btn btn-copper-soft btn-sm">📷 Cambiar foto</button>
+              <button type="button" id="btn-settings-remove-photo" class="btn btn-secondary btn-sm">✕ Quitar foto</button>
+            </div>
+
+            <div class="divider" style="margin: 4px 0;"></div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="set-model">Modelo actual</label>
+                <input type="text" id="set-model" class="input" placeholder="Ej: CUPRA León">
+              </div>
+              <div class="field">
+                <label for="set-plate">Matrícula</label>
+                <input type="text" id="set-plate" class="input" placeholder="Ej: 0000 XXX" style="text-transform: uppercase;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Configuración del contrato y kilometraje -->
+          <div class="card stack-sm">
+            <div>
+              <h2 class="title-sm">Configuración del Contrato y Kilometraje</h2>
+              <p class="text-muted text-xs" style="margin-top:2px;">Todos los cálculos se actualizan automáticamente al guardar.</p>
+            </div>
+
+            <form id="form-settings" class="stack-sm">
+              <div class="field">
+                <label for="set-annual-limit">Kilometraje máximo anual permitido (km)</label>
+                <input type="number" id="set-annual-limit" class="input" min="1000" step="100" required>
+              </div>
+
+              <div class="subcard row-between">
+                <span class="text-muted text-xs">Kilometraje mensual teórico (anual / 12):</span>
+                <span id="set-quota-preview" class="text-xs font-black" style="color: var(--copper);">2.083,33 km/mes</span>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="set-pickup">Fecha inicial / recogida</label>
+                  <input type="date" id="set-pickup" class="input" required>
+                </div>
+                <div class="field">
+                  <label for="set-delivery">Fecha entrega / fin contrato</label>
+                  <input type="date" id="set-delivery" class="input" required>
+                </div>
+              </div>
+
+              <div id="delivery-manual-row" class="row-between" style="display:none;">
+                <span class="text-muted text-xs">Fecha de entrega personalizada</span>
+                <button type="button" id="btn-reset-delivery-12m" class="btn-link">Restablecer a +12 meses</button>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="set-control-day">Día control mensual (1-28)</label>
+                  <input type="number" id="set-control-day" class="input" min="1" max="28" required>
+                </div>
+                <div class="field">
+                  <label for="set-initial-odo">Km iniciales al recogerlo</label>
+                  <input type="number" id="set-initial-odo" class="input" min="0" step="1" required>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">Guardar configuración y recalcular</button>
+            </form>
+          </div>
+
+          <!-- Apariencia (corregido: sin botón duplicado ni div sobrante) -->
+          <div class="card stack-sm">
+            <div class="row-between">
+              <div>
+                <h2 class="title-sm">Apariencia</h2>
+                <p id="settings-theme-desc" class="text-muted text-xs" style="margin-top:2px;">Modo oscuro activo</p>
+              </div>
+              <button type="button" id="btn-theme-settings" class="btn btn-copper-soft btn-sm">☀️ Cambiar a claro</button>
+            </div>
+            <button type="button" id="btn-replay-intro" class="btn btn-secondary btn-sm btn-block">▶ Reproducir animación de inicio</button>
+          </div>
+
+          <!-- Seguridad y Privacidad -->
+          <div class="card card-accent stack-sm">
+            <div class="row-between">
+              <div>
+                <h2 class="title-sm">🛡️ Seguridad y Privacidad</h2>
+                <p id="sec-pin-status" class="text-muted text-xs" style="margin-top:2px;">Bloqueo por PIN desactivado</p>
+              </div>
+              <span id="sec-pin-badge" class="badge badge-blue">Sin PIN</span>
+            </div>
+
+            <div id="sec-pin-off-actions">
+              <button type="button" id="btn-pin-setup" class="btn btn-copper-soft btn-sm btn-block">🔐 Activar bloqueo con PIN (4 dígitos)</button>
+            </div>
+
+            <div id="sec-pin-on-actions" class="stack-sm" style="display:none;">
+              <button type="button" id="btn-pin-lock-now" class="btn btn-primary btn-sm btn-block">🔒 Bloquear ahora</button>
+              <div class="grid-2">
+                <button type="button" id="btn-pin-change" class="btn btn-secondary btn-sm">🔑 Cambiar PIN</button>
+                <button type="button" id="btn-pin-remove" class="btn btn-red-soft btn-sm">✕ Quitar PIN</button>
+              </div>
+            </div>
+
+            <div class="divider" style="margin: 4px 0;"></div>
+
+            <div class="row-between">
+              <div style="min-width: 0; flex: 1;">
+                <p class="title-sm">Ocultar matrículas</p>
+                <p id="sec-hide-plates-desc" class="text-muted text-xs">Modo privacidad desactivado</p>
+              </div>
+              <button type="button" id="btn-toggle-hide-plates" class="btn btn-secondary btn-sm">👁️ Visible</button>
+            </div>
+
+            <div class="subcard">
+              <p class="text-xs text-muted" style="margin:0; line-height:1.45;">
+                🔒 Todos tus datos, fotos y el PIN residen únicamente en el navegador de este dispositivo (sin envío a servidores externos). Recuerda que las copias exportadas en Excel o JSON no están cifradas: guárdalas en una carpeta privada.
+              </p>
+            </div>
+          </div>
+
+          <!-- Excel y Copias -->
+          <div class="card stack-sm">
+            <div>
+              <h2 class="title-sm">Excel (.xlsx) y Copias de Seguridad</h2>
+              <p class="text-muted text-xs" style="margin-top:2px;">Exporta 6 hojas completas (incluyendo Históricos y fotos) o restaura desde Excel/JSON.</p>
+            </div>
+            <div class="grid-2">
+              <button type="button" id="btn-export-xlsx" class="btn btn-green-soft btn-sm">📊 Exportar Excel</button>
+              <button type="button" id="btn-import-xlsx" class="btn btn-copper-soft btn-sm">📥 Importar Excel</button>
+            </div>
+            <input type="file" id="input-import-xlsx" class="hidden-input" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+
+            <div class="grid-2">
+              <button type="button" id="btn-export-json" class="btn btn-secondary btn-sm">💾 Exportar JSON</button>
+              <button type="button" id="btn-import-json" class="btn btn-secondary btn-sm">📂 Importar JSON</button>
+            </div>
+            <input type="file" id="input-import-json" class="hidden-input" accept=".json,application/json">
+
+            <div class="divider" style="margin: 4px 0;"></div>
+
+            <button type="button" id="btn-reset-all" class="btn btn-red-soft btn-sm btn-block">🗑️ Restablecer aplicación</button>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============================================================
+       BARRA DE NAVEGACIÓN INFERIOR FIJA (5 PESTAÑAS)
+       ============================================================ -->
+  <nav id="bottom-nav" aria-label="Navegación principal">
+    <div class="nav-grid">
+      <button type="button" class="nav-btn active" data-nav="resumen">
+        <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span>Resumen</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="kilometros">
+        <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span>Kilómetros</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="gastos">
+        <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span>Gastos</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="historicos">
+        <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        <span>Históricos</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="ajustes">
+        <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+        <span>Ajustes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       MODAL 1: CREAR / EDITAR COCHE HISTÓRICO
+       ============================================================ -->
+  <div id="modal-hist" class="modal-backdrop">
+    <div class="modal-dialog stack-sm">
+      <div class="row-between">
+        <h3 id="modal-hist-title" class="title-md">Nuevo coche histórico</h3>
+        <button type="button" id="btn-close-hist-modal" class="btn btn-secondary btn-xs">✕</button>
+      </div>
+      <form id="form-hist" class="stack-sm">
+        <input type="hidden" id="hist-edit-id" value="">
+
+        <div id="hist-modal-photo-trigger" class="photo-box" style="border-radius: 12px; border: 1.5px dashed var(--border);">
+          <img id="hist-modal-photo-img" src="" alt="Vista previa" style="display:none">
+          <div id="hist-modal-photo-ph" class="photo-placeholder">
+            <span style="font-size: 24px;">📷</span>
+            <span class="text-xs font-bold">Toca para elegir foto</span>
+          </div>
+        </div>
+        <input type="file" id="input-hist-modal-photo" class="hidden-input" accept="image/*">
+        <div class="grid-2">
+          <button type="button" id="btn-hist-pick-photo" class="btn btn-copper-soft btn-xs">📷 Elegir foto</button>
+          <button type="button" id="btn-hist-clear-photo" class="btn btn-secondary btn-xs">✕ Quitar foto</button>
+        </div>
+
+        <div class="field">
+          <label for="hist-modelo">Modelo del coche *</label>
+          <input type="text" id="hist-modelo" class="input" required placeholder="Ej: CUPRA León">
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="hist-combustion">Combustión</label>
+            <select id="hist-combustion" class="input">
+              <option value="Híbrido enchufable PHEV">Híbrido enchufable PHEV</option>
+              <option value="Gasolina">Gasolina</option>
+              <option value="Gasolina / eTSI">Gasolina / eTSI</option>
+              <option value="Diésel">Diésel</option>
+              <option value="Híbrido HEV">Híbrido HEV</option>
+              <option value="Eléctrico 100%">Eléctrico 100%</option>
+              <option value="GNC / GLP">GNC / GLP</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="hist-matricula">Matrícula</label>
+            <input type="text" id="hist-matricula" class="input" placeholder="Ej: 0000 XXX" style="text-transform: uppercase;">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="hist-recogida">Fecha recogida</label>
+            <input type="date" id="hist-recogida" class="input">
+          </div>
+          <div class="field">
+            <label for="hist-entrega">Fecha entrega</label>
+            <input type="date" id="hist-entrega" class="input">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="hist-km">Kilómetros realizados</label>
+          <input type="number" id="hist-km" class="input" step="1" min="0" placeholder="18500">
+        </div>
+
+        <div class="field">
+          <label for="hist-notas">Notas (opcional)</label>
+          <textarea id="hist-notas" class="input" rows="2" placeholder="Motorización, extras..."></textarea>
+        </div>
+
+        <div class="grid-2" style="margin-top: 4px;">
+          <button type="button" id="btn-cancel-hist-modal" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar ficha</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 2: VISOR DE FOTO AMPLIADA (LIGHTBOX)
+       ============================================================ -->
+  <div id="modal-lightbox" class="modal-backdrop">
+    <div style="width: 100%; max-width: 420px; text-align: center;">
+      <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+        <button type="button" id="btn-close-lightbox" class="btn btn-secondary btn-xs">✕ Cerrar</button>
+      </div>
+      <img id="lightbox-img" src="" alt="Foto ampliada" style="width:100%; max-height:78vh; object-fit:contain; border-radius:16px;">
+      <p id="lightbox-caption" style="color:#E2E8F0; font-size:12px; font-weight:700; margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 3: CONFIRMACIÓN PERSONALIZADA (SIN alert/confirm)
+       ============================================================ -->
+  <div id="modal-confirm" class="modal-backdrop">
+    <div class="modal-dialog stack-sm" style="max-width: 340px;">
+      <h3 id="confirm-title" class="title-md">Confirmar acción</h3>
+      <p id="confirm-msg" class="text-muted"></p>
+      <div class="grid-2" style="margin-top: 6px;">
+        <button type="button" id="btn-confirm-cancel" class="btn btn-secondary btn-sm">Cancelar</button>
+        <button type="button" id="btn-confirm-ok" class="btn btn-danger btn-sm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 4: ALARMA LEASING (>= 9 MESES)
+       ============================================================ -->
+  <div id="modal-leasing" class="modal-backdrop">
+    <div class="modal-dialog stack-sm text-center" style="max-width: 340px; border: 2px solid var(--copper);">
+      <div class="bell-box" style="width: 58px; height: 58px; font-size: 28px; margin: 0 auto;">
+        <span class="bell-anim">🔔</span>
+      </div>
+      <p class="eyebrow" style="color: var(--amber);">Alarma Leasing</p>
+      <h3 class="title-md" style="font-size: 18px;">Ya puedes pedir tu nuevo Leasing</h3>
+      <p id="modal-leasing-sub" class="text-muted">Han pasado 9 meses desde la fecha de recogida de tu vehículo.</p>
+      <button type="button" id="btn-close-leasing" class="btn btn-primary btn-block">Entendido</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 5: CONFIGURAR / CAMBIAR / QUITAR PIN LOCAL
+       ============================================================ -->
+  <div id="modal-pin-config" class="modal-backdrop">
+    <div class="modal-dialog stack-sm" style="max-width: 340px;">
+      <div class="row-between">
+        <h3 id="modal-pin-title" class="title-md">Configurar PIN</h3>
+        <button type="button" id="btn-close-pin-modal" class="btn btn-secondary btn-xs">✕</button>
+      </div>
+      <form id="form-pin-config" class="stack-sm">
+        <div id="pin-current-wrap" class="field" style="display:none;">
+          <label for="pin-input-current">PIN actual (4 dígitos)</label>
+          <input type="password" id="pin-input-current" class="input" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
+        </div>
+        <div id="pin-new-wrap" class="field">
+          <label for="pin-input-new">Nuevo PIN (4 dígitos)</label>
+          <input type="password" id="pin-input-new" class="input" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
+        </div>
+        <div id="pin-confirm-wrap" class="field">
+          <label for="pin-input-confirm">Confirmar nuevo PIN</label>
+          <input type="password" id="pin-input-confirm" class="input" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
+        </div>
+        <p id="pin-modal-err" class="text-xs font-bold" style="color: var(--red); margin:0; min-height: 16px;"></p>
+        <div class="grid-2">
+          <button type="button" id="btn-cancel-pin-modal" class="btn btn-secondary btn-sm">Cancelar</button>
+          <button type="submit" id="btn-save-pin-modal" class="btn btn-primary btn-sm">Guardar PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"><span id="toast-msg">Guardado</span></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'autocontrol_v6_data';
+      const LEGACY_KEYS = ['autocontrol_seat_cupra_v7', 'autocontrol_seat_cupra_v6', 'autocontrol_seat_cupra_v5', 'autocontrol_cupra_v4', 'autocontrol_data_v1'];
+      const MONTH_CAP = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+      let state = null;
+      let currentTab = 'resumen';
+      let expType = 'gasoline';
+      let chartAcum = null;
+      let chartMens = null;
+      let confirmAction = null;
+      let modalHistPhoto = '';
+      let directHistCarId = null;
+      let toastTimer = null;
+      let splashExitTimer = null;
+      let splashHideTimer = null;
+      let splashDoneCallback = null;
+      let pinEntryBuffer = '';
+      let pinModalMode = 'setup'; // 'setup' | 'change' | 'remove'
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      /* ============================================================
+         SEGURIDAD: VALIDACIÓN DE FOTOS Y HASH SHA-256 PARA PIN LOCAL
+         ============================================================ */
+      function sanitizePhotoDataUrl(url) {
+        if (typeof url !== 'string') return '';
+        const trimmed = url.trim();
+        if (
+          trimmed.startsWith('data:image/jpeg;base64,') ||
+          trimmed.startsWith('data:image/png;base64,') ||
+          trimmed.startsWith('data:image/webp;base64,')
+        ) {
+          return trimmed;
+        }
+        return '';
+      }
+
+      function generateRandomSalt() {
+        try {
+          if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+            const arr = new Uint8Array(12);
+            window.crypto.getRandomValues(arr);
+            return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+          }
+        } catch (e) {}
+        return String(Date.now()) + '_' + Math.random().toString(36).slice(2, 10);
+      }
+
+      async function hashPin(pin, salt) {
+        const payload = `${salt}:${pin}:AutoControlLocalPin`;
+        try {
+          if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === 'function') {
+            const bytes = new TextEncoder().encode(payload);
+            const buf = await window.crypto.subtle.digest('SHA-256', bytes);
+            return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+          }
+        } catch (e) {}
+        // Fallback determinista para entornos file:// sin crypto.subtle
+        let h1 = 0x811c9dc5, h2 = 0x1000193;
+        for (let i = 0; i < payload.length; i++) {
+          const ch = payload.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
+          h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b) >>> 0;
+        }
+        return 'fb_' + h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+      }
+
+      function hasPinEnabled() {
+        return Boolean(state && state.settings && state.settings.pinHash && state.settings.pinSalt);
+      }
+
+      function updatePinLockDots(isError = false) {
+        const dots = document.querySelectorAll('#pin-lock-dots .pin-dot');
+        dots.forEach((d, idx) => {
+          d.classList.toggle('filled', idx < pinEntryBuffer.length);
+          d.classList.toggle('error', isError);
+        });
+      }
+
+      function openPinLockScreen() {
+        if (!hasPinEnabled()) return;
+        pinEntryBuffer = '';
+        $('pin-lock-error').textContent = '';
+        updatePinLockDots(false);
+        $('pin-lock-screen').classList.add('open');
+      }
+
+      function closePinLockScreen() {
+        pinEntryBuffer = '';
+        $('pin-lock-error').textContent = '';
+        updatePinLockDots(false);
+        $('pin-lock-screen').classList.remove('open');
+      }
+
+      async function handlePinDigit(digit) {
+        if (pinEntryBuffer.length >= 4) return;
+        pinEntryBuffer += digit;
+        $('pin-lock-error').textContent = '';
+        updatePinLockDots(false);
+        if (pinEntryBuffer.length === 4) {
+          const attemptHash = await hashPin(pinEntryBuffer, state.settings.pinSalt);
+          if (attemptHash === state.settings.pinHash) {
+            closePinLockScreen();
+            checkLeasingStartupAlarm();
+          } else {
+            updatePinLockDots(true);
+            $('pin-lock-error').textContent = 'PIN incorrecto. Inténtalo de nuevo.';
+            setTimeout(() => {
+              pinEntryBuffer = '';
+              updatePinLockDots(false);
+            }, 420);
+          }
+        }
+      }
+
+      function openPinConfigModal(mode) {
+        pinModalMode = mode;
+        $('form-pin-config').reset();
+        $('pin-modal-err').textContent = '';
+        const isChange = mode === 'change';
+        const isRemove = mode === 'remove';
+        $('modal-pin-title').textContent = isRemove ? 'Quitar bloqueo PIN' : (isChange ? 'Cambiar PIN' : 'Activar PIN de 4 dígitos');
+        $('pin-current-wrap').style.display = (isChange || isRemove) ? 'flex' : 'none';
+        $('pin-new-wrap').style.display = isRemove ? 'none' : 'flex';
+        $('pin-confirm-wrap').style.display = isRemove ? 'none' : 'flex';
+        $('btn-save-pin-modal').textContent = isRemove ? 'Quitar PIN' : 'Guardar PIN';
+        $('btn-save-pin-modal').className = 'btn btn-sm ' + (isRemove ? 'btn-danger' : 'btn-primary');
+        $('modal-pin-config').classList.add('open');
+      }
+
+      function closePinConfigModal() {
+        $('modal-pin-config').classList.remove('open');
+        $('form-pin-config').reset();
+        $('pin-modal-err').textContent = '';
+      }
+
+      /* ============================================================
+         CONTROL DE PANTALLA DE INTRO ANIMADA (~2.4s)
+         ============================================================ */
+      function finishSplashIntro() {
+        const el = $('splash-intro');
+        if (splashExitTimer) { clearTimeout(splashExitTimer); splashExitTimer = null; }
+        if (splashHideTimer) { clearTimeout(splashHideTimer); splashHideTimer = null; }
+        if (!el || el.classList.contains('splash-hidden')) return;
+
+        el.classList.add('splash-exit');
+        splashHideTimer = setTimeout(() => {
+          el.classList.add('splash-hidden');
+          el.classList.remove('splash-exit');
+          const cb = splashDoneCallback;
+          splashDoneCallback = null;
+          if (typeof cb === 'function') cb();
+        }, 450);
+      }
+
+      function playSplashIntro(onDone) {
+        const el = $('splash-intro');
+        if (!el) {
+          if (typeof onDone === 'function') onDone();
+          return;
+        }
+        if (splashExitTimer) clearTimeout(splashExitTimer);
+        if (splashHideTimer) clearTimeout(splashHideTimer);
+        splashDoneCallback = typeof onDone === 'function' ? onDone : null;
+
+        el.classList.remove('splash-hidden', 'splash-exit');
+        const stage = el.querySelector('.splash-stage');
+        const glow = el.querySelector('.splash-glow');
+        if (stage) {
+          const clone = stage.cloneNode(true);
+          stage.parentNode.replaceChild(clone, stage);
+        }
+        if (glow) {
+          glow.style.animation = 'none';
+          void glow.offsetWidth;
+          glow.style.animation = '';
+        }
+
+        splashExitTimer = setTimeout(finishSplashIntro, 2200);
+      }
+
+      /* ============================================================
+         UTILIDADES DE FECHA, FORMATO Y COMPRESIÓN
+         ============================================================ */
+      function num(v, fallback = 0) {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : fallback;
+      }
+
+      const fmtNum = (n, d = 0) => num(n).toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+      const fmtEur = (n) => fmtNum(n, 2) + ' €';
+      const fmtKm = (n, d = 0) => fmtNum(n, d) + ' km';
+
+      function isValidISO(str) {
+        return typeof str === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(str);
+      }
+
+      function parseISO(str) {
+        if (!isValidISO(str)) return null;
+        const p = str.split('-').map(Number);
+        const d = new Date(p[0], p[1] - 1, p[2]);
+        d.setHours(0, 0, 0, 0);
+        return isNaN(d.getTime()) ? null : d;
+      }
+
+      function toISO(d) {
+        if (!d || isNaN(d.getTime())) return '';
+        const pad = (v) => String(v).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function getDefaultPickupISO() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getDate() >= 15 ? now.getMonth() : now.getMonth() - 1;
+        const d = new Date(year, month, 15);
+        d.setHours(0, 0, 0, 0);
+        return toISO(d);
+      }
+
+      function fmtDate(d) {
+        if (!d) return '--';
+        if (typeof d === 'string') d = parseISO(d);
+        if (!d || isNaN(d.getTime())) return '--';
+        const pad = (v) => String(v).padStart(2, '0');
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+      }
+
+      function normExcelDate(val) {
+        if (val === null || val === undefined || val === '') return '';
+        if (typeof val === 'number' && val > 20000) {
+          const d = new Date(Math.floor(val - 25569) * 86400000);
+          return toISO(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+        }
+        const s = String(val).trim();
+        if (isValidISO(s)) return s;
+        const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        if (m) return `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+        return '';
+      }
+
+      function addMonths(dateObj, months) {
+        const targetMonth = dateObj.getMonth() + months;
+        const d = new Date(dateObj.getFullYear(), targetMonth, dateObj.getDate());
+        if (d.getMonth() !== ((targetMonth % 12) + 12) % 12) d.setDate(0);
+        d.setHours(0, 0, 0, 0);
+        return d;
+      }
+
+      function calcDuration(startStr, endStr) {
+        const s = parseISO(startStr);
+        const e = parseISO(endStr);
+        if (!s || !e || e < s) return null;
+        const totalDays = Math.round((e - s) / 86400000);
+        let m = (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth());
+        let anchor = addMonths(s, m);
+        if (anchor > e) { m -= 1; anchor = addMonths(s, m); }
+        const days = Math.round((e - anchor) / 86400000);
+        const parts = [];
+        if (m > 0) parts.push(`${m} ${m === 1 ? 'mes' : 'meses'}`);
+        if (days > 0 || !parts.length) parts.push(`${days} ${days === 1 ? 'día' : 'días'}`);
+        return { text: parts.join(', '), totalMonths: Math.max(0.1, totalDays / 30.4375) };
+      }
+
+      function plateHTML(plate) {
+        const clean = String(plate || '').trim().toUpperCase();
+        if (!clean) return '';
+        const masked = state && state.settings && state.settings.hidePlates ? '•••• •••' : clean;
+        return `<span class="eu-plate"><span class="eu-plate-band">E</span><span class="eu-plate-num">${esc(masked)}</span></span>`;
+      }
+
+      function showToast(msg) {
+        const t = $('toast'), m = $('toast-msg');
+        if (!t || !m) return;
+        m.textContent = msg;
+        t.classList.add('visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('visible'), 2500);
+      }
+
+      function openConfirm(title, message, onOk) {
+        $('confirm-title').textContent = title;
+        $('confirm-msg').textContent = message;
+        confirmAction = onOk;
+        $('modal-confirm').classList.add('open');
+      }
+
+      function closeConfirm() {
+        $('modal-confirm').classList.remove('open');
+        confirmAction = null;
+      }
+
+      function compressImage(file, maxWidth, quality, cb) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              let w = img.width, h = img.height;
+              if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+              const canvas = document.createElement('canvas');
+              canvas.width = w; canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              const safeUrl = sanitizePhotoDataUrl(canvas.toDataURL('image/jpeg', quality));
+              if (safeUrl) cb(safeUrl);
+              else showToast('Formato de imagen no permitido');
+            } catch (err) {
+              console.error(err);
+              showToast('No se pudo procesar la imagen');
+            }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* ============================================================
+         ESTADO INICIAL 100% LIMPIO SIN DATOS PERSONALES
+         ============================================================ */
+      function createDefaultState() {
+        const pickupISO = getDefaultPickupISO();
+        const pickupObj = parseISO(pickupISO);
+        const deliveryISO = toISO(addMonths(pickupObj, 12));
+        return {
+          settings: {
+            annualLimit: 25000,
+            pickupDate: pickupISO,
+            deliveryDate: deliveryISO,
+            deliveryDateManual: false,
+            controlDay: 15,
+            initialOdometer: 0,
+            currentModel: 'Mi Vehículo',
+            currentPlate: '',
+            vehiclePhoto: '',
+            theme: 'dark',
+            isSampleData: false,
+            hidePlates: false,
+            pinHash: '',
+            pinSalt: ''
+          },
+          mileageEntries: [],
+          expenses: [],
+          historicalCars: []
+        };
+      }
+
+      function sanitizeState(raw) {
+        const def = createDefaultState();
+        if (!raw || typeof raw !== 'object') return def;
+
+        const rs = (raw.settings && typeof raw.settings === 'object') ? raw.settings : {};
+        const pickupDate = isValidISO(rs.pickupDate) ? rs.pickupDate : def.settings.pickupDate;
+        const pObj = parseISO(pickupDate) || parseISO(getDefaultPickupISO());
+        const deliveryDateManual = Boolean(rs.deliveryDateManual);
+        const deliveryDate = (deliveryDateManual && isValidISO(rs.deliveryDate))
+          ? rs.deliveryDate
+          : (isValidISO(rs.deliveryDate) ? rs.deliveryDate : toISO(addMonths(pObj, 12)));
+
+        const cleanSettings = {
+          annualLimit: Math.max(1000, num(rs.annualLimit, 25000)),
+          pickupDate,
+          deliveryDate,
+          deliveryDateManual,
+          controlDay: Math.min(28, Math.max(1, Math.round(num(rs.controlDay || rs.closingDay, pObj.getDate())))),
+          initialOdometer: Math.max(0, num(rs.initialOdometer, 0)),
+          currentModel: typeof rs.currentModel === 'string' && rs.currentModel.trim() ? rs.currentModel.trim() : def.settings.currentModel,
+          currentPlate: typeof rs.currentPlate === 'string' ? rs.currentPlate.trim().toUpperCase() : '',
+          vehiclePhoto: sanitizePhotoDataUrl(typeof rs.vehiclePhoto === 'string' ? rs.vehiclePhoto : (typeof rs.carPhoto === 'string' ? rs.carPhoto : '')),
+          theme: rs.theme === 'light' ? 'light' : 'dark',
+          isSampleData: false,
+          hidePlates: Boolean(rs.hidePlates),
+          pinHash: typeof rs.pinHash === 'string' ? rs.pinHash : '',
+          pinSalt: typeof rs.pinSalt === 'string' ? rs.pinSalt : ''
+        };
+
+        const rawKm = Array.isArray(raw.mileageEntries) ? raw.mileageEntries : [];
+        const cleanKm = rawKm.filter(m => m && typeof m === 'object' && isValidISO(m.date)).map((m, i) => ({
+          id: String(m.id || ('m_' + i)),
+          date: m.date,
+          odometer: Math.max(0, num(m.odometer, 0)),
+          note: typeof m.note === 'string' ? m.note : ''
+        })).sort((a, b) => a.date.localeCompare(b.date));
+
+        const rawExp = Array.isArray(raw.expenses) ? raw.expenses : [];
+        const cleanExp = rawExp.filter(e => e && typeof e === 'object' && isValidISO(e.date)).map((e, i) => {
+          const price = Math.max(0.001, num(e.pricePerUnit, 1));
+          const spent = Math.max(0, num(e.totalSpent, 0));
+          return {
+            id: String(e.id || ('e_' + i)),
+            type: e.type === 'electric' ? 'electric' : 'gasoline',
+            date: e.date,
+            pricePerUnit: price,
+            totalSpent: spent,
+            units: num(e.units, spent / price),
+            note: typeof e.note === 'string' ? e.note : ''
+          };
+        });
+
+        const rawHist = Array.isArray(raw.historicalCars) ? raw.historicalCars : [];
+        const cleanHist = rawHist.filter(c => c && typeof c === 'object').map((c, i) => ({
+          id: String(c.id || ('h_' + i)),
+          modelo: typeof c.modelo === 'string' ? c.modelo : 'Vehículo',
+          combustion: typeof c.combustion === 'string' ? c.combustion : 'Gasolina',
+          matricula: typeof c.matricula === 'string' ? c.matricula.toUpperCase() : '',
+          fechaRecogida: isValidISO(c.fechaRecogida) ? c.fechaRecogida : '',
+          fechaEntrega: isValidISO(c.fechaEntrega) ? c.fechaEntrega : '',
+          kilometros: Math.max(0, num(c.kilometros, 0)),
+          notas: typeof c.notas === 'string' ? c.notas : '',
+          foto: sanitizePhotoDataUrl(typeof c.foto === 'string' ? c.foto : '')
+        }));
+
+        return { settings: cleanSettings, mileageEntries: cleanKm, expenses: cleanExp, historicalCars: cleanHist };
+      }
+
+      function loadState() {
+        try {
+          let raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            for (const k of LEGACY_KEYS) {
+              const old = localStorage.getItem(k);
+              if (old) { raw = old; break; }
+            }
+          }
+          state = raw ? sanitizeState(JSON.parse(raw)) : createDefaultState();
+        } catch (err) {
+          console.error('Error cargando localStorage:', err);
+          state = createDefaultState();
+        }
+        saveState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          return true;
+        } catch (err) {
+          console.error('Error guardando localStorage:', err);
+          showToast('Memoria llena: exporta a Excel o reduce fotos');
+          return false;
+        }
+      }
+
+      /* ============================================================
+         MOTOR DE CÁLCULO DE KILOMETRAJE (REFERENCIA DÍA 15)
+         ============================================================ */
+      function getReferenceDateFor(dateObj) {
+        const pickup = parseISO(state.settings.pickupDate) || parseISO(getDefaultPickupISO());
+        const cDay = state.settings.controlDay;
+        let ref;
+        if (dateObj.getDate() < cDay) {
+          ref = new Date(dateObj.getFullYear(), dateObj.getMonth() - 1, cDay);
+        } else {
+          ref = new Date(dateObj.getFullYear(), dateObj.getMonth(), cDay);
+        }
+        ref.setHours(0, 0, 0, 0);
+        if (ref < pickup) ref = new Date(pickup.getTime());
+        return ref;
+      }
+
+      function getNextControlDateFrom(refDate) {
+        const cDay = state.settings.controlDay;
+        const next = new Date(refDate.getFullYear(), refDate.getMonth() + 1, cDay);
+        next.setHours(0, 0, 0, 0);
+        return next;
+      }
+
+      function getCompleteMonthsBetween(startDate, refDate) {
+        if (refDate <= startDate) return 0;
+        let m = (refDate.getFullYear() - startDate.getFullYear()) * 12 + (refDate.getMonth() - startDate.getMonth());
+        if (refDate.getDate() < startDate.getDate()) m -= 1;
+        return Math.max(0, m);
+      }
+
+      function getOdometerAtOrBefore(dateStr, excludeId = '') {
+        const list = state.mileageEntries
+          .filter(m => m.id !== excludeId && m.date <= dateStr)
+          .sort((a, b) => a.date.localeCompare(b.date));
+        return list.length ? list[list.length - 1].odometer : state.settings.initialOdometer;
+      }
+
+      function classifyDeviation(diffRealMinusTheo) {
+        const rounded = Math.round(diffRealMinusTheo);
+        if (rounded > 0) {
+          return {
+            code: 'positive',
+            label: 'Desviación positiva',
+            badgeClass: 'badge-red',
+            colorVar: 'var(--red)',
+            softVar: 'var(--red-soft)',
+            summary: `+${fmtNum(rounded)} km de exceso`
+          };
+        }
+        if (rounded < 0) {
+          return {
+            code: 'negative',
+            label: 'Desviación negativa',
+            badgeClass: 'badge-green',
+            colorVar: 'var(--green)',
+            softVar: 'var(--green-soft)',
+            summary: `${fmtNum(Math.abs(rounded))} km de margen`
+          };
+        }
+        return {
+          code: 'neutral',
+          label: 'Sin desviación',
+          badgeClass: 'badge-blue',
+          colorVar: 'var(--blue)',
+          softVar: 'var(--blue-soft)',
+          summary: '0 km (exacto al previsto)'
+        };
+      }
+
+      function evaluateReading(dateStr, odometerVal, excludeId = '') {
+        const pickup = parseISO(state.settings.pickupDate) || parseISO(getDefaultPickupISO());
+        const target = parseISO(dateStr) || new Date();
+        target.setHours(0, 0, 0, 0);
+
+        const monthlyTheo = state.settings.annualLimit / 12;
+        const initOdo = state.settings.initialOdometer;
+
+        const refDate = getReferenceDateFor(target);
+        const nextControl = getNextControlDateFrom(refDate);
+        const daysInPeriod = Math.max(1, Math.round((nextControl - refDate) / 86400000));
+        const daysSinceRef = Math.max(0, Math.round((target - refDate) / 86400000));
+
+        const completeMonths = getCompleteMonthsBetween(pickup, refDate);
+        const periodTheo = monthlyTheo * (daysSinceRef / daysInPeriod);
+        const acumTheo = (completeMonths * monthlyTheo) + periodTheo;
+
+        const baseOdoAtRef = getOdometerAtOrBefore(toISO(refDate), excludeId);
+        const realAcum = Math.max(0, odometerVal - initOdo);
+        const periodReal = Math.max(0, odometerVal - baseOdoAtRef);
+
+        const diffAcum = realAcum - acumTheo;
+        const dev = classifyDeviation(diffAcum);
+
+        return {
+          target, refDate, nextControl, daysInPeriod, daysSinceRef, completeMonths,
+          monthlyTheo, periodTheo, periodReal, acumTheo, realAcum, diffAcum, dev
+        };
+      }
+
+      function getPeriodIndexForDate(dateStr) {
+        const pickup = parseISO(state.settings.pickupDate) || parseISO(getDefaultPickupISO());
+        const target = parseISO(dateStr);
+        if (!target || target <= pickup) return 1;
+        for (let i = 1; i <= 12; i++) {
+          const pStart = addMonths(pickup, i - 1);
+          const pEnd = addMonths(pickup, i);
+          if (target > pStart && target <= pEnd) return i;
+        }
+        return 12;
+      }
+
+      function getPeriodInfo(idx) {
+        const pickup = parseISO(state.settings.pickupDate) || parseISO(getDefaultPickupISO());
+        const start = addMonths(pickup, idx - 1);
+        const end = addMonths(pickup, idx);
+        return {
+          index: idx,
+          startDate: start,
+          endDate: end,
+          label: `${fmtDate(start)} – ${fmtDate(end)}`,
+          shortLabel: `${MONTH_CAP[start.getMonth()]}-${MONTH_CAP[end.getMonth()]}`
+        };
+      }
+
+      function computeContractSummary() {
+        const annualLimit = state.settings.annualLimit;
+        const monthlyTheo = annualLimit / 12;
+        const initOdo = state.settings.initialOdometer;
+        const pickup = parseISO(state.settings.pickupDate) || parseISO(getDefaultPickupISO());
+        const delivery = parseISO(state.settings.deliveryDate) || addMonths(pickup, 12);
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+
+        const sortedKm = [...state.mileageEntries].sort((a, b) => a.date.localeCompare(b.date));
+        const latestEntry = sortedKm.length ? sortedKm[sortedKm.length - 1] : null;
+        const currentOdo = latestEntry ? latestEntry.odometer : initOdo;
+        const realAcum = Math.max(0, currentOdo - initOdo);
+
+        const kmRemaining = annualLimit - realAcum;
+        const kmRemainingClamped = Math.max(0, kmRemaining);
+
+        const daysToDelivery = Math.max(0, Math.round((delivery - today) / 86400000));
+        const monthsToDelivery = daysToDelivery / 30.4375;
+
+        let kmAvailableMonth = 0;
+        let isLastStretch = false;
+        if (daysToDelivery <= 0 || monthsToDelivery < 1) {
+          kmAvailableMonth = kmRemainingClamped;
+          isLastStretch = true;
+        } else {
+          kmAvailableMonth = kmRemainingClamped / monthsToDelivery;
+        }
+
+        const evalDateStr = latestEntry ? latestEntry.date : toISO(today);
+        const currentEval = evaluateReading(evalDateStr, currentOdo);
+
+        const monthlyControls = [];
+        let prevPeriodOdo = initOdo;
+        for (let i = 1; i <= 12; i++) {
+          const p = getPeriodInfo(i);
+          const inP = sortedKm.filter(m => m.date > toISO(p.startDate) && m.date <= toISO(p.endDate));
+          if (!inP.length) continue;
+          const lastInP = inP[inP.length - 1];
+          const realAc = Math.max(0, lastInP.odometer - initOdo);
+          const kmMes = Math.max(0, lastInP.odometer - prevPeriodOdo);
+          prevPeriodOdo = lastInP.odometer;
+          const theoAc = i * monthlyTheo;
+          const diff = realAc - theoAc;
+          monthlyControls.push({
+            periodIndex: i,
+            periodInfo: p,
+            date: lastInP.date,
+            odometer: lastInP.odometer,
+            kmMes,
+            realAcum: realAc,
+            theoAcum: theoAc,
+            diff,
+            dev: classifyDeviation(diff)
+          });
+        }
+
+        const expByP = {};
+        let tGas = 0, tLit = 0, tElec = 0, tKwh = 0;
+        state.expenses.forEach(e => {
+          const p = getPeriodIndexForDate(e.date);
+          if (!expByP[p]) expByP[p] = { gasolina: 0, litros: 0, electrico: 0, kwh: 0, total: 0 };
+          if (e.type === 'gasoline') {
+            expByP[p].gasolina += e.totalSpent; expByP[p].litros += e.units;
+            tGas += e.totalSpent; tLit += e.units;
+          } else {
+            expByP[p].electrico += e.totalSpent; expByP[p].kwh += e.units;
+            tElec += e.totalSpent; tKwh += e.units;
+          }
+          expByP[p].total += e.totalSpent;
+        });
+
+        const tExp = tGas + tElec;
+        const cost100 = realAcum > 0 ? (tExp / realAcum) * 100 : 0;
+
+        return {
+          annualLimit, monthlyTheo, initOdo, pickup, delivery, today,
+          latestEntry, currentOdo, realAcum, kmRemaining, kmRemainingClamped,
+          daysToDelivery, monthsToDelivery, kmAvailableMonth, isLastStretch,
+          currentEval, monthlyControls, expByP, tGas, tLit, tElec, tKwh, tExp, cost100
+        };
+      }
+
+      function computeLeasingInfo() {
+        const pickup = parseISO(state.settings.pickupDate);
+        if (!pickup) return null;
+        const delivery = parseISO(state.settings.deliveryDate) || addMonths(pickup, 12);
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+
+        const nineMonthDate = addMonths(pickup, 9);
+        const alarmActive = today >= nineMonthDate;
+
+        const span = Math.max(1, Math.round((delivery - pickup) / 86400000));
+        let pct = 0, headline = '';
+        if (today < pickup) {
+          const d = Math.ceil((pickup - today) / 86400000);
+          headline = `Faltan ${d} ${d === 1 ? 'día' : 'días'} para recogida`;
+        } else if (today >= delivery) {
+          pct = 100;
+          headline = 'Fecha de entrega alcanzada';
+        } else {
+          const daysLeft = Math.ceil((delivery - today) / 86400000);
+          pct = Math.min(100, Math.max(0, ((today - pickup) / 86400000 / span) * 100));
+          let m = (delivery.getFullYear() - today.getFullYear()) * 12 + (delivery.getMonth() - today.getMonth());
+          let anchor = addMonths(today, m);
+          if (anchor > delivery) { m -= 1; anchor = addMonths(today, m); }
+          const d = Math.round((delivery - anchor) / 86400000);
+          const parts = [m > 0 ? `${m} ${m === 1 ? 'mes' : 'meses'}` : '', d > 0 ? `${d} ${d === 1 ? 'día' : 'días'}` : ''].filter(Boolean);
+          headline = `Faltan ${parts.join(' y ') || '0 días'} (${daysLeft} días)`;
+        }
+        return { pickup, delivery, nineMonthDate, alarmActive, pct, headline };
+      }
+
+      function checkLeasingStartupAlarm() {
+        try {
+          const info = computeLeasingInfo();
+          if (info && info.alarmActive) {
+            $('modal-leasing-sub').textContent = `Han pasado 9 meses desde la recogida (${fmtDate(info.pickup)}).`;
+            $('modal-leasing').classList.add('open');
+          }
+        } catch (err) { console.error('checkLeasingStartupAlarm:', err); }
+      }
+
+      /* ============================================================
+         NAVEGACIÓN Y TEMA
+         ============================================================ */
+      function switchTab(tabId) {
+        currentTab = tabId;
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tabId));
+        document.querySelectorAll('#bottom-nav .nav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-nav') === tabId));
+        window.scrollTo(0, 0);
+
+        if (tabId === 'resumen') renderSummary();
+        else if (tabId === 'kilometros') { renderKm(); renderCharts(); }
+        else if (tabId === 'gastos') renderExpenses();
+        else if (tabId === 'historicos') renderHistorics();
+        else if (tabId === 'ajustes') renderSettings();
+      }
+
+      function applyTheme(theme) {
+        const t = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        const sun = $('icon-sun'), moon = $('icon-moon');
+        if (sun) sun.style.display = t === 'dark' ? 'block' : 'none';
+        if (moon) moon.style.display = t === 'light' ? 'block' : 'none';
+        const desc = $('settings-theme-desc'), btn = $('btn-theme-settings');
+        if (desc) desc.textContent = t === 'dark' ? 'Modo oscuro activo' : 'Modo claro activo';
+        if (btn) btn.textContent = t === 'dark' ? '☀️ Cambiar a claro' : '🌙 Cambiar a oscuro';
+        if (currentTab === 'kilometros') renderCharts();
+      }
+
+      function toggleTheme() {
+        state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light';
+        saveState();
+        applyTheme(state.settings.theme);
+        showToast(state.settings.theme === 'light' ? 'Modo claro activado' : 'Modo oscuro activado');
+      }
+
+      /* ============================================================
+         RENDERIZADO
+         ============================================================ */
+      function renderHeader() {
+        try {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const ref = getReferenceDateFor(today);
+          const next = getNextControlDateFrom(ref);
+          const daysLeft = Math.max(0, Math.round((next - today) / 86400000));
+          $('header-closing-pill').textContent = `Día ${state.settings.controlDay} · ${daysLeft}d`;
+        } catch (err) { console.error('renderHeader:', err); }
+      }
+
+      function renderVehicleCards() {
+        try {
+          const photo = sanitizePhotoDataUrl(state.settings.vehiclePhoto);
+          const setPhoto = (imgId, phId) => {
+            const img = $(imgId), ph = $(phId);
+            if (!img || !ph) return;
+            if (photo) { img.src = photo; img.style.display = 'block'; ph.style.display = 'none'; }
+            else { img.src = ''; img.style.display = 'none'; ph.style.display = 'flex'; }
+          };
+          setPhoto('resumen-car-photo', 'resumen-car-placeholder');
+          setPhoto('settings-car-photo', 'settings-car-placeholder');
+
+          $('resumen-car-model').textContent = state.settings.currentModel || 'Mi Vehículo';
+          $('resumen-car-plate').innerHTML = plateHTML(state.settings.currentPlate);
+
+          const info = computeLeasingInfo();
+          if (info) {
+            const pct = Math.round(info.pct);
+            $('resumen-date-pickup').textContent = fmtDate(info.pickup);
+            $('resumen-date-delivery').textContent = fmtDate(info.delivery);
+            $('resumen-delivery-pct').textContent = `${pct}%`;
+            $('resumen-delivery-headline').textContent = info.headline;
+            $('resumen-delivery-bar').style.width = `${pct}%`;
+          }
+        } catch (err) { console.error('renderVehicleCards:', err); }
+      }
+
+      function populatePeriodSelects() {
+        const s1 = $('resumen-period-filter'), s2 = $('filter-exp-period');
+        const v1 = s1 ? s1.value : 'all', v2 = s2 ? s2.value : 'all';
+        let opts = '<option value="all">Todos los meses</option>';
+        for (let i = 1; i <= 12; i++) opts += `<option value="${i}">Mes ${i} (${getPeriodInfo(i).shortLabel})</option>`;
+        if (s1) { s1.innerHTML = opts; s1.value = v1 || 'all'; }
+        if (s2) { s2.innerHTML = opts; s2.value = v2 || 'all'; }
+      }
+
+      function renderSummary() {
+        try {
+          renderVehicleCards();
+          const s = computeContractSummary();
+
+          const pct = Math.min(100, (s.realAcum / s.annualLimit) * 100);
+          $('kpi-contract-pct').textContent = `${fmtNum(pct, 1)}%`;
+          $('kpi-contract-max').textContent = fmtKm(s.annualLimit);
+          $('kpi-contract-cur').textContent = fmtKm(s.realAcum);
+          const remEl = $('kpi-contract-rem');
+          if (s.kmRemaining < 0) {
+            remEl.textContent = `Exceso ${fmtKm(Math.abs(s.kmRemaining))}`;
+            remEl.style.color = 'var(--red)';
+            $('kpi-contract-over-warn').style.display = 'block';
+          } else {
+            remEl.textContent = fmtKm(s.kmRemaining);
+            remEl.style.color = 'var(--text-main)';
+            $('kpi-contract-over-warn').style.display = 'none';
+          }
+          const cBar = $('kpi-contract-bar');
+          cBar.style.width = `${pct}%`;
+          cBar.style.background = s.kmRemaining < 0 ? 'var(--red)' : (s.currentEval.dev.code === 'positive' ? 'var(--amber)' : 'var(--green)');
+
+          $('kpi-avail-val').textContent = fmtKm(Math.round(s.kmAvailableMonth));
+          $('kpi-avail-theo').textContent = `${fmtNum(Math.round(s.monthlyTheo))} km/mes`;
+          const availDiff = Math.round(s.kmAvailableMonth - s.monthlyTheo);
+          const diffEl = $('kpi-avail-diff');
+          diffEl.textContent = `${availDiff >= 0 ? '+' : ''}${fmtNum(availDiff)} km/mes`;
+          diffEl.style.color = availDiff >= 0 ? 'var(--green)' : 'var(--red)';
+
+          if (s.isLastStretch) {
+            $('kpi-avail-months-badge').textContent = `Último tramo (${s.daysToDelivery}d)`;
+            $('kpi-avail-sub').textContent = `Último tramo del contrato (quedan ${s.daysToDelivery} días hasta entrega)`;
+          } else {
+            $('kpi-avail-months-badge').textContent = `${fmtNum(s.monthsToDelivery, 1)} meses rest.`;
+            $('kpi-avail-sub').textContent = `${fmtKm(s.kmRemainingClamped)} restantes ÷ ${fmtNum(s.monthsToDelivery, 1)} meses hasta entrega`;
+          }
+
+          const ev = s.currentEval;
+          $('kpi-dev-eyebrow').textContent = `C. Estado actual y desviación (Ref. día ${state.settings.controlDay})`;
+          const dBadge = $('kpi-dev-badge');
+          dBadge.className = 'badge ' + ev.dev.badgeClass;
+          dBadge.textContent = ev.dev.label;
+          $('kpi-dev-headline').textContent = ev.dev.summary;
+          $('kpi-dev-headline').style.color = ev.dev.colorVar;
+          $('kpi-dev-ref').textContent = `Referencia: ${fmtDate(ev.refDate)} · Última lectura: ${s.latestEntry ? fmtDate(s.latestEntry.date) : 'Sin lecturas'}`;
+          $('kpi-dev-theo').textContent = fmtKm(Math.round(ev.acumTheo));
+          $('kpi-dev-real').textContent = fmtKm(Math.round(ev.realAcum));
+          $('kpi-dev-card').style.borderColor = ev.dev.colorVar;
+
+          $('kpi-exp-total').textContent = fmtEur(s.tExp);
+          $('kpi-cost-100').textContent = `${fmtNum(s.cost100, 2)} €/100 km`;
+          $('kpi-exp-gas').textContent = fmtEur(s.tGas);
+          $('kpi-exp-liters').textContent = `${fmtNum(s.tLit, 1)} L`;
+          $('kpi-exp-elec').textContent = fmtEur(s.tElec);
+          $('kpi-exp-kwh').textContent = `${fmtNum(s.tKwh, 1)} kWh`;
+
+          populatePeriodSelects();
+          renderResumenMonthlyList();
+        } catch (err) { console.error('renderSummary:', err); }
+      }
+
+      function renderResumenMonthlyList() {
+        try {
+          const s = computeContractSummary();
+          const filter = $('resumen-period-filter').value;
+          const allP = new Set([...s.monthlyControls.map(m => m.periodIndex), ...Object.keys(s.expByP).map(Number)]);
+          let list = Array.from(allP).sort((x, y) => y - x);
+          if (filter !== 'all') list = list.filter(i => String(i) === filter);
+
+          const box = $('resumen-monthly-list');
+          if (!list.length) {
+            box.innerHTML = '<div class="card text-center text-muted">No hay datos mensuales registrados aún.</div>';
+            return;
+          }
+
+          box.innerHTML = list.map(p => {
+            const mc = s.monthlyControls.find(x => x.periodIndex === p);
+            const pe = s.expByP[p] || { gasolina: 0, litros: 0, electrico: 0, kwh: 0, total: 0 };
+            const km = mc ? mc.kmMes : 0;
+            const c100 = km > 0 ? (pe.total / km) * 100 : 0;
+            return `
+              <div class="card stack-sm">
+                <div class="row-between">
+                  <div>
+                    <p class="title-sm">Mes ${p} · ${getPeriodInfo(p).shortLabel}</p>
+                    <p class="text-muted text-xs">${fmtKm(km)} realizados en el periodo</p>
+                  </div>
+                  ${mc ? `<span class="badge ${mc.dev.badgeClass}">${mc.dev.summary}</span>` : ''}
+                </div>
+                <div class="grid-3 text-center">
+                  <div class="subcard" style="padding:7px 4px;">
+                    <p class="eyebrow" style="color: var(--amber);">⛽ Gasolina</p>
+                    <p class="text-xs font-black" style="margin-top:2px;">${fmtEur(pe.gasolina)}</p>
+                    <p class="text-muted text-xs">${fmtNum(pe.litros, 1)} L</p>
+                  </div>
+                  <div class="subcard" style="padding:7px 4px;">
+                    <p class="eyebrow" style="color: var(--electric);">⚡ Eléctrico</p>
+                    <p class="text-xs font-black" style="margin-top:2px;">${fmtEur(pe.electrico)}</p>
+                    <p class="text-muted text-xs">${fmtNum(pe.kwh, 1)} kWh</p>
+                  </div>
+                  <div class="subcard" style="padding:7px 4px;">
+                    <p class="eyebrow eyebrow-copper">Total</p>
+                    <p class="text-xs font-black" style="margin-top:2px; color: var(--copper);">${fmtEur(pe.total)}</p>
+                    <p class="text-muted text-xs">${fmtNum(c100, 2)} €/100</p>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } catch (err) { console.error('renderResumenMonthlyList:', err); }
+      }
+
+      function updateLiveKmBox() {
+        try {
+          const dateStr = $('km-date').value || toISO(new Date());
+          const editId = $('km-edit-id').value;
+          const rawOdo = $('km-odometer').value;
+          const lastOdo = state.mileageEntries.length ? state.mileageEntries[state.mileageEntries.length - 1].odometer : state.settings.initialOdometer;
+          $('km-prev-hint').textContent = `Último: ${fmtKm(lastOdo)}`;
+
+          const odoNum = rawOdo !== '' && Number.isFinite(Number(rawOdo)) ? Number(rawOdo) : null;
+          const ev = evaluateReading(dateStr, odoNum !== null ? odoNum : lastOdo, editId);
+
+          $('km-ref-info').textContent = `Referencia aplicada: ${fmtDate(ev.refDate)} (${ev.daysSinceRef} ${ev.daysSinceRef === 1 ? 'día' : 'días'} desde ref.)`;
+
+          const box = $('live-dev-box'), badge = $('live-dev-badge'), head = $('live-dev-headline');
+          if (odoNum === null) {
+            box.style.background = 'var(--bg-card-alt)';
+            box.style.borderColor = 'var(--border)';
+            badge.className = 'badge badge-blue';
+            badge.textContent = 'Pendiente';
+            head.style.color = 'var(--text-main)';
+            head.textContent = 'Introduce el kilometraje actual para ver la desviación';
+            $('live-period-compare').textContent = `-- / ${fmtNum(Math.round(ev.periodTheo))} km`;
+            $('live-acum-compare').textContent = `-- / ${fmtNum(Math.round(ev.acumTheo))} km`;
+            return;
+          }
+
+          box.style.background = ev.dev.softVar;
+          box.style.borderColor = ev.dev.colorVar;
+          badge.className = 'badge ' + ev.dev.badgeClass;
+          badge.textContent = ev.dev.label;
+          head.style.color = ev.dev.colorVar;
+          head.textContent = ev.dev.summary;
+          $('live-period-compare').textContent = `${fmtNum(Math.round(ev.periodReal))} / ${fmtNum(Math.round(ev.periodTheo))} km`;
+          $('live-acum-compare').textContent = `${fmtNum(Math.round(ev.realAcum))} / ${fmtNum(Math.round(ev.acumTheo))} km`;
+        } catch (err) { console.error('updateLiveKmBox:', err); }
+      }
+
+      function renderKm() {
+        try {
+          updateLiveKmBox();
+          const s = computeContractSummary();
+          $('km-monthly-title').textContent = `Control Mensual (Día ${state.settings.controlDay})`;
+
+          const mBox = $('km-monthly-list');
+          if (!s.monthlyControls.length) {
+            mBox.innerHTML = '<div class="card text-center text-muted">Aún no hay controles mensuales registrados.</div>';
+          } else {
+            mBox.innerHTML = [...s.monthlyControls].reverse().map(mc => `
+              <div class="card stack-sm">
+                <div class="row-between">
+                  <div>
+                    <p class="title-sm">Mes ${mc.periodIndex} · ${fmtDate(mc.date)}</p>
+                    <p class="text-muted text-xs">${mc.periodInfo.label}</p>
+                  </div>
+                  <span class="badge ${mc.dev.badgeClass}">${mc.dev.label}</span>
+                </div>
+                <div class="grid-3 text-center">
+                  <div class="subcard" style="padding:7px 4px;">
+                    <p class="eyebrow">Teórico acum.</p>
+                    <p class="text-xs font-black" style="margin-top:2px;">${fmtKm(Math.round(mc.theoAcum))}</p>
+                  </div>
+                  <div class="subcard" style="padding:7px 4px;">
+                    <p class="eyebrow">Real acum.</p>
+                    <p class="text-xs font-black" style="margin-top:2px;">${fmtKm(Math.round(mc.realAcum))}</p>
+                  </div>
+                  <div class="subcard" style="padding:7px 4px;">
+                    <p class="eyebrow">Diferencia</p>
+                    <p class="text-xs font-black" style="margin-top:2px; color: ${mc.dev.colorVar};">${mc.dev.summary}</p>
+                  </div>
+                </div>
+              </div>
+            `).join('');
+          }
+
+          const hBox = $('km-history-list');
+          if (!state.mileageEntries.length) {
+            hBox.innerHTML = '<div class="card text-center text-muted">No hay lecturas registradas.</div>';
+          } else {
+            hBox.innerHTML = [...state.mileageEntries].reverse().map(m => `
+              <div class="card row-between">
+                <div>
+                  <p class="title-sm">${fmtDate(m.date)} · <span style="color: var(--copper);">${fmtKm(m.odometer)}</span></p>
+                  ${m.note ? `<p class="text-muted text-xs" style="margin-top:2px;">${esc(m.note)}</p>` : ''}
+                </div>
+                <div style="display:flex; gap:6px; flex-shrink:0;">
+                  <button type="button" class="btn btn-secondary btn-xs" data-action="edit-km" data-id="${esc(m.id)}">✏️</button>
+                  <button type="button" class="btn btn-red-soft btn-xs" data-action="del-km" data-id="${esc(m.id)}">🗑️</button>
+                </div>
+              </div>
+            `).join('');
+          }
+        } catch (err) { console.error('renderKm:', err); }
+      }
+
+      function renderCharts() {
+        if (typeof Chart === 'undefined') return;
+        try {
+          const s = computeContractSummary();
+          const isLight = state.settings.theme === 'light';
+          const txt = isLight ? '#475569' : '#94A3B8';
+          const grid = isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)';
+          const copper = isLight ? '#B46E3F' : '#C58356';
+          const green = isLight ? '#16A34A' : '#22C55E';
+          const red = isLight ? '#DC2626' : '#EF4444';
+
+          $('chart2-quota-lbl').textContent = `${fmtNum(Math.round(s.monthlyTheo))} km/mes`;
+
+          const labels = [], realA = [], theoA = [], realM = [], theoM = [], barColors = [];
+          const count = Math.max(4, s.monthlyControls.length ? s.monthlyControls[s.monthlyControls.length - 1].periodIndex : 4);
+          for (let i = 1; i <= count; i++) {
+            const p = getPeriodInfo(i);
+            const mc = s.monthlyControls.find(x => x.periodIndex === i);
+            labels.push(`M${i} (${p.shortLabel})`);
+            theoA.push(Math.round(i * s.monthlyTheo));
+            realA.push(mc ? Math.round(mc.realAcum) : null);
+            realM.push(mc ? Math.round(mc.kmMes) : 0);
+            theoM.push(Math.round(s.monthlyTheo));
+            barColors.push(mc && mc.kmMes > s.monthlyTheo ? red : green);
+          }
+
+          const c1 = $('chart-acumulado');
+          if (c1) {
+            if (chartAcum) chartAcum.destroy();
+            chartAcum = new Chart(c1, {
+              type: 'line',
+              data: {
+                labels,
+                datasets: [
+                  { label: 'Real acumulado', data: realA, borderColor: copper, backgroundColor: 'rgba(197,131,86,0.18)', fill: true, tension: 0.3, borderWidth: 3, pointRadius: 4 },
+                  { label: 'Teórico acumulado', data: theoA, borderColor: txt, borderDash: [6, 4], borderWidth: 2, pointRadius: 0 }
+                ]
+              },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: txt, font: { size: 11, weight: 'bold' } } } },
+                scales: { x: { ticks: { color: txt, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: txt, font: { size: 10 } }, grid: { color: grid } } }
+              }
+            });
+          }
+
+          const c2 = $('chart-mensual');
+          if (c2) {
+            if (chartMens) chartMens.destroy();
+            chartMens = new Chart(c2, {
+              type: 'bar',
+              data: {
+                labels,
+                datasets: [
+                  { label: 'Km reales del mes', data: realM, backgroundColor: barColors, borderRadius: 6 },
+                  { label: 'Teórico mensual', data: theoM, type: 'line', borderColor: copper, borderDash: [5, 4], borderWidth: 2, pointRadius: 0 }
+                ]
+              },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: txt, font: { size: 11, weight: 'bold' } } } },
+                scales: { x: { ticks: { color: txt, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: txt, font: { size: 10 } }, grid: { color: grid } } }
+              }
+            });
+          }
+        } catch (err) { console.error('renderCharts:', err); }
+      }
+
+      function renderExpenses() {
+        try {
+          const tf = $('filter-exp-type').value;
+          const pf = $('filter-exp-period').value;
+          let list = [...state.expenses].sort((a, b) => b.date.localeCompare(a.date));
+          if (tf !== 'all') list = list.filter(e => e.type === tf);
+          if (pf !== 'all') list = list.filter(e => String(getPeriodIndexForDate(e.date)) === pf);
+
+          let sGas = 0, sL = 0, sElec = 0, sK = 0;
+          list.forEach(e => {
+            if (e.type === 'gasoline') { sGas += e.totalSpent; sL += e.units; }
+            else { sElec += e.totalSpent; sK += e.units; }
+          });
+
+          const s = computeContractSummary();
+          let kmF = s.realAcum;
+          if (pf !== 'all') {
+            const mc = s.monthlyControls.find(x => String(x.periodIndex) === pf);
+            kmF = mc ? mc.kmMes : 0;
+          }
+
+          $('exp-sum-gas').textContent = fmtEur(sGas);
+          $('exp-sum-liters').textContent = `${fmtNum(sL, 1)} L`;
+          $('exp-sum-elec').textContent = fmtEur(sElec);
+          $('exp-sum-kwh').textContent = `${fmtNum(sK, 1)} kWh`;
+          $('exp-sum-total').textContent = fmtEur(sGas + sElec);
+          $('exp-sum-km').textContent = fmtKm(kmF);
+
+          const box = $('exp-history-list');
+          if (!list.length) {
+            box.innerHTML = '<div class="card text-center text-muted">No hay gastos para este filtro.</div>';
+            return;
+          }
+          box.innerHTML = list.map(e => {
+            const isG = e.type === 'gasoline';
+            return `
+              <div class="card row-between">
+                <div>
+                  <p class="text-xs font-bold" style="margin:0; color: ${isG ? 'var(--amber)' : 'var(--electric)'};">${isG ? '⛽ Gasolina' : '⚡ Eléctrico'} <span class="text-muted">· ${fmtDate(e.date)}</span></p>
+                  <p class="title-sm" style="margin-top:2px;">${fmtEur(e.totalSpent)} <span class="text-muted text-xs">(${fmtNum(e.units, 2)} ${isG ? 'L' : 'kWh'} @ ${fmtNum(e.pricePerUnit, 3)} €)</span></p>
+                  ${e.note ? `<p class="text-muted text-xs">${esc(e.note)}</p>` : ''}
+                </div>
+                <div style="display:flex; gap:6px; flex-shrink:0;">
+                  <button type="button" class="btn btn-secondary btn-xs" data-action="edit-exp" data-id="${esc(e.id)}">✏️</button>
+                  <button type="button" class="btn btn-red-soft btn-xs" data-action="del-exp" data-id="${esc(e.id)}">🗑️</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } catch (err) { console.error('renderExpenses:', err); }
+      }
+
+      function renderHistorics() {
+        try {
+          const list = state.historicalCars;
+          const totalKm = list.reduce((acc, c) => acc + num(c.kilometros), 0);
+          $('hist-kpi-count').textContent = list.length;
+          $('hist-kpi-km').textContent = fmtKm(totalKm);
+
+          const box = $('hist-list');
+          if (!list.length) {
+            box.innerHTML = '<div class="card text-center text-muted">No hay coches históricos registrados. Pulsa "+ Nuevo coche histórico" o importa tu Excel.</div>';
+            return;
+          }
+
+          box.innerHTML = list.map(c => {
+            const safeFoto = sanitizePhotoDataUrl(c.foto);
+            const dur = calcDuration(c.fechaRecogida, c.fechaEntrega);
+            const avgM = dur && c.kilometros > 0 ? Math.round(c.kilometros / dur.totalMonths) : null;
+            return `
+              <div class="card card-flush">
+                <div class="photo-box" data-action="${safeFoto ? 'view-hist-photo' : 'pick-hist-photo'}" data-id="${esc(c.id)}">
+                  ${safeFoto
+                    ? `<img src="${safeFoto}" alt="${esc(c.modelo)}">`
+                    : `<div class="photo-placeholder"><span style="font-size:26px;">📷</span><span class="text-xs font-bold">Toca para subir foto</span></div>`
+                  }
+                  <button type="button" class="photo-pill" data-action="pick-hist-photo" data-id="${esc(c.id)}">📷 Foto</button>
+                </div>
+                <div style="padding: 14px;" class="stack-sm">
+                  <div class="vehicle-title-row">
+                    <div>
+                      <h3 class="title-md">${esc(c.modelo)}</h3>
+                      <span class="badge badge-copper" style="margin-top:4px;">${esc(c.combustion)}</span>
+                    </div>
+                    ${plateHTML(c.matricula)}
+                  </div>
+                  <div class="dates-grid">
+                    <div class="date-chip">
+                      <p class="date-chip-lbl">Recogida</p>
+                      <p class="date-chip-val">${fmtDate(c.fechaRecogida)}</p>
+                    </div>
+                    <div class="date-chip">
+                      <p class="date-chip-lbl">Entrega</p>
+                      <p class="date-chip-val">${fmtDate(c.fechaEntrega)}</p>
+                    </div>
+                  </div>
+                  <div class="row-between text-xs">
+                    <div>
+                      <span class="title-sm" style="color: var(--copper);">${fmtKm(c.kilometros)}</span>
+                      ${avgM ? `<span class="text-muted"> (${fmtNum(avgM)} km/mes)</span>` : ''}
+                    </div>
+                    ${dur ? `<span class="text-muted font-bold">${dur.text}</span>` : ''}
+                  </div>
+                  ${c.notas ? `<p class="text-muted text-xs">${esc(c.notas)}</p>` : ''}
+                  <div class="grid-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-action="edit-hist" data-id="${esc(c.id)}">✏️ Editar</button>
+                    <button type="button" class="btn btn-red-soft btn-sm" data-action="del-hist" data-id="${esc(c.id)}">🗑️ Eliminar</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } catch (err) { console.error('renderHistorics:', err); }
+      }
+
+      function renderSecuritySettings() {
+        const pinOn = hasPinEnabled();
+        $('sec-pin-status').textContent = pinOn ? 'Bloqueo por PIN activo en este dispositivo' : 'Bloqueo por PIN desactivado';
+        $('sec-pin-badge').textContent = pinOn ? 'PIN Activo' : 'Sin PIN';
+        $('sec-pin-badge').className = 'badge ' + (pinOn ? 'badge-green' : 'badge-blue');
+        $('sec-pin-off-actions').style.display = pinOn ? 'none' : 'block';
+        $('sec-pin-on-actions').style.display = pinOn ? 'flex' : 'none';
+
+        const hidden = Boolean(state.settings.hidePlates);
+        $('sec-hide-plates-desc').textContent = hidden ? 'Matrículas enmascaradas (•••• •••)' : 'Modo privacidad desactivado';
+        const btnHide = $('btn-toggle-hide-plates');
+        btnHide.textContent = hidden ? '🙈 Ocultas' : '👁️ Visibles';
+        btnHide.className = 'btn btn-sm ' + (hidden ? 'btn-copper-soft' : 'btn-secondary');
+      }
+
+      function renderSettings() {
+        try {
+          $('set-model').value = state.settings.currentModel;
+          $('set-plate').value = state.settings.currentPlate;
+          $('set-annual-limit').value = state.settings.annualLimit;
+          $('set-quota-preview').textContent = `${fmtNum(state.settings.annualLimit / 12, 2)} km/mes`;
+          $('set-pickup').value = state.settings.pickupDate;
+          $('set-delivery').value = state.settings.deliveryDate;
+          $('delivery-manual-row').style.display = state.settings.deliveryDateManual ? 'flex' : 'none';
+          $('set-control-day').value = state.settings.controlDay;
+          $('set-initial-odo').value = state.settings.initialOdometer;
+          renderVehicleCards();
+          renderSecuritySettings();
+        } catch (err) { console.error('renderSettings:', err); }
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderSummary();
+        renderKm();
+        renderExpenses();
+        renderHistorics();
+        renderSettings();
+        if (currentTab === 'kilometros') renderCharts();
+      }
+
+      /* ============================================================
+         EXCEL (.xlsx) 6 HOJAS + JSON
+         ============================================================ */
+      function exportExcel() {
+        if (typeof XLSX === 'undefined') { showToast('Librería Excel no disponible sin conexión'); return; }
+        try {
+          const wb = XLSX.utils.book_new();
+          const s = computeContractSummary();
+
+          const resRows = s.monthlyControls.map(mc => {
+            const e = s.expByP[mc.periodIndex] || { gasolina: 0, litros: 0, electrico: 0, kwh: 0, total: 0 };
+            return {
+              Mes: mc.periodIndex, Periodo: mc.periodInfo.label, Fecha: mc.date,
+              Km_Mes: mc.kmMes, Real_Acumulado: mc.realAcum, Teorico_Acumulado: Math.round(mc.theoAcum),
+              Diferencia_Km: Math.round(mc.diff), Desviacion: mc.dev.label,
+              Gasolina_Eur: Number(e.gasolina.toFixed(2)), Litros: Number(e.litros.toFixed(2)),
+              Electrico_Eur: Number(e.electrico.toFixed(2)), kWh: Number(e.kwh.toFixed(2)), Total_Gasto_Eur: Number(e.total.toFixed(2))
+            };
+          });
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(resRows.length ? resRows : [{ Info: 'Sin datos' }]), 'Resumen_Mensual');
+
+          const kmRows = state.mileageEntries.map(m => ({ id: m.id, date: m.date, odometer: m.odometer, note: m.note }));
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kmRows.length ? kmRows : [{ id: '' }]), 'Kilometros');
+
+          const expRows = state.expenses.map(e => ({ id: e.id, type: e.type, date: e.date, pricePerUnit: e.pricePerUnit, totalSpent: e.totalSpent, units: e.units, note: e.note }));
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expRows.length ? expRows : [{ id: '' }]), 'Gastos');
+
+          const histRows = state.historicalCars.map(c => ({ id: c.id, modelo: c.modelo, combustion: c.combustion, matricula: c.matricula, fechaRecogida: c.fechaRecogida, fechaEntrega: c.fechaEntrega, kilometros: c.kilometros, notas: c.notas }));
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(histRows.length ? histRows : [{ id: '' }]), 'Coches_Historicos');
+
+          const cfgRows = [
+            { Clave: 'annualLimit', Valor: String(state.settings.annualLimit) },
+            { Clave: 'pickupDate', Valor: state.settings.pickupDate },
+            { Clave: 'deliveryDate', Valor: state.settings.deliveryDate },
+            { Clave: 'deliveryDateManual', Valor: String(state.settings.deliveryDateManual) },
+            { Clave: 'controlDay', Valor: String(state.settings.controlDay) },
+            { Clave: 'initialOdometer', Valor: String(state.settings.initialOdometer) },
+            { Clave: 'currentModel', Valor: state.settings.currentModel },
+            { Clave: 'currentPlate', Valor: state.settings.currentPlate },
+            { Clave: 'theme', Valor: state.settings.theme },
+            { Clave: 'hidePlates', Valor: String(state.settings.hidePlates) }
+          ];
+          const vp = sanitizePhotoDataUrl(state.settings.vehiclePhoto);
+          for (let i = 0; i < vp.length; i += 28000) cfgRows.push({ Clave: `vehiclePhoto_${Math.floor(i / 28000)}`, Valor: vp.slice(i, i + 28000) });
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(cfgRows), 'Configuracion');
+
+          const photoRows = [];
+          state.historicalCars.forEach(c => {
+            const safeFoto = sanitizePhotoDataUrl(c.foto);
+            if (safeFoto) {
+              for (let i = 0; i < safeFoto.length; i += 28000) photoRows.push({ carId: c.id, chunkIndex: Math.floor(i / 28000), data: safeFoto.slice(i, i + 28000) });
+            }
+          });
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(photoRows.length ? photoRows : [{ carId: '', chunkIndex: 0, data: '' }]), 'Historicos_Fotos');
+
+          XLSX.writeFile(wb, `AutoControl_SEAT_CUPRA_${toISO(new Date())}.xlsx`);
+          showToast('Excel (.xlsx) exportado');
+        } catch (err) { console.error(err); showToast('Error al exportar Excel'); }
+      }
+
+      function importExcel(file) {
+        if (!file) return;
+        if (typeof XLSX === 'undefined') { showToast('Librería Excel no disponible'); return; }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+            const getS = (n) => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n]) : [];
+
+            const cfg = getS('Configuracion');
+            if (cfg.length) {
+              const chunks = [];
+              cfg.forEach(r => {
+                if (r.Clave === 'annualLimit') state.settings.annualLimit = num(r.Valor, 25000);
+                else if (r.Clave === 'pickupDate') state.settings.pickupDate = normExcelDate(r.Valor);
+                else if (r.Clave === 'deliveryDate') state.settings.deliveryDate = normExcelDate(r.Valor);
+                else if (r.Clave === 'deliveryDateManual') state.settings.deliveryDateManual = String(r.Valor).toLowerCase() === 'true';
+                else if (r.Clave === 'controlDay' || r.Clave === 'closingDay') state.settings.controlDay = num(r.Valor, 15);
+                else if (r.Clave === 'initialOdometer') state.settings.initialOdometer = num(r.Valor, 0);
+                else if (r.Clave === 'currentModel') state.settings.currentModel = String(r.Valor || '');
+                else if (r.Clave === 'currentPlate') state.settings.currentPlate = String(r.Valor || '').toUpperCase();
+                else if (r.Clave === 'theme') state.settings.theme = r.Valor === 'light' ? 'light' : 'dark';
+                else if (r.Clave === 'hidePlates') state.settings.hidePlates = String(r.Valor).toLowerCase() === 'true';
+                else if (String(r.Clave).startsWith('vehiclePhoto_') || String(r.Clave).startsWith('carPhoto_')) {
+                  chunks[num(String(r.Clave).split('_')[1])] = String(r.Valor || '');
+                }
+              });
+              if (chunks.length) state.settings.vehiclePhoto = sanitizePhotoDataUrl(chunks.join(''));
+            }
+
+            const kmR = getS('Kilometros').filter(r => r.id);
+            if (kmR.length) {
+              state.mileageEntries = kmR.map(r => ({
+                id: String(r.id), date: normExcelDate(r.date), odometer: num(r.odometer), note: String(r.note || '')
+              })).sort((a, b) => a.date.localeCompare(b.date));
+            }
+
+            const expR = getS('Gastos').filter(r => r.id);
+            if (expR.length) {
+              state.expenses = expR.map(r => ({
+                id: String(r.id), type: r.type === 'electric' ? 'electric' : 'gasoline', date: normExcelDate(r.date),
+                pricePerUnit: num(r.pricePerUnit, 1), totalSpent: num(r.totalSpent), units: num(r.units), note: String(r.note || '')
+              }));
+            }
+
+            const hR = getS('Coches_Historicos').filter(r => r.id);
+            const pR = getS('Historicos_Fotos').filter(r => r.carId);
+            const pMap = {};
+            pR.forEach(r => { if (!pMap[r.carId]) pMap[r.carId] = []; pMap[r.carId][num(r.chunkIndex)] = String(r.data || ''); });
+            if (hR.length) {
+              state.historicalCars = hR.map(r => ({
+                id: String(r.id), modelo: String(r.modelo || ''), combustion: String(r.combustion || 'Gasolina'),
+                matricula: String(r.matricula || '').toUpperCase(), fechaRecogida: normExcelDate(r.fechaRecogida),
+                fechaEntrega: normExcelDate(r.fechaEntrega), kilometros: num(r.kilometros), notas: String(r.notas || ''),
+                foto: sanitizePhotoDataUrl(pMap[r.id] ? pMap[r.id].join('') : '')
+              }));
+            }
+
+            state = sanitizeState(state);
+            saveState();
+            applyTheme(state.settings.theme);
+            renderAll();
+            showToast('Excel importado correctamente');
+          } catch (err) { console.error(err); showToast('Error al leer Excel'); }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      /* ============================================================
+         EVENTOS
+         ============================================================ */
+      function bindEvents() {
+        // Delegación global de clicks
+        document.addEventListener('click', (e) => {
+          const navBtn = e.target.closest('#bottom-nav .nav-btn');
+          if (navBtn) {
+            e.preventDefault();
+            switchTab(navBtn.getAttribute('data-nav'));
+            return;
+          }
+
+          const actEl = e.target.closest('[data-action]');
+          if (!actEl) return;
+          const action = actEl.getAttribute('data-action');
+          const id = actEl.getAttribute('data-id');
+
+          if (action === 'edit-km') {
+            const m = state.mileageEntries.find(x => x.id === id);
+            if (!m) return;
+            $('km-edit-id').value = m.id;
+            $('km-date').value = m.date;
+            $('km-odometer').value = m.odometer;
+            $('km-note').value = m.note;
+            $('km-form-title').textContent = `Editar lectura (${fmtDate(m.date)})`;
+            $('btn-km-cancel-edit').style.display = 'inline-block';
+            $('btn-km-submit').textContent = 'Actualizar kilometraje y recalcular';
+            updateLiveKmBox();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (action === 'del-km') {
+            openConfirm('Eliminar lectura', '¿Borrar esta lectura de kilómetros? Se recalculará todo automáticamente.', () => {
+              state.mileageEntries = state.mileageEntries.filter(x => x.id !== id);
+              saveState(); renderAll(); showToast('Lectura eliminada');
+            });
+          } else if (action === 'edit-exp') {
+            const ex = state.expenses.find(x => x.id === id);
+            if (!ex) return;
+            $('exp-edit-id').value = ex.id;
+            $('exp-date').value = ex.date;
+            $('exp-price').value = ex.pricePerUnit;
+            $('exp-spent').value = ex.totalSpent;
+            $('exp-note').value = ex.note;
+            $('exp-form-title').textContent = 'Editar gasto';
+            $('btn-exp-cancel-edit').style.display = 'inline-block';
+            setExpType(ex.type);
+            updateExpHints();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (action === 'del-exp') {
+            openConfirm('Eliminar gasto', '¿Borrar este registro de gasto?', () => {
+              state.expenses = state.expenses.filter(x => x.id !== id);
+              saveState(); renderAll(); showToast('Gasto eliminado');
+            });
+          } else if (action === 'pick-hist-photo') {
+            e.stopPropagation();
+            directHistCarId = id;
+            $('input-direct-hist-photo').click();
+          } else if (action === 'view-hist-photo') {
+            const c = state.historicalCars.find(x => x.id === id);
+            const safeFoto = c ? sanitizePhotoDataUrl(c.foto) : '';
+            if (safeFoto) {
+              const displayPlate = state.settings.hidePlates ? '•••• •••' : c.matricula;
+              $('lightbox-img').src = safeFoto;
+              $('lightbox-caption').textContent = `${c.modelo}${displayPlate ? ' · ' + displayPlate : ''}`;
+              $('modal-lightbox').classList.add('open');
+            }
+          } else if (action === 'edit-hist') {
+            openHistModal(id);
+          } else if (action === 'del-hist') {
+            openConfirm('Eliminar ficha', '¿Borrar este coche histórico?', () => {
+              state.historicalCars = state.historicalCars.filter(x => x.id !== id);
+              saveState(); renderHistorics(); showToast('Ficha eliminada');
+            });
+          }
+        });
+
+        // Teclado pantalla de bloqueo PIN
+        $('pin-lock-keypad').addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn) return;
+          const digit = btn.getAttribute('data-pin-digit');
+          const act = btn.getAttribute('data-pin-action');
+          if (digit !== null) {
+            handlePinDigit(digit);
+          } else if (act === 'back') {
+            pinEntryBuffer = pinEntryBuffer.slice(0, -1);
+            $('pin-lock-error').textContent = '';
+            updatePinLockDots(false);
+          } else if (act === 'clear') {
+            pinEntryBuffer = '';
+            $('pin-lock-error').textContent = '';
+            updatePinLockDots(false);
+          }
+        });
+
+        // Seguridad y Privacidad (Ajustes)
+        $('btn-pin-setup').addEventListener('click', () => openPinConfigModal('setup'));
+        $('btn-pin-change').addEventListener('click', () => openPinConfigModal('change'));
+        $('btn-pin-remove').addEventListener('click', () => openPinConfigModal('remove'));
+        $('btn-pin-lock-now').addEventListener('click', openPinLockScreen);
+        $('btn-close-pin-modal').addEventListener('click', closePinConfigModal);
+        $('btn-cancel-pin-modal').addEventListener('click', closePinConfigModal);
+
+        $('form-pin-config').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const curVal = $('pin-input-current').value.trim();
+          const newVal = $('pin-input-new').value.trim();
+          const confVal = $('pin-input-confirm').value.trim();
+          const errEl = $('pin-modal-err');
+          errEl.textContent = '';
+
+          if (pinModalMode === 'change' || pinModalMode === 'remove') {
+            if (!/^\d{4}$/.test(curVal)) { errEl.textContent = 'Introduce tu PIN actual de 4 dígitos.'; return; }
+            const curHash = await hashPin(curVal, state.settings.pinSalt);
+            if (curHash !== state.settings.pinHash) { errEl.textContent = 'El PIN actual no es correcto.'; return; }
+          }
+
+          if (pinModalMode === 'remove') {
+            state.settings.pinHash = '';
+            state.settings.pinSalt = '';
+            saveState();
+            renderSecuritySettings();
+            closePinConfigModal();
+            showToast('Bloqueo por PIN desactivado');
+            return;
+          }
+
+          if (!/^\d{4}$/.test(newVal)) { errEl.textContent = 'El nuevo PIN debe tener exactamente 4 números.'; return; }
+          if (newVal !== confVal) { errEl.textContent = 'Los dos PIN no coinciden.'; return; }
+
+          const salt = generateRandomSalt();
+          const hash = await hashPin(newVal, salt);
+          state.settings.pinSalt = salt;
+          state.settings.pinHash = hash;
+          saveState();
+          renderSecuritySettings();
+          closePinConfigModal();
+          showToast(pinModalMode === 'change' ? 'PIN actualizado' : 'Bloqueo por PIN activado');
+        });
+
+        $('btn-toggle-hide-plates').addEventListener('click', () => {
+          state.settings.hidePlates = !state.settings.hidePlates;
+          saveState();
+          renderVehicleCards();
+          renderHistorics();
+          renderSecuritySettings();
+          showToast(state.settings.hidePlates ? 'Modo privacidad: matrículas ocultas' : 'Matrículas visibles');
+        });
+
+        // Cabecera y accesos rápidos
+        $('splash-intro').addEventListener('click', finishSplashIntro);
+        $('btn-replay-intro').addEventListener('click', () => playSplashIntro(null));
+        $('btn-theme-header').addEventListener('click', toggleTheme);
+        $('btn-theme-settings').addEventListener('click', toggleTheme);
+        $('btn-go-update-km').addEventListener('click', () => switchTab('kilometros'));
+        $('btn-go-add-exp').addEventListener('click', () => switchTab('gastos'));
+        $('resumen-photo-trigger').addEventListener('click', () => $('input-current-photo').click());
+        $('settings-photo-trigger').addEventListener('click', () => $('input-current-photo').click());
+        $('btn-settings-pick-photo').addEventListener('click', () => $('input-current-photo').click());
+        $('resumen-period-filter').addEventListener('change', renderResumenMonthlyList);
+
+        // Foto vehículo actual
+        $('input-current-photo').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          compressImage(f, 900, 0.72, (url) => {
+            state.settings.vehiclePhoto = url;
+            if (saveState()) { renderVehicleCards(); showToast('Foto guardada'); }
+          });
+          e.target.value = '';
+        });
+
+        $('btn-settings-remove-photo').addEventListener('click', () => {
+          if (!state.settings.vehiclePhoto) { showToast('No hay foto guardada'); return; }
+          openConfirm('Quitar foto', '¿Eliminar la foto del vehículo actual?', () => {
+            state.settings.vehiclePhoto = ''; saveState(); renderVehicleCards(); showToast('Foto eliminada');
+          });
+        });
+
+        // Kilómetros
+        $('btn-km-today').addEventListener('click', () => { $('km-date').value = toISO(new Date()); updateLiveKmBox(); });
+        $('km-date').addEventListener('input', updateLiveKmBox);
+        $('km-odometer').addEventListener('input', updateLiveKmBox);
+
+        function resetKmForm() {
+          $('km-edit-id').value = '';
+          $('km-odometer').value = '';
+          $('km-note').value = '';
+          $('km-date').value = toISO(new Date());
+          $('km-form-title').textContent = 'Introducir kilometraje actual';
+          $('btn-km-cancel-edit').style.display = 'none';
+          $('btn-km-submit').textContent = 'Guardar kilometraje y recalcular';
+          updateLiveKmBox();
+        }
+        $('btn-km-cancel-edit').addEventListener('click', resetKmForm);
+
+        $('form-km').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = $('km-edit-id').value;
+          const date = $('km-date').value || toISO(new Date());
+          const odo = Number($('km-odometer').value);
+          if (!Number.isFinite(odo) || odo < 0) { showToast('Introduce un kilometraje válido'); return; }
+
+          const entry = {
+            id: editId || ('m_' + Date.now()),
+            date,
+            odometer: Math.round(odo),
+            note: $('km-note').value.trim()
+          };
+
+          if (editId) {
+            const idx = state.mileageEntries.findIndex(x => x.id === editId);
+            if (idx >= 0) state.mileageEntries[idx] = entry;
+          } else {
+            const sameDateIdx = state.mileageEntries.findIndex(x => x.date === date);
+            if (sameDateIdx >= 0) state.mileageEntries[sameDateIdx] = entry;
+            else state.mileageEntries.push(entry);
+          }
+
+          state.mileageEntries.sort((a, b) => a.date.localeCompare(b.date));
+          saveState();
+          resetKmForm();
+          renderAll();
+          showToast('Kilometraje guardado y recalculado');
+        });
+
+        // Gastos
+        function setExpType(type) {
+          expType = type;
+          const isG = type === 'gasoline';
+          $('btn-exp-gas').className = 'seg-btn' + (isG ? ' active-amber' : '');
+          $('btn-exp-elec').className = 'seg-btn' + (!isG ? ' active-electric' : '');
+          $('exp-price-lbl').textContent = isG ? 'Precio gasolina (€/L)' : 'Precio eléctrico (€/kWh)';
+          $('exp-live-box').style.background = isG ? 'var(--amber-soft)' : 'var(--electric-soft)';
+          $('exp-live-box').style.borderColor = isG ? 'var(--amber)' : 'var(--electric)';
+          $('exp-calc-lbl').style.color = isG ? 'var(--amber)' : 'var(--electric)';
+          $('exp-calc-lbl').textContent = isG ? 'Litros aproximados:' : 'kWh cargados aproximados:';
+          const btn = $('btn-exp-submit');
+          btn.className = 'btn btn-block ' + (isG ? 'btn-amber' : 'btn-electric');
+          btn.textContent = $('exp-edit-id').value ? 'Actualizar gasto' : (isG ? 'Guardar repostaje de gasolina' : 'Guardar carga eléctrica');
+          updateExpHints();
+        }
+
+        function updateExpHints() {
+          const d = $('exp-date').value || toISO(new Date());
+          const p = getPeriodIndexForDate(d);
+          $('exp-period-hint').textContent = `Periodo: Mes ${p} (${getPeriodInfo(p).shortLabel})`;
+          const price = num($('exp-price').value), spent = num($('exp-spent').value);
+          const units = price > 0 ? spent / price : 0;
+          $('exp-calc-val').textContent = `${fmtNum(units, 2)} ${expType === 'gasoline' ? 'L' : 'kWh'}`;
+        }
+
+        $('btn-exp-gas').addEventListener('click', () => setExpType('gasoline'));
+        $('btn-exp-elec').addEventListener('click', () => setExpType('electric'));
+        $('exp-date').addEventListener('input', updateExpHints);
+        $('exp-price').addEventListener('input', updateExpHints);
+        $('exp-spent').addEventListener('input', updateExpHints);
+        $('filter-exp-type').addEventListener('change', renderExpenses);
+        $('filter-exp-period').addEventListener('change', renderExpenses);
+
+        function resetExpForm() {
+          $('exp-edit-id').value = '';
+          $('exp-price').value = '';
+          $('exp-spent').value = '';
+          $('exp-note').value = '';
+          $('exp-date').value = toISO(new Date());
+          $('exp-form-title').textContent = 'Nuevo Repostaje o Carga';
+          $('btn-exp-cancel-edit').style.display = 'none';
+          setExpType(expType);
+        }
+        $('btn-exp-cancel-edit').addEventListener('click', resetExpForm);
+
+        $('form-exp').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = $('exp-edit-id').value;
+          const date = $('exp-date').value || toISO(new Date());
+          const price = num($('exp-price').value), spent = num($('exp-spent').value);
+          if (price <= 0 || spent <= 0) { showToast('Introduce precio e importe válidos'); return; }
+          const exp = {
+            id: editId || ('e_' + Date.now()),
+            type: expType, date,
+            pricePerUnit: price, totalSpent: spent, units: spent / price, note: $('exp-note').value.trim()
+          };
+          if (editId) {
+            const idx = state.expenses.findIndex(x => x.id === editId);
+            if (idx >= 0) state.expenses[idx] = exp;
+          } else {
+            state.expenses.push(exp);
+          }
+          saveState(); resetExpForm(); renderAll(); showToast('Gasto guardado');
+        });
+
+        // Históricos
+        function updateHistModalPhoto() {
+          const img = $('hist-modal-photo-img'), ph = $('hist-modal-photo-ph');
+          const safeFoto = sanitizePhotoDataUrl(modalHistPhoto);
+          if (safeFoto) { img.src = safeFoto; img.style.display = 'block'; ph.style.display = 'none'; }
+          else { img.src = ''; img.style.display = 'none'; ph.style.display = 'flex'; }
+        }
+
+        function openHistModal(id = null) {
+          $('form-hist').reset();
+          modalHistPhoto = '';
+          if (id) {
+            const c = state.historicalCars.find(x => x.id === id);
+            if (!c) return;
+            $('modal-hist-title').textContent = 'Editar coche histórico';
+            $('hist-edit-id').value = c.id;
+            $('hist-modelo').value = c.modelo;
+            $('hist-combustion').value = c.combustion;
+            $('hist-matricula').value = c.matricula;
+            $('hist-recogida').value = c.fechaRecogida;
+            $('hist-entrega').value = c.fechaEntrega;
+            $('hist-km').value = c.kilometros || '';
+            $('hist-notas').value = c.notas;
+            modalHistPhoto = sanitizePhotoDataUrl(c.foto);
+          } else {
+            $('modal-hist-title').textContent = 'Nuevo coche histórico';
+            $('hist-edit-id').value = '';
+          }
+          updateHistModalPhoto();
+          $('modal-hist').classList.add('open');
+        }
+
+        $('btn-new-hist').addEventListener('click', () => openHistModal(null));
+        $('btn-close-hist-modal').addEventListener('click', () => $('modal-hist').classList.remove('open'));
+        $('btn-cancel-hist-modal').addEventListener('click', () => $('modal-hist').classList.remove('open'));
+        $('hist-modal-photo-trigger').addEventListener('click', () => $('input-hist-modal-photo').click());
+        $('btn-hist-pick-photo').addEventListener('click', () => $('input-hist-modal-photo').click());
+        $('btn-hist-clear-photo').addEventListener('click', () => { modalHistPhoto = ''; updateHistModalPhoto(); });
+
+        $('input-hist-modal-photo').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          compressImage(f, 900, 0.72, (url) => { modalHistPhoto = url; updateHistModalPhoto(); });
+          e.target.value = '';
+        });
+
+        $('input-direct-hist-photo').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f || !directHistCarId) return;
+          const targetId = directHistCarId;
+          compressImage(f, 900, 0.72, (url) => {
+            const c = state.historicalCars.find(x => x.id === targetId);
+            if (c) { c.foto = url; if (saveState()) { renderHistorics(); showToast('Foto guardada'); } }
+          });
+          e.target.value = '';
+        });
+
+        $('form-hist').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = $('hist-edit-id').value;
+          const modelo = $('hist-modelo').value.trim();
+          if (!modelo) { showToast('Introduce el modelo'); return; }
+          const car = {
+            id: editId || ('h_' + Date.now()),
+            modelo,
+            combustion: $('hist-combustion').value,
+            matricula: $('hist-matricula').value.trim().toUpperCase(),
+            fechaRecogida: $('hist-recogida').value,
+            fechaEntrega: $('hist-entrega').value,
+            kilometros: Math.max(0, num($('hist-km').value)),
+            notas: $('hist-notas').value.trim(),
+            foto: sanitizePhotoDataUrl(modalHistPhoto)
+          };
+          if (editId) {
+            const idx = state.historicalCars.findIndex(x => x.id === editId);
+            if (idx >= 0) state.historicalCars[idx] = car;
+          } else {
+            state.historicalCars.unshift(car);
+          }
+          if (saveState()) { $('modal-hist').classList.remove('open'); renderHistorics(); showToast('Ficha guardada'); }
+        });
+
+        // Ajustes vehículo y contrato
+        $('set-model').addEventListener('change', () => { state.settings.currentModel = $('set-model').value.trim() || 'Mi Vehículo'; saveState(); renderVehicleCards(); showToast('Modelo actualizado'); });
+        $('set-plate').addEventListener('change', () => { state.settings.currentPlate = $('set-plate').value.trim().toUpperCase(); saveState(); renderVehicleCards(); showToast('Matrícula actualizada'); });
+
+        $('set-annual-limit').addEventListener('input', () => {
+          $('set-quota-preview').textContent = `${fmtNum(num($('set-annual-limit').value, 25000) / 12, 2)} km/mes`;
+        });
+
+        $('set-pickup').addEventListener('change', () => {
+          const val = $('set-pickup').value;
+          if (!val) return;
+          const p = parseISO(val);
+          if (p && !state.settings.deliveryDateManual) {
+            $('set-delivery').value = toISO(addMonths(p, 12));
+          }
+          if (p) $('set-control-day').value = Math.min(28, p.getDate());
+        });
+
+        $('set-delivery').addEventListener('change', () => {
+          state.settings.deliveryDateManual = true;
+          $('delivery-manual-row').style.display = 'flex';
+        });
+
+        $('btn-reset-delivery-12m').addEventListener('click', () => {
+          state.settings.deliveryDateManual = false;
+          const p = parseISO($('set-pickup').value || state.settings.pickupDate);
+          if (p) {
+            state.settings.deliveryDate = toISO(addMonths(p, 12));
+            $('set-delivery').value = state.settings.deliveryDate;
+          }
+          $('delivery-manual-row').style.display = 'none';
+          saveState(); renderAll(); showToast('Entrega restablecida a +12 meses');
+        });
+
+        $('form-settings').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const pickupFallback = getDefaultPickupISO();
+          state.settings.annualLimit = Math.max(1000, num($('set-annual-limit').value, 25000));
+          state.settings.pickupDate = $('set-pickup').value || pickupFallback;
+          state.settings.deliveryDate = $('set-delivery').value || toISO(addMonths(parseISO(state.settings.pickupDate) || parseISO(pickupFallback), 12));
+          state.settings.controlDay = Math.min(28, Math.max(1, Math.round(num($('set-control-day').value, 15))));
+          state.settings.initialOdometer = Math.max(0, num($('set-initial-odo').value, 0));
+          saveState();
+          renderAll();
+          showToast('Configuración guardada y recalculada');
+        });
+
+        // Excel, JSON y Restablecer
+        $('btn-export-xlsx').addEventListener('click', exportExcel);
+        $('btn-hist-export-xlsx').addEventListener('click', exportExcel);
+        $('btn-import-xlsx').addEventListener('click', () => $('input-import-xlsx').click());
+        $('btn-hist-import-xlsx').addEventListener('click', () => $('input-import-xlsx').click());
+        $('input-import-xlsx').addEventListener('change', (e) => { importExcel(e.target.files && e.target.files[0]); e.target.value = ''; });
+
+        $('btn-export-json').addEventListener('click', () => {
+          // No exporta el hash ni la sal del PIN local al archivo JSON
+          const safeExport = {
+            settings: Object.assign({}, state.settings, { pinHash: '', pinSalt: '' }),
+            mileageEntries: state.mileageEntries,
+            expenses: state.expenses,
+            historicalCars: state.historicalCars
+          };
+          const blob = new Blob([JSON.stringify(safeExport, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `AutoControl_Backup_${toISO(new Date())}.json`;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          }, 250);
+          showToast('Backup JSON descargado');
+        });
+
+        $('btn-import-json').addEventListener('click', () => $('input-import-json').click());
+        $('input-import-json').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = (ev) => {
+            try {
+              const prevPinHash = state.settings.pinHash;
+              const prevPinSalt = state.settings.pinSalt;
+              state = sanitizeState(JSON.parse(ev.target.result));
+              state.settings.pinHash = prevPinHash;
+              state.settings.pinSalt = prevPinSalt;
+              saveState(); applyTheme(state.settings.theme); renderAll(); showToast('JSON restaurado');
+            } catch (err) { showToast('Archivo JSON inválido'); }
+          };
+          r.readAsText(f);
+          e.target.value = '';
+        });
+
+        $('btn-reset-all').addEventListener('click', () => {
+          openConfirm('Restablecer aplicación', 'Se borrarán todos los datos guardados y el PIN local en este dispositivo.', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
+            state = createDefaultState();
+            saveState(); applyTheme(state.settings.theme); renderAll(); showToast('App restablecida');
+          });
+        });
+
+        // Cierre de modales
+        $('btn-close-lightbox').addEventListener('click', () => $('modal-lightbox').classList.remove('open'));
+        $('modal-lightbox').addEventListener('click', (e) => { if (e.target === $('modal-lightbox')) $('modal-lightbox').classList.remove('open'); });
+        $('btn-confirm-cancel').addEventListener('click', closeConfirm);
+        $('btn-confirm-ok').addEventListener('click', () => { const fn = confirmAction; closeConfirm(); if (typeof fn === 'function') fn(); });
+        $('btn-close-leasing').addEventListener('click', () => $('modal-leasing').classList.remove('open'));
+        $('modal-leasing').addEventListener('click', (e) => { if (e.target === $('modal-leasing')) $('modal-leasing').classList.remove('open'); });
+      }
+
+      /* ============================================================
+         ARRANQUE SEGURO
+         ============================================================ */
+      document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        bindEvents();
+        applyTheme(state.settings.theme);
+        $('km-date').value = toISO(new Date());
+        $('exp-date').value = toISO(new Date());
+        renderAll();
+        switchTab('resumen');
+        playSplashIntro(() => {
+          if (hasPinEnabled()) openPinLockScreen();
+          else checkLeasingStartupAlarm();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
