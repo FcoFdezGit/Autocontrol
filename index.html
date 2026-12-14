@@ -14,7 +14,7 @@
   <link id="app-favicon" rel="icon" type="image/png" href="">
   <link id="app-manifest" rel="manifest" href="">
 
-  <!-- Generador síncrono de icono nativo iOS (512x512 px) y manifest para pantalla de inicio -->
+  <!-- Generador de icono nativo iOS (512x512 px) y manifest para pantalla de inicio -->
   <script>
     window.addEventListener('load', function () { setTimeout(function () {
       try {
@@ -564,7 +564,7 @@
 
     .brand-main-title {
       color: #ffffff;
-      font-size: 16px;
+      font-size: clamp(14.5px, 4vw, 16px);
       font-weight: 800;
       letter-spacing: 0.02em;
       line-height: 1.15;
@@ -573,7 +573,7 @@
 
     .brand-sub-title {
       color: #e5a97c;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
@@ -618,7 +618,7 @@
       background-color: #071E2B;
       cursor: pointer;
       text-align: right;
-      min-width: 86px;
+      min-width: 82px;
     }
 
     .delivery-pill:active {
@@ -628,7 +628,7 @@
     .delivery-pill-label {
       font-size: 8.5px;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       color: #e5a97c;
       text-transform: uppercase;
       line-height: 1.15;
@@ -636,7 +636,7 @@
     }
 
     .delivery-pill-value {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       color: #ffffff;
       line-height: 1.2;
@@ -699,13 +699,13 @@
     }
 
     /* ============================================================
-       TARJETAS, TIPOGRAFÍA Y ELEMENTOS DE UI
+       TARJETAS, TIPOGRAFÍA Y ELEMENTOS DE UI (1 SOLA LÍNEA LIMPIA)
        ============================================================ */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
-      padding: 14px;
+      padding: 13px;
       margin-bottom: 12px;
       box-shadow: var(--shadow-card);
     }
@@ -714,30 +714,35 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 10px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .card-title {
-      font-size: 14px;
+      font-size: clamp(12.5px, 3.5vw, 14px);
       font-weight: 800;
       color: var(--text-main);
       letter-spacing: 0.01em;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: clamp(10px, 2.7vw, 11px);
       font-weight: 700;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .badge-copper {
@@ -837,15 +842,18 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .vehicle-model-name {
-      font-size: 17px;
+      font-size: clamp(14.5px, 4vw, 17px);
       font-weight: 800;
       color: var(--text-main);
-      word-break: break-word;
       line-height: 1.25;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Matrícula española en una sola línea sin cortes ni asteriscos */
@@ -888,7 +896,7 @@
     .dates-two-col {
       width: 100%;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
 
@@ -901,15 +909,18 @@
     }
 
     .date-box-label {
-      font-size: 10.5px;
+      font-size: clamp(9.5px, 2.6vw, 10.5px);
       font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .date-box-val {
-      font-size: 13.5px;
+      font-size: clamp(12.5px, 3.4vw, 13.5px);
       font-weight: 800;
       color: var(--text-main);
       margin-top: 2px;
@@ -917,17 +928,17 @@
     }
 
     /* ============================================================
-       BLOQUES KPI (A, B, C, D)
+       BLOQUES KPI (A, B, C, D) - SIEMPRE 1 FILA POR TEXTO
        ============================================================ */
     .kpi-grid-3 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
     }
 
     .kpi-grid-2 {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
 
@@ -935,24 +946,30 @@
       background: var(--bg-card-soft);
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
-      padding: 9px 8px;
+      padding: 8px 7px;
       min-width: 0;
+      overflow: hidden;
     }
 
     .kpi-label {
-      font-size: 10.5px;
+      font-size: clamp(9.5px, 2.6vw, 11px);
       font-weight: 700;
       color: var(--text-muted);
-      line-height: 1.25;
+      line-height: 1.2;
       margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .kpi-val {
-      font-size: 15px;
+      font-size: clamp(12.5px, 3.6vw, 15px);
       font-weight: 800;
       color: var(--text-main);
       line-height: 1.2;
-      word-break: break-word;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .kpi-val.highlight-copper {
@@ -972,9 +989,12 @@
     }
 
     .kpi-sub {
-      font-size: 10.5px;
+      font-size: clamp(9.5px, 2.6vw, 11px);
       color: var(--text-muted);
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .progress-track {
@@ -999,18 +1019,21 @@
     }
 
     /* ============================================================
-       FORMULARIOS, INPUTS Y BOTONES
+       FORMULARIOS, INPUTS Y BOTONES (BLINDADOS PARA IPHONE SAFARI)
        ============================================================ */
     .form-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 10px;
+      align-items: end;
     }
 
     .form-group {
+      min-width: 0;
+      max-width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
       margin-bottom: 10px;
     }
 
@@ -1019,21 +1042,47 @@
     }
 
     .form-label {
-      font-size: 12px;
+      font-size: clamp(11px, 3vw, 12px);
       font-weight: 700;
       color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .form-control {
+      box-sizing: border-box;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      height: 44px;
+      min-height: 44px;
+      padding: 0 11px;
       background: var(--bg-input);
       color: var(--text-main);
       border: 1px solid var(--border-subtle);
       border-radius: 11px;
-      padding: 10px 11px;
-      font-size: 16px; /* 16px evita el zoom automático de iOS al enfocar un campo */
+      font-size: 16px;
+      line-height: 42px;
+      -webkit-appearance: none;
+      appearance: none;
+      text-align: left;
       outline: none;
       transition: border-color 0.2s ease;
+    }
+
+    input[type="date"].form-control {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0 10px;
+      overflow: hidden;
+    }
+
+    input[type="date"].form-control::-webkit-date-and-time-value {
+      text-align: left;
+      margin: 0;
+      width: 100%;
     }
 
     .form-control:focus {
@@ -1041,22 +1090,27 @@
     }
 
     .form-control[readonly] {
-      opacity: 0.85;
+      opacity: 0.88;
       background: var(--bg-card-soft);
+      color: var(--text-soft);
+      cursor: default;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 11px 14px;
+      gap: 5px;
+      padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid transparent;
-      font-size: 13.5px;
+      font-size: clamp(11.5px, 3.1vw, 13px);
       font-weight: 800;
       cursor: pointer;
       text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
@@ -1070,7 +1124,7 @@
 
     .btn-sm {
       padding: 7px 10px;
-      font-size: 12px;
+      font-size: clamp(11px, 2.9vw, 12px);
       border-radius: 9px;
     }
 
@@ -1101,7 +1155,12 @@
     .btn-row {
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+
+    .btn-row .btn {
+      min-width: 0;
     }
 
     /* ============================================================
@@ -1111,9 +1170,9 @@
       background: var(--bg-card-soft);
       border: 1px dashed var(--border-strong);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       margin-bottom: 10px;
-      font-size: 12.5px;
+      font-size: 12px;
     }
 
     .live-preview-row {
@@ -1122,6 +1181,21 @@
       align-items: center;
       gap: 8px;
       padding: 3px 0;
+      flex-wrap: nowrap;
+    }
+
+    .live-preview-row span {
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .live-preview-row strong {
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-size: 12px;
     }
 
     .record-item {
@@ -1138,18 +1212,21 @@
       align-items: flex-start;
       gap: 8px;
       margin-bottom: 6px;
+      flex-wrap: nowrap;
     }
 
     .record-main-val {
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 800;
       color: var(--text-main);
+      white-space: nowrap;
     }
 
     .record-date {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--copper-bright);
+      white-space: nowrap;
     }
 
     .record-meta {
@@ -1170,7 +1247,7 @@
        ============================================================ */
     .segment-control-3 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 5px;
       background: var(--bg-input);
       padding: 4px;
@@ -1185,10 +1262,12 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 12px;
+      font-size: clamp(11px, 3vw, 12px);
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .segment-btn.active-gas {
@@ -1255,14 +1334,21 @@
       justify-content: space-between;
       gap: 6px;
       margin-bottom: 7px;
-      font-size: 11.5px;
+      font-size: clamp(10.5px, 2.8vw, 11.5px);
       font-weight: 800;
       color: var(--copper-bright);
+      flex-wrap: nowrap;
+    }
+
+    .hist-fuel-header span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hist-fuel-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 7px;
     }
 
@@ -1271,26 +1357,37 @@
       border: 1px solid var(--border-subtle);
       border-radius: 9px;
       padding: 7px 8px;
+      min-width: 0;
+      overflow: hidden;
     }
 
     .hist-fuel-cell-lbl {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
       margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hist-fuel-cell-val {
-      font-size: 13.5px;
+      font-size: clamp(12px, 3.2vw, 13.5px);
       font-weight: 800;
       color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hist-fuel-cell-sub {
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--text-muted);
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* ============================================================
@@ -1312,11 +1409,12 @@
       display: flex;
       justify-content: center;
       gap: 14px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       margin-top: 6px;
       font-size: 11px;
       font-weight: 700;
       color: var(--text-soft);
+      white-space: nowrap;
     }
 
     .legend-dot {
@@ -1372,6 +1470,7 @@
       height: 24px;
       accent-color: var(--copper);
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* ============================================================
@@ -1390,7 +1489,7 @@
       padding-left: 6px;
       padding-right: 6px;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 4px;
     }
 
@@ -1404,10 +1503,11 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      padding: 7px 4px;
-      font-size: 11px;
+      padding: 7px 2px;
+      font-size: clamp(10px, 2.7vw, 11px);
       font-weight: 700;
       line-height: 1.1;
+      white-space: nowrap;
       cursor: pointer;
       transition: background-color 0.16s ease, color 0.16s ease;
     }
@@ -1710,11 +1810,11 @@
         <div class="empty-icon">🚗</div>
         <div class="empty-title">Sin datos cargados</div>
         <div class="empty-desc">
-          Importa tu archivo Excel (<strong>.xlsx</strong>) para cargar tu vehículo actual, lecturas de kilómetros, gastos e históricos, o configúralo manualmente en Ajustes.
+          Importa tu archivo Excel (<strong>.xlsx</strong>) para cargar tu vehículo actual, lecturas de kilómetros, gastos e históricos, o configúralo en Ajustes.
         </div>
         <div class="btn-row" style="justify-content: center;">
-          <button type="button" id="btn-resumen-import-xlsx" class="btn btn-copper">📥 Importar Excel (.xlsx)</button>
-          <button type="button" id="btn-resumen-go-settings" class="btn btn-soft">⚙️ Configurar en Ajustes</button>
+          <button type="button" id="btn-resumen-import-xlsx" class="btn btn-copper" style="flex: 1;">📥 Importar Excel</button>
+          <button type="button" id="btn-resumen-go-settings" class="btn btn-soft" style="flex: 1;">⚙️ Ajustes</button>
         </div>
       </div>
 
@@ -1752,14 +1852,14 @@
       <!-- Bloque A: Kilómetros restantes del contrato -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📏 A · Kilómetros restantes del contrato</div>
+          <div class="card-title">📏 A · Contrato</div>
           <span id="resumen-contract-pct-badge" class="badge badge-copper">0% usado</span>
         </div>
         <div class="kpi-grid-3">
           <div class="kpi-cell">
-            <div class="kpi-label">Máximo permitido</div>
+            <div class="kpi-label">Máximo</div>
             <div id="kpi-max-allowed" class="kpi-val">25.000 km</div>
-            <div class="kpi-sub">Límite total</div>
+            <div class="kpi-sub">Límite anual</div>
           </div>
           <div class="kpi-cell">
             <div class="kpi-label">Km actual</div>
@@ -1767,9 +1867,9 @@
             <div id="kpi-current-date" class="kpi-sub">Sin lecturas</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Km restantes</div>
+            <div class="kpi-label">Restantes</div>
             <div id="kpi-remaining-km" class="kpi-val highlight-copper">25.000 km</div>
-            <div class="kpi-sub">Hasta fin contrato</div>
+            <div class="kpi-sub">Fin contrato</div>
           </div>
         </div>
         <div class="progress-track">
@@ -1780,37 +1880,37 @@
       <!-- Bloque B: Kilómetros disponibles para el mes actual -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📅 B · Disponibles para el mes actual</div>
+          <div class="card-title">📅 B · Mes actual</div>
           <span id="kpi-months-left-badge" class="badge badge-blue">12 meses rest.</span>
         </div>
         <div class="kpi-grid-2">
           <div class="kpi-cell">
-            <div class="kpi-label">Km mensuales disponibles</div>
+            <div class="kpi-label">Disponibles / mes</div>
             <div id="kpi-monthly-available" class="kpi-val highlight-green">2.083 km</div>
-            <div class="kpi-sub">Km restantes / Meses rest.</div>
+            <div class="kpi-sub">Restantes ÷ meses</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Cuota teórica base</div>
+            <div class="kpi-label">Cuota teórica</div>
             <div id="kpi-monthly-theoretical-base" class="kpi-val">2.083 km</div>
-            <div class="kpi-sub">Límite anual / 12</div>
+            <div class="kpi-sub">Anual ÷ 12</div>
           </div>
         </div>
       </div>
 
-      <!-- Bloque C: Control mensual (día 15) y desviación -->
+      <!-- Bloque C: Control mensual automático (día recogida) y desviación -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">⚖️ C · Control mensual (día <span id="lbl-cutoff-day-c">15</span>)</div>
+          <div class="card-title">⚖️ C · Control día <span id="lbl-cutoff-day-c">15</span></div>
           <span id="kpi-deviation-badge" class="badge badge-blue">Sin desviación</span>
         </div>
         <div class="kpi-grid-3">
           <div class="kpi-cell">
-            <div class="kpi-label">Teórico acum.</div>
+            <div class="kpi-label">Teórico</div>
             <div id="kpi-theo-accum" class="kpi-val">0 km</div>
-            <div id="kpi-ref-date-sub" class="kpi-sub">Ref: —</div>
+            <div id="kpi-ref-date-sub" class="kpi-sub">Ref —</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Real acum.</div>
+            <div class="kpi-label">Real</div>
             <div id="kpi-real-accum" class="kpi-val">0 km</div>
             <div class="kpi-sub">Odómetro</div>
           </div>
@@ -1835,14 +1935,14 @@
             <div id="kpi-fuel-liters" class="kpi-sub">0,00 L</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Eléctrico (kW)</div>
+            <div class="kpi-label">Eléctrico</div>
             <div id="kpi-ev-total" class="kpi-val">0,00 €</div>
             <div id="kpi-ev-kw" class="kpi-sub">0,00 kW</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Total gasto</div>
+            <div class="kpi-label">Total</div>
             <div id="kpi-combined-total" class="kpi-val highlight-copper">0,00 €</div>
-            <div id="kpi-expense-count" class="kpi-sub">0 registros</div>
+            <div id="kpi-expense-count" class="kpi-sub">0 reg.</div>
           </div>
         </div>
       </div>
@@ -1854,8 +1954,8 @@
       <!-- Formulario de introducción de kilometraje -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">🛣️ Registrar kilometraje</div>
-          <span class="badge badge-copper">Control día <span id="lbl-cutoff-day-km">15</span></span>
+          <div class="card-title">🛣️ Kilometraje</div>
+          <span id="badge-km-control-period" class="badge badge-copper">Control día 15</span>
         </div>
 
         <form id="form-mileage">
@@ -1866,42 +1966,42 @@
               <input type="date" id="km-date" class="form-control" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="km-value">Kilómetros actuales</label>
+              <label class="form-label" for="km-value">Km actuales</label>
               <input type="number" id="km-value" class="form-control" min="0" step="1" inputmode="numeric" placeholder="Ej. 12450" required>
             </div>
             <div class="form-group full-span">
               <label class="form-label" for="km-notes">Notas (opcional)</label>
-              <input type="text" id="km-notes" class="form-control" placeholder="Ej. Control mensual día 15, viaje...">
+              <input type="text" id="km-notes" class="form-control" placeholder="Ej. Control mensual, viaje...">
             </div>
           </div>
 
-          <!-- Vista previa en vivo antes de guardar -->
+          <!-- Vista previa en vivo antes de guardar (1 fila limpia por dato) -->
           <div id="km-live-preview" class="live-preview-box">
             <div class="live-preview-row">
-              <span>Fecha referencia periodo (día <span id="prev-cutoff-num">15</span>):</span>
-              <strong id="prev-ref-date">—</strong>
+              <span>Periodo activo:</span>
+              <strong id="prev-period-range">—</strong>
             </div>
             <div class="live-preview-row">
-              <span>Teórico acumulado a fecha referencia:</span>
+              <span>Teórico ref.:</span>
               <strong id="prev-theo-ref">0 km</strong>
             </div>
             <div class="live-preview-row">
-              <span>Desviación respecto al teórico:</span>
+              <span>Desviación:</span>
               <strong id="prev-dev-ref">Sin desviación (0 km)</strong>
             </div>
             <div class="live-preview-row">
-              <span>Proyección al cierre de este mes (día <span id="prev-cutoff-num-2">15</span>):</span>
+              <span>Proyección cierre:</span>
               <strong id="prev-month-proj">0 km</strong>
             </div>
             <div class="live-preview-row">
-              <span>Ritmo diario actual / Margen diario:</span>
-              <strong id="prev-daily-pace">0 km/día · —</strong>
+              <span>Ritmo / Margen:</span>
+              <strong id="prev-daily-pace">0 km/d · —</strong>
             </div>
           </div>
 
           <div class="btn-row">
             <button type="submit" id="btn-save-km" class="btn btn-copper btn-block">💾 Guardar kilometraje</button>
-            <button type="button" id="btn-cancel-km-edit" class="btn btn-soft btn-block" style="display: none;">Cancelar edición</button>
+            <button type="button" id="btn-cancel-km-edit" class="btn btn-soft" style="display: none;">Cancelar</button>
           </div>
         </form>
       </div>
@@ -1909,7 +2009,7 @@
       <!-- Gráfica 1 SVG Nativa: Evolución acumulada vs límite teórico -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📈 Evolución acumulada vs. Límite teórico</div>
+          <div class="card-title">📈 Evolución vs. Teórico</div>
         </div>
         <div id="svg-chart-accum" class="svg-chart-wrap"></div>
         <div class="chart-legend-row">
@@ -1918,14 +2018,14 @@
         </div>
       </div>
 
-      <!-- Gráfica 2 SVG Nativa: Comparativa mensual cuota vs real -->
+      <!-- Gráfica 2 SVG Nativa: Comparativa mensual cuota vs real (por periodo D -> D-1) -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📊 Comparativa mensual: Cuota vs. Real</div>
+          <div class="card-title">📊 Cuota vs. Real por periodo</div>
         </div>
         <div id="svg-chart-monthly" class="svg-chart-wrap"></div>
         <div class="chart-legend-row">
-          <span><span class="legend-dot" style="background:#c58356;"></span>Km del mes</span>
+          <span><span class="legend-dot" style="background:#c58356;"></span>Km del periodo</span>
           <span><span class="legend-dot" style="background:#38bdf8;"></span>Cuota mensual</span>
         </div>
       </div>
@@ -1933,8 +2033,8 @@
       <!-- Historial de lecturas de kilometraje -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📋 Historial de lecturas</div>
-          <span id="km-records-count" class="badge badge-copper">0 registros</span>
+          <div class="card-title">📋 Historial lecturas</div>
+          <span id="km-records-count" class="badge badge-copper">0 reg.</span>
         </div>
         <div id="km-records-list"></div>
       </div>
@@ -1945,7 +2045,7 @@
 
       <div class="card">
         <div class="card-header">
-          <div class="card-title">⛽⚡ Registrar combustible o carga</div>
+          <div class="card-title">⛽⚡ Registrar gasto</div>
         </div>
 
         <div class="segment-control-3">
@@ -1964,7 +2064,7 @@
               <input type="date" id="exp-date" class="form-control" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="exp-amount">Importe total (€)</label>
+              <label class="form-label" for="exp-amount">Importe (€)</label>
               <input type="number" id="exp-amount" class="form-control" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 54,20" required>
             </div>
             <div class="form-group">
@@ -1976,14 +2076,14 @@
               <input type="number" id="exp-quantity" class="form-control" min="0" step="0.01" inputmode="decimal" placeholder="Auto o manual">
             </div>
             <div class="form-group full-span">
-              <label class="form-label" for="exp-notes">Estación / Punto de carga / Notas</label>
+              <label class="form-label" for="exp-notes">Estación / Notas</label>
               <input type="text" id="exp-notes" class="form-control" placeholder="Ej. Repsol, Cargador casa, Ionity...">
             </div>
           </div>
 
           <div class="btn-row">
             <button type="submit" id="btn-save-exp" class="btn btn-copper btn-block">💾 Guardar gasto</button>
-            <button type="button" id="btn-cancel-exp-edit" class="btn btn-soft btn-block" style="display: none;">Cancelar edición</button>
+            <button type="button" id="btn-cancel-exp-edit" class="btn btn-soft" style="display: none;">Cancelar</button>
           </div>
         </form>
       </div>
@@ -1991,7 +2091,7 @@
       <!-- Resumen rápido de gastos -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">💶 Totales en lista de combustible</div>
+          <div class="card-title">💶 Totales combustible</div>
         </div>
         <div class="kpi-grid-2" style="margin-bottom: 8px;">
           <div class="kpi-cell">
@@ -2007,14 +2107,14 @@
         </div>
         <div class="kpi-grid-2">
           <div class="kpi-cell">
-            <div class="kpi-label">⚡ Eléctrico (kW)</div>
+            <div class="kpi-label">⚡ Eléctrico</div>
             <div id="exp-sum-ev" class="kpi-val">0,00 €</div>
             <div id="exp-sum-kw" class="kpi-sub">0,00 kW</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Total acumulado</div>
+            <div class="kpi-label">Total</div>
             <div id="exp-sum-total" class="kpi-val highlight-copper">0,00 €</div>
-            <div id="exp-sum-count" class="kpi-sub">0 registros</div>
+            <div id="exp-sum-count" class="kpi-sub">0 reg.</div>
           </div>
         </div>
       </div>
@@ -2022,7 +2122,7 @@
       <!-- Lista de gastos -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">🧾 Lista de combustible y energía</div>
+          <div class="card-title">🧾 Lista combustible</div>
         </div>
         <div id="expenses-list"></div>
       </div>
@@ -2033,8 +2133,8 @@
 
       <div class="card">
         <div class="card-header">
-          <div class="card-title">🏆 Coches Históricos</div>
-          <span class="badge badge-copper">Recogida ↓ (nuevos primero)</span>
+          <div class="card-title">🏆 Históricos</div>
+          <span class="badge badge-copper">Recogida ↓</span>
         </div>
 
         <div class="kpi-grid-2" style="margin-bottom: 10px;">
@@ -2043,14 +2143,14 @@
             <div id="hist-kpi-count" class="kpi-val">0</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Km históricos acum.</div>
+            <div class="kpi-label">Km históricos</div>
             <div id="hist-kpi-km" class="kpi-val highlight-copper">0 km</div>
           </div>
         </div>
 
         <div class="btn-row" style="margin-bottom: 8px;">
-          <button type="button" id="btn-new-hist" class="btn btn-copper" style="flex: 1;">➕ Nuevo coche histórico</button>
-          <button type="button" id="btn-clear-all-hist" class="btn btn-danger">🗑️ Borrar todos</button>
+          <button type="button" id="btn-new-hist" class="btn btn-copper" style="flex: 1;">➕ Nuevo coche</button>
+          <button type="button" id="btn-clear-all-hist" class="btn btn-danger">🗑️ Borrar</button>
         </div>
 
         <div class="btn-row">
@@ -2065,7 +2165,7 @@
     <!-- ==================== PESTAÑA 5: AJUSTES ==================== -->
     <section id="tab-ajustes" class="tab-panel">
 
-      <!-- Datos del vehículo actual -->
+      <!-- Datos del vehículo actual (sin Km iniciales recogida: siempre 0 km) -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">🚘 Vehículo actual</div>
@@ -2076,22 +2176,16 @@
           <input type="text" id="cfg-model" class="form-control" placeholder="Ej. CUPRA León 1.5 e-HYBRID 204 CV">
         </div>
 
-        <div class="form-grid">
-          <div class="form-group">
-            <label class="form-label" for="cfg-plate">Matrícula</label>
-            <input type="text" id="cfg-plate" class="form-control" placeholder="Ej. 1234 ABC" style="text-transform: uppercase;">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="cfg-initial-odo">Km iniciales recogida</label>
-            <input type="number" id="cfg-initial-odo" class="form-control" min="0" step="1" inputmode="numeric" placeholder="0">
-          </div>
+        <div class="form-group">
+          <label class="form-label" for="cfg-plate">Matrícula</label>
+          <input type="text" id="cfg-plate" class="form-control" placeholder="Ej. 1234 ABC" style="text-transform: uppercase;">
         </div>
 
         <div class="form-group">
-          <label class="form-label">Foto del vehículo actual</label>
+          <label class="form-label">Foto del vehículo</label>
           <div id="cfg-photo-preview-box" style="margin-bottom: 8px;"></div>
           <div class="btn-row">
-            <button type="button" id="btn-cfg-upload-photo" class="btn btn-soft" style="flex: 1;">📷 Subir / Cambiar foto</button>
+            <button type="button" id="btn-cfg-upload-photo" class="btn btn-soft" style="flex: 1;">📷 Cambiar foto</button>
             <button type="button" id="btn-cfg-remove-photo" class="btn btn-danger">Quitar</button>
           </div>
           <input type="file" id="input-cfg-photo" accept="image/*" style="display: none;">
@@ -2101,7 +2195,7 @@
       <!-- Contrato y cálculo de kilometraje -->
       <div class="card" id="card-cfg-dates">
         <div class="card-header">
-          <div class="card-title">📐 Contrato y cálculo de kilometraje</div>
+          <div class="card-title">📐 Contrato y kilometraje</div>
         </div>
 
         <div class="form-grid">
@@ -2116,40 +2210,40 @@
         </div>
 
         <div id="cfg-delivery-manual-row" style="margin-bottom: 10px; display: none;">
-          <button type="button" id="btn-reset-delivery-12m" class="btn btn-soft btn-sm">↺ Restablecer entrega a +12 meses desde recogida</button>
+          <button type="button" id="btn-reset-delivery-12m" class="btn btn-soft btn-sm btn-block">↺ Restablecer entrega a +12 meses</button>
         </div>
 
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label" for="cfg-annual-limit">Kilometraje máximo anual</label>
-            <input type="number" id="cfg-annual-limit" class="form-control" min="1000" step="500" value="25000">
+            <label class="form-label" for="cfg-annual-limit">Máximo anual (km)</label>
+            <input type="number" id="cfg-annual-limit" class="form-control" min="1000" step="500" inputmode="numeric" value="25000">
           </div>
           <div class="form-group">
-            <label class="form-label" for="cfg-monthly-theo">Teórico mensual (Anual / 12)</label>
+            <label class="form-label" for="cfg-monthly-theo">Teórico mensual</label>
             <input type="text" id="cfg-monthly-theo" class="form-control" readonly value="2.083 km/mes">
           </div>
           <div class="form-group full-span">
-            <label class="form-label" for="cfg-cutoff-day">Día de control mensual (1 - 28)</label>
-            <input type="number" id="cfg-cutoff-day" class="form-control" min="1" max="28" step="1" value="15">
+            <label class="form-label" for="cfg-cutoff-day-display">Control mensual (automático según recogida)</label>
+            <input type="text" id="cfg-cutoff-day-display" class="form-control" readonly value="Día 15 (del 15 al 14 mes sig.)">
           </div>
         </div>
 
         <button type="button" id="btn-save-settings" class="btn btn-copper btn-block">💾 Guardar configuración</button>
-        <button type="button" id="btn-archive-vehicle" class="btn btn-block" style="margin-top: 8px;">📦 Pasar a vehículo histórico</button>
+        <button type="button" id="btn-archive-vehicle" class="btn btn-soft btn-block" style="margin-top: 8px;">📦 Pasar a vehículo histórico</button>
       </div>
 
-      <!-- Copia de seguridad exclusiva en Excel (.xlsx) y estado offline -->
+      <!-- Copia de seguridad en Excel (.xlsx) y JSON offline -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📊 Datos en Excel (.xlsx)</div>
+          <div class="card-title">📊 Datos Excel</div>
           <span id="badge-pending-updates" class="badge badge-green">Al día</span>
         </div>
         <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 0; margin-bottom: 10px;">
-          Exporta eligiendo dónde guardar el archivo (<strong>Archivos iOS, iCloud Drive, Carpeta del dispositivo o Descargas</strong>) o restaura una copia Excel (<strong>.xlsx</strong>) o <strong>JSON</strong> con todas las fotos y registros.
+          Exporta eligiendo destino (<strong>Archivos iOS, iCloud Drive, Carpeta o Descargas</strong>) o restaura una copia Excel (<strong>.xlsx</strong>) o <strong>JSON</strong>.
         </p>
         <div class="btn-row">
-          <button type="button" id="btn-export-xlsx" class="btn btn-copper" style="flex: 1;">📤 Exportar Excel (.xlsx)</button>
-          <button type="button" id="btn-import-xlsx" class="btn btn-petrol" style="flex: 1;">📥 Importar Excel (.xlsx)</button>
+          <button type="button" id="btn-export-xlsx" class="btn btn-copper" style="flex: 1;">📤 Exportar Excel</button>
+          <button type="button" id="btn-import-xlsx" class="btn btn-petrol" style="flex: 1;">📥 Importar Excel</button>
         </div>
         <input type="file" id="input-import-xlsx" accept=".xlsx,.xls,.json,application/json" style="display: none;">
       </div>
@@ -2163,7 +2257,7 @@
         <div class="switch-row">
           <div>
             <div style="font-size: 13.5px; font-weight: 700;">Cabecera fija al hacer scroll</div>
-            <div style="font-size: 11.5px; color: var(--text-muted);">Mantiene SEAT · CUPRA y días de entrega visibles</div>
+            <div style="font-size: 11.5px; color: var(--text-muted);">Mantiene SEAT · CUPRA y días de entrega</div>
           </div>
           <input type="checkbox" id="chk-fixed-header" class="switch-input" checked>
         </div>
@@ -2171,13 +2265,13 @@
         <div class="switch-row">
           <div>
             <div style="font-size: 13.5px; font-weight: 700;">Modo claro</div>
-            <div style="font-size: 11.5px; color: var(--text-muted);">Alterna entre tema oscuro Cupra y tema claro</div>
+            <div style="font-size: 11.5px; color: var(--text-muted);">Alterna entre tema oscuro Cupra y claro</div>
           </div>
           <input type="checkbox" id="chk-light-theme" class="switch-input">
         </div>
 
-        <div class="btn-row" style="margin-top: 10px;">
-          <button type="button" id="btn-replay-intro" class="btn btn-soft btn-block">▶ Reproducir animación de inicio</button>
+        <div class="btn-row" style="margin-top: 10px; flex-direction: column;">
+          <button type="button" id="btn-replay-intro" class="btn btn-soft btn-block">▶ Reproducir animación inicio</button>
           <button type="button" id="btn-reset-all" class="btn btn-danger btn-block">⚠️ Vaciar todos los datos</button>
         </div>
       </div>
@@ -2287,12 +2381,12 @@
 
       <div id="export-summary-box" class="live-preview-box" style="margin-bottom: 12px;">
         <div class="live-preview-row">
-          <span>Contenido incluido:</span>
+          <span>Contenido:</span>
           <strong id="export-content-label">6 hojas Excel (.xlsx)</strong>
         </div>
         <div class="live-preview-row">
-          <span>Registros a exportar:</span>
-          <strong id="export-summary-counts">0 km · 0 gastos · 0 históricos</strong>
+          <span>Registros:</span>
+          <strong id="export-summary-counts">0 km · 0 gastos · 0 hist.</strong>
         </div>
       </div>
 
@@ -2317,7 +2411,7 @@
       <button type="button" id="btn-export-opt-share" class="export-option-card primary-opt">
         <div class="export-option-icon">📱</div>
         <div class="export-option-text">
-          <span class="export-option-title">Elegir carpeta / Compartir (Archivos iOS, iCloud, Mail...)</span>
+          <span class="export-option-title">Elegir carpeta / Compartir (Archivos iOS, iCloud...)</span>
           <span class="export-option-sub">Abre la hoja nativa del iPhone para guardar en "Archivos" o enviar</span>
         </div>
       </button>
@@ -2325,7 +2419,7 @@
       <button type="button" id="btn-export-opt-picker" class="export-option-card">
         <div class="export-option-icon">📁</div>
         <div class="export-option-text">
-          <span class="export-option-title">Elegir carpeta en el dispositivo (Guardar como...)</span>
+          <span class="export-option-title">Elegir carpeta en dispositivo (Guardar como...)</span>
           <span class="export-option-sub">Abre el explorador de carpetas para seleccionar dónde guardarlo</span>
         </div>
       </button>
@@ -2369,8 +2463,8 @@
         <input type="hidden" id="hist-id" value="">
 
         <div class="form-group">
-          <label class="form-label" for="hist-model">Modelo coche y combustión</label>
-          <input type="text" id="hist-model" class="form-control" placeholder="Ej. CUPRA León 1.5 eTSI 150 CV Gasolina" required>
+          <label class="form-label" for="hist-model">Modelo y combustión</label>
+          <input type="text" id="hist-model" class="form-control" placeholder="Ej. CUPRA León 1.5 eTSI 150 CV" required>
         </div>
 
         <div class="form-group">
@@ -2398,7 +2492,7 @@
           <label class="form-label">Foto del coche (16:9)</label>
           <div id="hist-photo-preview-area" style="margin-bottom: 8px;"></div>
           <div class="btn-row">
-            <button type="button" id="btn-hist-pick-photo" class="btn btn-soft" style="flex: 1;">📷 Seleccionar foto</button>
+            <button type="button" id="btn-hist-pick-photo" class="btn btn-soft" style="flex: 1;">📷 Cambiar foto</button>
             <button type="button" id="btn-hist-del-photo" class="btn btn-danger">Quitar</button>
           </div>
           <input type="file" id="input-hist-photo" accept="image/*" style="display: none;">
@@ -2437,17 +2531,17 @@
   <div id="toast-msg" role="status" aria-live="polite"></div>
 
   <!-- ============================================================
-       6. LÓGICA DE APLICACIÓN, CÁLCULOS, GRÁFICAS SVG NATIVAS, OFFLINE Y EXCEL
+       6. LÓGICA DE APLICACIÓN, CÁLCULOS (SIEMPRE 0 KM INICIAL Y PERIODO D -> D-1),
+          GRÁFICAS SVG NATIVAS, OFFLINE Y EXCEL
        ============================================================ -->
   <script>
     (function () {
       'use strict';
 
       var STORAGE_KEY = 'autocontrol_seat_cupra_v5';
-      /* SheetJS 0.18.5 (jsDelivr/npm) tiene vulnerabilidades conocidas: se usa la 0.20.3 oficial de cdn.sheetjs.com */
       var XLSX_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
       var XLSX_CACHE_NAME = 'autocontrol-libs-v2';
-      var XLSX_CACHE_KEY = 'autocontrol_xlsx_cache_v1'; /* copia antigua en localStorage: se elimina al arrancar */
+      var XLSX_CACHE_KEY = 'autocontrol_xlsx_cache_v1';
       var LEGACY_KEYS = [
         'autocontrol_data',
         'autocontrol_v1',
@@ -2483,8 +2577,6 @@
 
       function initExcelLibraryOfflineReady() {
         if (typeof window.XLSX !== 'undefined') return;
-
-        /* Elimina la copia antigua (0.18.5, vulnerable) y libera cuota de localStorage para las fotos */
         try { localStorage.removeItem(XLSX_CACHE_KEY); } catch (e) {}
 
         var hasCacheApi = typeof caches !== 'undefined' && caches && typeof caches.open === 'function';
@@ -2516,7 +2608,6 @@
           });
         }
 
-        /* La librería se guarda en Cache Storage (no en localStorage) para dejar sitio a las fotos */
         if (hasCacheApi) {
           caches.open(XLSX_CACHE_NAME).then(function (c) { return c.match(XLSX_URL); }).then(function (hit) {
             if (hit) {
@@ -2531,7 +2622,6 @@
         }
       }
 
-      /* Registro seguro de Service Worker si existe ./sw.js */
       function registerOfflineServiceWorker() {
         try {
           if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
@@ -2585,16 +2675,25 @@
         return d + '/' + m + '/' + y;
       }
 
+      function formatShortES(str) {
+        var dt = parseISO(str);
+        if (!dt) return '—';
+        var d = String(dt.getDate()).padStart(2, '0');
+        var m = String(dt.getMonth() + 1).padStart(2, '0');
+        return d + '/' + m;
+      }
+
+      function makeSafeDate(year, monthIndex, day) {
+        var first = new Date(year, monthIndex, 1, 12, 0, 0);
+        var lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0, 12, 0, 0).getDate();
+        first.setDate(Math.min(day, lastDay));
+        return first;
+      }
+
       function addMonthsSafe(isoStr, monthsToAdd) {
         var dt = parseISO(isoStr);
         if (!dt) return '';
-        var targetYear = dt.getFullYear();
-        var targetMonth = dt.getMonth() + monthsToAdd;
-        var origDay = dt.getDate();
-        var firstOfTarget = new Date(targetYear, targetMonth, 1, 12, 0, 0);
-        var lastDayOfTarget = new Date(firstOfTarget.getFullYear(), firstOfTarget.getMonth() + 1, 0, 12, 0, 0).getDate();
-        firstOfTarget.setDate(Math.min(origDay, lastDayOfTarget));
-        return toISO(firstOfTarget);
+        return toISO(makeSafeDate(dt.getFullYear(), dt.getMonth() + monthsToAdd, dt.getDate()));
       }
 
       function diffDays(isoStart, isoEnd) {
@@ -2635,21 +2734,18 @@
           .replace(/'/g, '&#39;');
       }
 
-      /* Identificadores seguros (solo letras, números, guion y guion bajo): evitan inyección en atributos HTML */
       function safeId(v, fallback) {
         var raw = (v === undefined || v === null || v === '') ? fallback : v;
         var clean = String(raw).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 64);
         return clean || String(fallback);
       }
 
-      /* Solo se admiten imágenes data:image en base64 (las fotos del propio usuario) */
       function safeImage(v) {
         var str = typeof v === 'string' ? v.trim() : '';
         if (str.length > 6000000) return '';
         return /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(str) ? str : '';
       }
 
-      /* Conversión tolerante de celdas de Excel: fechas (Date, serie, dd/mm/aaaa, ISO) y números con coma */
       function cellToISO(v) {
         if (v === undefined || v === null || v === '') return '';
         if (v instanceof Date) {
@@ -2703,7 +2799,54 @@
       }
 
       /* ============================================================
-         ESTADO POR DEFECTO (100% LIMPIO Y VACÍO) Y PENDIENTES OFFLINE
+         DÍA DE CONTROL MENSUAL AUTOMÁTICO (DEL DÍA D AL D-1 MES SIG.)
+         ============================================================ */
+      function getControlDay(pickupDate, deliveryDate) {
+        var dt = parseISO(pickupDate) || parseISO(deliveryDate);
+        if (!dt) return 15;
+        return Math.min(31, Math.max(1, dt.getDate()));
+      }
+
+      function formatControlDayDescription(controlDay) {
+        var d = Math.min(31, Math.max(1, parseInt(controlDay, 10) || 15));
+        if (d === 1) {
+          return 'Día 1 (del 1 al fin de mes)';
+        }
+        return 'Día ' + d + ' (del ' + d + ' al ' + (d - 1) + ' mes sig.)';
+      }
+
+      function getPeriodRangeForDate(dateISO, controlDay) {
+        var dt = parseISO(dateISO) || parseISO(todayISO());
+        var d = Math.min(31, Math.max(1, parseInt(controlDay, 10) || 15));
+        var y = dt.getFullYear();
+        var m = dt.getMonth();
+        var day = dt.getDate();
+
+        var startDt, endDt;
+        if (d === 1) {
+          startDt = new Date(y, m, 1, 12, 0, 0);
+          endDt = new Date(y, m + 1, 0, 12, 0, 0);
+        } else if (day < d) {
+          startDt = makeSafeDate(y, m - 1, d);
+          endDt = makeSafeDate(y, m, d - 1);
+        } else {
+          startDt = makeSafeDate(y, m, d);
+          endDt = makeSafeDate(y, m + 1, d - 1);
+        }
+
+        var startISO = toISO(startDt);
+        var endISO = toISO(endDt);
+        return {
+          startISO: startISO,
+          endISO: endISO,
+          key: startISO.slice(0, 7),
+          shortRange: formatShortES(startISO) + ' al ' + formatShortES(endISO),
+          shortLabel: formatShortES(startISO)
+        };
+      }
+
+      /* ============================================================
+         ESTADO POR DEFECTO (SIEMPRE 0 KM INICIAL) Y PENDIENTES OFFLINE
          ============================================================ */
       function createDefaultState() {
         return {
@@ -2738,17 +2881,19 @@
         if (!raw || typeof raw !== 'object') return def;
 
         var pendingVal = raw.pendingChanges !== undefined ? raw.pendingChanges : raw.pendingUpdates;
+        var pu = parseISO(raw.pickupDate) ? raw.pickupDate : '';
+        var de = parseISO(raw.deliveryDate) ? raw.deliveryDate : '';
 
         var s = {
           currentModel: String(raw.currentModel || '').trim(),
           currentPlate: String(raw.currentPlate || '').trim().toUpperCase(),
           currentPhoto: safeImage(raw.currentPhoto),
-          pickupDate: parseISO(raw.pickupDate) ? raw.pickupDate : '',
-          deliveryDate: parseISO(raw.deliveryDate) ? raw.deliveryDate : '',
+          pickupDate: pu,
+          deliveryDate: de,
           deliveryDateManual: Boolean(raw.deliveryDateManual),
-          initialOdometer: Math.max(0, Number(raw.initialOdometer) || 0),
+          initialOdometer: 0, /* Siempre 0 km iniciales */
           annualLimit: Math.max(1000, Number(raw.annualLimit) || 25000),
-          cutoffDay: Math.min(28, Math.max(1, parseInt(raw.cutoffDay, 10) || 15)),
+          cutoffDay: getControlDay(pu, de), /* Siempre automático según fecha de recogida/entrega */
           fixedHeader: raw.fixedHeader !== false,
           theme: raw.theme === 'light' ? 'light' : 'dark',
           pendingChanges: Math.max(0, parseInt(pendingVal, 10) || 0),
@@ -2758,13 +2903,13 @@
           historicalCars: Array.isArray(raw.historicalCars) ? raw.historicalCars : []
         };
 
-        /* Una entrega distinta de recogida + 12 meses se considera puesta a mano (no se sobrescribe al cargar) */
         if (s.pickupDate && s.deliveryDate && !s.deliveryDateManual && s.deliveryDate !== addMonthsSafe(s.pickupDate, 12)) {
           s.deliveryDateManual = true;
         }
         if (s.pickupDate && (!s.deliveryDate || !s.deliveryDateManual)) {
           s.deliveryDate = addMonthsSafe(s.pickupDate, 12);
         }
+        s.cutoffDay = getControlDay(s.pickupDate, s.deliveryDate);
 
         s.mileageEntries = s.mileageEntries
           .filter(function (x) { return x && parseISO(x.date); })
@@ -2809,7 +2954,7 @@
         return s;
       }
 
-      /* Carga NO destructiva: si no hay datos v5 se migra la versión anterior más reciente sin borrar nada */
+      /* Carga NO destructiva: si no hay datos v5 se migra la versión anterior más reciente */
       function loadState() {
         var str = null;
         var migrated = false;
@@ -2835,13 +2980,14 @@
         state = raw ? sanitizeState(raw) : createDefaultState();
         if (migrated && raw) saveState(false);
 
-        /* Pide al navegador no desalojar los datos locales (Safari puede borrarlos si no se usa la web) */
         try {
           if (navigator.storage && typeof navigator.storage.persist === 'function') navigator.storage.persist();
         } catch (e) {}
       }
 
       function saveState(markPending) {
+        state.initialOdometer = 0;
+        state.cutoffDay = getControlDay(state.pickupDate, state.deliveryDate);
         if (markPending) {
           state.pendingChanges = (Number(state.pendingChanges) || 0) + 1;
         }
@@ -2863,7 +3009,7 @@
 
         if (badge) {
           if (pending > 0) {
-            badge.textContent = pending + (pending === 1 ? ' cambio pendiente' : ' cambios pendientes');
+            badge.textContent = pending + (pending === 1 ? ' pendiente' : ' pendientes');
             badge.className = 'badge badge-amber';
           } else {
             badge.textContent = 'Al día';
@@ -2875,10 +3021,10 @@
 
         if (isOffline) {
           bar.className = 'sync-status-bar visible status-offline';
-          txt.textContent = '📡 Sin cobertura internet · Modo offline (pendiente actualizar datos' + (pending > 0 ? ': ' + pending + ' cambios' : '') + ')';
+          txt.textContent = '📡 Sin cobertura · Modo offline' + (pending > 0 ? ' (' + pending + ' pend.)' : '');
         } else if (pending > 0) {
           bar.className = 'sync-status-bar visible status-pending';
-          txt.textContent = '⏳ Pendiente actualizar datos en Excel (' + pending + (pending === 1 ? ' cambio local)' : ' cambios locales)');
+          txt.textContent = '⏳ Pendiente actualizar Excel (' + pending + (pending === 1 ? ' cambio)' : ' cambios)');
         } else {
           bar.className = 'sync-status-bar';
         }
@@ -2899,7 +3045,6 @@
       /* ============================================================
          CÁLCULO CRUZADO DE COMBUSTIBLE / ENERGÍA PARA CADA COCHE HISTÓRICO
          ============================================================ */
-      /* Gastos del vehículo actual: desde su recogida; sin recogida, tras la última entrega histórica */
       function currentVehicleExpenses() {
         var from = state.pickupDate || '';
         if (!from) {
@@ -2961,7 +3106,7 @@
           primaryQty = totalFuelLiters;
           primaryUnit = 'L';
           if (gasL > 0 && dieselL > 0) {
-            fuelBreakdownLabel = fmtDec(gasL) + ' L Gasolina + ' + fmtDec(dieselL) + ' L Gasoil';
+            fuelBreakdownLabel = fmtDec(gasL) + ' L + ' + fmtDec(dieselL) + ' L';
           } else if (dieselL > 0 || modelLow.indexOf('tdi') !== -1 || modelLow.indexOf('gasoil') !== -1 || modelLow.indexOf('diésel') !== -1 || modelLow.indexOf('diesel') !== -1) {
             fuelBreakdownLabel = fmtDec(dieselL) + ' L Gasoil';
           } else {
@@ -2992,7 +3137,7 @@
       }
 
       /* ============================================================
-         COMPRESIÓN DE IMÁGENES (CANVAS 16:9 / 920px)
+         COMPRESIÓN DE IMÁGENES (CANVAS 800px)
          ============================================================ */
       function compressImageFile(file, callback) {
         if (!file) return;
@@ -3111,31 +3256,8 @@
       };
 
       /* ============================================================
-         MOTOR DE CÁLCULO DE KILOMETRAJE (DÍA 15 / REFERENCIA / CONTRATO)
+         MOTOR DE CÁLCULO DE KILOMETRAJE (SIEMPRE DESDE 0 KM · PERIODO D -> D-1)
          ============================================================ */
-      function getReferenceCutoffDate(entryDateISO, cutoffDay) {
-        var dt = parseISO(entryDateISO);
-        if (!dt) return '';
-        var y = dt.getFullYear();
-        var m = dt.getMonth();
-        var day = dt.getDate();
-
-        var refYear = y;
-        var refMonth = day < cutoffDay ? m - 1 : m;
-        var firstOfRef = new Date(refYear, refMonth, 1, 12, 0, 0);
-        var lastDay = new Date(firstOfRef.getFullYear(), firstOfRef.getMonth() + 1, 0, 12, 0, 0).getDate();
-        firstOfRef.setDate(Math.min(cutoffDay, lastDay));
-        return toISO(firstOfRef);
-      }
-
-      function getSameMonthCutoffDate(entryDateISO, cutoffDay) {
-        var dt = parseISO(entryDateISO);
-        if (!dt) return '';
-        var lastDay = new Date(dt.getFullYear(), dt.getMonth() + 1, 0, 12, 0, 0).getDate();
-        var target = new Date(dt.getFullYear(), dt.getMonth(), Math.min(cutoffDay, lastDay), 12, 0, 0);
-        return toISO(target);
-      }
-
       function getContractAnchorDate() {
         if (state.pickupDate) return state.pickupDate;
         if (state.mileageEntries.length > 0) {
@@ -3149,46 +3271,46 @@
         var anchor = getContractAnchorDate();
         var monthlyQuota = state.annualLimit / 12;
         if (!targetISO || targetISO <= anchor) {
-          return state.initialOdometer;
+          return 0;
         }
         var elapsedMonths = Math.max(0, diffMonthsExact(anchor, targetISO));
-        return state.initialOdometer + (elapsedMonths * monthlyQuota);
+        return elapsedMonths * monthlyQuota;
       }
 
       function computeMetricsForReading(entryDateISO, entryKm) {
-        var cutoffDay = state.cutoffDay || 15;
-        var refDate = getReferenceCutoffDate(entryDateISO, cutoffDay);
-        var sameMonthCutoff = getSameMonthCutoffDate(entryDateISO, cutoffDay);
+        var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
+        var period = getPeriodRangeForDate(entryDateISO, controlDay);
         var anchor = getContractAnchorDate();
-        var effectiveRef = refDate < anchor ? anchor : refDate;
+        var effectiveRef = period.startISO < anchor ? anchor : period.startISO;
 
         var theoAtRef = computeTheoreticalAtDate(effectiveRef);
         var theoAtEntry = computeTheoreticalAtDate(entryDateISO);
-        var theoAtSameMonthCutoff = computeTheoreticalAtDate(sameMonthCutoff);
+        var theoAtPeriodEnd = computeTheoreticalAtDate(period.endISO);
 
         var diffVsRef = entryKm - theoAtRef;
         var diffVsEntry = entryKm - theoAtEntry;
 
         var daysSinceAnchor = Math.max(1, diffDays(anchor, entryDateISO));
-        var drivenSinceStart = Math.max(0, entryKm - state.initialOdometer);
-        var dailyPace = drivenSinceStart / daysSinceAnchor;
+        var dailyPace = Math.max(0, entryKm) / daysSinceAnchor;
 
-        var daysToSameMonthCutoff = diffDays(entryDateISO, sameMonthCutoff);
-        var projectedSameMonthCutoff = entryKm + (dailyPace * daysToSameMonthCutoff);
-        var diffProjectedCutoff = projectedSameMonthCutoff - theoAtSameMonthCutoff;
+        var daysToPeriodEnd = Math.max(0, diffDays(entryDateISO, period.endISO));
+        var projectedPeriodEnd = entryKm + (dailyPace * daysToPeriodEnd);
+        var diffProjectedEnd = projectedPeriodEnd - theoAtPeriodEnd;
 
         return {
+          controlDay: controlDay,
+          period: period,
           anchor: anchor,
           refDate: effectiveRef,
-          sameMonthCutoff: sameMonthCutoff,
+          periodEndDate: period.endISO,
           theoAtRef: theoAtRef,
           theoAtEntry: theoAtEntry,
-          theoAtSameMonthCutoff: theoAtSameMonthCutoff,
+          theoAtPeriodEnd: theoAtPeriodEnd,
           diffVsRef: diffVsRef,
           diffVsEntry: diffVsEntry,
           dailyPace: dailyPace,
-          projectedSameMonthCutoff: projectedSameMonthCutoff,
-          diffProjectedCutoff: diffProjectedCutoff
+          projectedPeriodEnd: projectedPeriodEnd,
+          diffProjectedEnd: diffProjectedEnd
         };
       }
 
@@ -3202,12 +3324,11 @@
       function getContractSummary() {
         var sorted = getSortedMileage();
         var latest = sorted.length > 0 ? sorted[sorted.length - 1] : null;
-        var currentKm = latest ? latest.km : state.initialOdometer;
+        var currentKm = latest ? latest.km : 0;
         var currentDate = latest ? latest.date : (state.pickupDate || todayISO());
 
         var maxAllowed = state.annualLimit;
-        /* El límite del contrato cuenta desde los km iniciales de recogida, no desde el odómetro total */
-        var usedKm = Math.max(0, currentKm - state.initialOdometer);
+        var usedKm = Math.max(0, currentKm);
         var remainingKm = maxAllowed - usedKm;
         var pctUsed = maxAllowed > 0 ? Math.min(100, Math.max(0, (usedKm / maxAllowed) * 100)) : 0;
 
@@ -3279,12 +3400,13 @@
         $('resumen-delivery-val').textContent = formatDateES(state.deliveryDate);
 
         var summary = getContractSummary();
+        var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
 
         /* Bloque A */
         $('resumen-contract-pct-badge').textContent = Math.round(summary.pctUsed) + '% usado';
         $('kpi-max-allowed').textContent = fmtInt(summary.maxAllowed) + ' km';
         $('kpi-current-km').textContent = fmtInt(summary.currentKm) + ' km';
-        $('kpi-current-date').textContent = summary.latest ? formatDateES(summary.latest.date) : 'Inicial';
+        $('kpi-current-date').textContent = summary.latest ? formatDateES(summary.latest.date) : 'Sin lecturas';
 
         var remEl = $('kpi-remaining-km');
         remEl.textContent = fmtInt(summary.remainingKm) + ' km';
@@ -3304,10 +3426,10 @@
         $('kpi-monthly-theoretical-base').textContent = fmtInt(summary.monthlyTheoreticalBase) + ' km';
 
         /* Bloque C */
-        $('lbl-cutoff-day-c').textContent = state.cutoffDay;
+        $('lbl-cutoff-day-c').textContent = controlDay;
         var rm = summary.readingMetrics;
         $('kpi-theo-accum').textContent = fmtInt(rm.theoAtRef) + ' km';
-        $('kpi-ref-date-sub').textContent = 'Ref: ' + formatDateES(rm.refDate);
+        $('kpi-ref-date-sub').textContent = 'Ref ' + formatShortES(rm.refDate);
         $('kpi-real-accum').textContent = fmtInt(summary.currentKm) + ' km';
 
         var diffRounded = Math.round(rm.diffVsRef);
@@ -3315,7 +3437,7 @@
         var devBadge = $('kpi-deviation-badge');
         var diffSub = $('kpi-diff-status-sub');
 
-        if (!summary.latest && summary.currentKm === state.initialOdometer) {
+        if (!summary.latest && summary.currentKm === 0) {
           diffEl.textContent = '0 km';
           diffEl.className = 'kpi-val highlight-blue';
           devBadge.textContent = 'Sin desviación';
@@ -3324,21 +3446,21 @@
         } else if (diffRounded > 0) {
           diffEl.textContent = '+' + fmtInt(diffRounded) + ' km';
           diffEl.className = 'kpi-val highlight-red';
-          devBadge.textContent = 'Desviación positiva';
+          devBadge.textContent = 'Desv. positiva';
           devBadge.className = 'badge badge-red';
-          diffSub.textContent = 'Exceso sobre teórico';
+          diffSub.textContent = 'Exceso';
         } else if (diffRounded < 0) {
           diffEl.textContent = fmtInt(diffRounded) + ' km';
           diffEl.className = 'kpi-val highlight-green';
-          devBadge.textContent = 'Desviación negativa';
+          devBadge.textContent = 'Desv. negativa';
           devBadge.className = 'badge badge-green';
-          diffSub.textContent = 'Margen disponible';
+          diffSub.textContent = 'Margen';
         } else {
           diffEl.textContent = '0 km';
           diffEl.className = 'kpi-val highlight-blue';
           devBadge.textContent = 'Sin desviación';
           devBadge.className = 'badge badge-blue';
-          diffSub.textContent = 'En cuota exacta';
+          diffSub.textContent = 'En cuota';
         }
 
         /* Bloque D: Gastos (Gasolina + Gasoil + Eléctrico kW) */
@@ -3354,7 +3476,7 @@
           }
         });
         var combined = fuelTotal + evTotal;
-        var driven = Math.max(0, summary.currentKm - state.initialOdometer);
+        var driven = Math.max(0, summary.currentKm);
         var costPer100 = driven > 0 ? (combined / driven) * 100 : 0;
 
         $('kpi-fuel-total').textContent = fmtDec(fuelTotal) + ' €';
@@ -3362,7 +3484,7 @@
         $('kpi-ev-total').textContent = fmtDec(evTotal) + ' €';
         $('kpi-ev-kw').textContent = fmtDec(evKw) + ' kW';
         $('kpi-combined-total').textContent = fmtDec(combined) + ' €';
-        $('kpi-expense-count').textContent = curExpenses.length + (curExpenses.length === 1 ? ' registro' : ' registros');
+        $('kpi-expense-count').textContent = curExpenses.length + ' reg.';
         $('kpi-cost-per-100').textContent = fmtDec(costPer100) + ' €/100 km';
       }
 
@@ -3370,49 +3492,52 @@
          RENDERIZADO PESTAÑA 2: KILÓMETROS + VISTA PREVIA + GRÁFICAS SVG NATIVAS
          ============================================================ */
       function updateMileageLivePreview() {
-        var cutoff = state.cutoffDay || 15;
-        $('lbl-cutoff-day-km').textContent = cutoff;
-        $('prev-cutoff-num').textContent = cutoff;
-        $('prev-cutoff-num-2').textContent = cutoff;
+        var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
+        var badgeCtrl = $('badge-km-control-period');
+        if (badgeCtrl) {
+          badgeCtrl.textContent = controlDay === 1
+            ? 'Del 1 al fin mes'
+            : ('Del ' + controlDay + ' al ' + (controlDay - 1) + ' mes sig.');
+        }
 
         var dVal = $('km-date').value || todayISO();
         var kVal = Number($('km-value').value);
         if (isNaN(kVal) || $('km-value').value === '') {
           var sorted = getSortedMileage();
-          kVal = sorted.length ? sorted[sorted.length - 1].km : state.initialOdometer;
+          kVal = sorted.length ? sorted[sorted.length - 1].km : 0;
         }
 
         var m = computeMetricsForReading(dVal, kVal);
-        $('prev-ref-date').textContent = formatDateES(m.refDate);
+        $('prev-period-range').textContent = m.period.shortRange;
         $('prev-theo-ref').textContent = fmtInt(m.theoAtRef) + ' km';
 
         var diffR = Math.round(m.diffVsRef);
         var devEl = $('prev-dev-ref');
         if (diffR > 0) {
-          devEl.textContent = 'Desviación positiva (+' + fmtInt(diffR) + ' km)';
+          devEl.textContent = 'Positiva (+' + fmtInt(diffR) + ' km)';
           devEl.style.color = 'var(--red)';
         } else if (diffR < 0) {
-          devEl.textContent = 'Desviación negativa (' + fmtInt(diffR) + ' km)';
+          devEl.textContent = 'Negativa (' + fmtInt(diffR) + ' km)';
           devEl.style.color = 'var(--green)';
         } else {
           devEl.textContent = 'Sin desviación (0 km)';
           devEl.style.color = 'var(--blue)';
         }
 
-        var diffProj = Math.round(m.diffProjectedCutoff);
+        var diffProj = Math.round(m.diffProjectedEnd);
         var signProj = diffProj > 0 ? '+' : '';
-        $('prev-month-proj').textContent = fmtInt(m.projectedSameMonthCutoff) + ' km (' + signProj + fmtInt(diffProj) + ' vs día ' + cutoff + ')';
+        $('prev-month-proj').textContent = fmtInt(m.projectedPeriodEnd) + ' km (' + signProj + fmtInt(diffProj) + ')';
 
-        var remContract = state.annualLimit - Math.max(0, kVal - state.initialOdometer);
+        var remContract = state.annualLimit - Math.max(0, kVal);
         var endContract = state.deliveryDate || addMonthsSafe(getContractAnchorDate(), 12);
         var daysLeftContract = Math.max(1, diffDays(dVal, endContract));
         var marginPerDay = remContract / daysLeftContract;
-        $('prev-daily-pace').textContent = fmtDec(m.dailyPace, 1) + ' km/día · Margen: ' + fmtDec(marginPerDay, 1) + ' km/día';
+        $('prev-daily-pace').textContent = fmtDec(m.dailyPace, 1) + ' km/d · ' + fmtDec(marginPerDay, 1) + ' km/d';
       }
 
       function renderMileageListAndCharts() {
         var sorted = getSortedMileage();
-        $('km-records-count').textContent = sorted.length + (sorted.length === 1 ? ' registro' : ' registros');
+        $('km-records-count').textContent = sorted.length + ' reg.';
 
         var listEl = $('km-records-list');
         if (sorted.length === 0) {
@@ -3425,14 +3550,14 @@
             var diffR = Math.round(m.diffVsRef);
             var badgeClass = diffR > 0 ? 'badge-red' : (diffR < 0 ? 'badge-green' : 'badge-blue');
             var badgeText = diffR > 0
-              ? ('+' + fmtInt(diffR) + ' km exceso')
-              : (diffR < 0 ? (fmtInt(diffR) + ' km margen') : 'Sin desviación');
+              ? ('+' + fmtInt(diffR) + ' km')
+              : (diffR < 0 ? (fmtInt(diffR) + ' km') : 'En cuota');
 
             html +=
               '<div class="record-item">' +
                 '<div class="record-top">' +
                   '<div>' +
-                    '<div class="record-date">' + formatDateES(item.date) + ' · Ref: ' + formatDateES(m.refDate) + '</div>' +
+                    '<div class="record-date">' + formatDateES(item.date) + ' · ' + m.period.shortRange + '</div>' +
                     '<div class="record-main-val">' + fmtInt(item.km) + ' km</div>' +
                   '</div>' +
                   '<span class="badge ' + badgeClass + '">' + badgeText + '</span>' +
@@ -3457,6 +3582,7 @@
       function renderNativeSvgCharts(sorted) {
         var textColor = state.theme === 'dark' ? '#cbd5e1' : '#334155';
         var gridColor = state.theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)';
+        var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
 
         /* 1. Gráfica de líneas: Acumulado Real vs Teórico */
         var wrap1 = $('svg-chart-accum');
@@ -3468,12 +3594,12 @@
           var points = sorted.length > 0
             ? sorted.map(function (r) {
                 return {
-                  label: formatDateES(r.date).slice(0, 5),
+                  label: formatShortES(r.date),
                   real: r.km,
                   theo: Math.round(computeTheoreticalAtDate(r.date))
                 };
               })
-            : [{ label: 'Inicio', real: state.initialOdometer, theo: state.initialOdometer }];
+            : [{ label: 'Inicio', real: 0, theo: 0 }];
 
           var maxVal = Math.max(1000, state.annualLimit * 0.25);
           points.forEach(function (p) {
@@ -3529,27 +3655,29 @@
           wrap1.innerHTML = svg1;
         }
 
-        /* 2. Gráfica de barras: Km del mes vs Cuota mensual */
+        /* 2. Gráfica de barras: Km del periodo (del día D al D-1 mes sig.) vs Cuota mensual */
         var wrap2 = $('svg-chart-monthly');
         if (wrap2) {
           var W2 = 360, H2 = 195, pL = 46, pR = 14, pT = 14, pB = 28;
           var plW = W2 - pL - pR;
           var plH = H2 - pT - pB;
 
-          var monthlyMap = {};
-          var prevKm = state.initialOdometer;
+          var periodMap = {};
+          var periodLabels = {};
+          var prevKm = 0;
           sorted.forEach(function (r) {
-            var ym = r.date.slice(0, 7);
+            var p = getPeriodRangeForDate(r.date, controlDay);
             var delta = Math.max(0, r.km - prevKm);
-            monthlyMap[ym] = (monthlyMap[ym] || 0) + delta;
+            periodMap[p.key] = (periodMap[p.key] || 0) + delta;
+            periodLabels[p.key] = p.shortLabel;
             prevKm = r.km;
           });
 
-          var mKeys = Object.keys(monthlyMap).sort().slice(-6);
+          var pKeys = Object.keys(periodMap).sort().slice(-6);
           var quota = Math.round(state.annualLimit / 12);
-          var bars = mKeys.length > 0
-            ? mKeys.map(function (k) { return { label: k.slice(5) + '/' + k.slice(2, 4), val: Math.round(monthlyMap[k]) }; })
-            : [{ label: 'Mes', val: 0 }];
+          var bars = pKeys.length > 0
+            ? pKeys.map(function (k) { return { label: periodLabels[k], val: Math.round(periodMap[k]) }; })
+            : [{ label: 'Periodo', val: 0 }];
 
           var maxB = Math.max(quota * 1.2, 500);
           bars.forEach(function (b) { if (b.val > maxB) maxB = b.val; });
@@ -3596,11 +3724,11 @@
         if (norm === 'electrico') {
           $('lbl-exp-unit-price').textContent = 'Precio (€/kW)';
           $('lbl-exp-quantity').textContent = 'Energía (kW)';
-          $('exp-unit-price').placeholder = 'Ej. 0.390';
+          $('exp-unit-price').placeholder = 'Ej. 0,390';
         } else {
           $('lbl-exp-unit-price').textContent = 'Precio (€/L)';
           $('lbl-exp-quantity').textContent = 'Litros (L)';
-          $('exp-unit-price').placeholder = norm === 'gasoil' ? 'Ej. 1.489' : 'Ej. 1.589';
+          $('exp-unit-price').placeholder = norm === 'gasoil' ? 'Ej. 1,489' : 'Ej. 1,589';
         }
       }
 
@@ -3641,7 +3769,7 @@
         $('exp-sum-ev').textContent = fmtDec(evTotal) + ' €';
         $('exp-sum-kw').textContent = fmtDec(evKw) + ' kW';
         $('exp-sum-total').textContent = fmtDec(gasTotal + dieselTotal + evTotal) + ' €';
-        $('exp-sum-count').textContent = sorted.length + (sorted.length === 1 ? ' registro' : ' registros');
+        $('exp-sum-count').textContent = sorted.length + ' reg.';
 
         var listEl = $('expenses-list');
         if (sorted.length === 0) {
@@ -3697,9 +3825,9 @@
           container.innerHTML =
             '<div class="empty-state">' +
               '<div class="empty-icon">🏆</div>' +
-              '<div class="empty-title">No hay coches históricos registrados</div>' +
+              '<div class="empty-title">No hay coches históricos</div>' +
               '<div class="empty-desc">Añade manualmente tus vehículos anteriores o impórtalos desde tu archivo Excel (.xlsx).</div>' +
-              '<button type="button" id="btn-empty-add-hist" class="btn btn-copper">➕ Añadir primer coche histórico</button>' +
+              '<button type="button" id="btn-empty-add-hist" class="btn btn-copper">➕ Añadir primer coche</button>' +
             '</div>';
           var addBtn = $('btn-empty-add-hist');
           if (addBtn) {
@@ -3721,22 +3849,22 @@
               '<div class="hist-photo-wrap" data-view-hist-photo="' + car.id + '">' +
                 (car.photo
                   ? '<img src="' + car.photo + '" alt="' + escapeHtml(car.model) + '">'
-                  : '<div class="compact-photo-empty"><span style="font-size:26px;">📷</span><span>Sin fotografía · Toca Editar para añadir</span></div>') +
+                  : '<div class="compact-photo-empty"><span style="font-size:26px;">📷</span><span>Sin foto · Toca Editar para añadir</span></div>') +
               '</div>' +
               '<div class="hist-body">' +
                 '<div class="vehicle-identity-row" style="margin-bottom: 8px;">' +
-                  '<div class="vehicle-model-name" style="font-size:15.5px;">' + escapeHtml(car.model) + '</div>' +
+                  '<div class="vehicle-model-name">' + escapeHtml(car.model) + '</div>' +
                   (car.plate
                     ? '<div class="es-plate"><div class="es-plate-eu">E</div><div class="es-plate-num">' + escapeHtml(car.plate) + '</div></div>'
                     : '') +
                 '</div>' +
                 '<div class="dates-two-col" style="margin-bottom: 8px;">' +
                   '<div class="date-box">' +
-                    '<div class="date-box-label">Fecha recogida</div>' +
+                    '<div class="date-box-label">Recogida</div>' +
                     '<div class="date-box-val">' + formatDateES(car.pickupDate) + '</div>' +
                   '</div>' +
                   '<div class="date-box">' +
-                    '<div class="date-box-label">Fecha entrega</div>' +
+                    '<div class="date-box-label">Entrega</div>' +
                     '<div class="date-box-val">' + formatDateES(car.deliveryDate) + '</div>' +
                   '</div>' +
                 '</div>' +
@@ -3747,38 +3875,37 @@
                   '</div>' +
                   '<div class="kpi-cell">' +
                     '<div class="kpi-label">Duración / Media</div>' +
-                    '<div class="kpi-val" style="font-size:13.5px;">' +
-                      (months > 0 ? (months + ' meses · ' + fmtInt(avgMonth) + ' km/mes') : '—') +
+                    '<div class="kpi-val">' +
+                      (months > 0 ? (months + ' m · ' + fmtInt(avgMonth) + '/m') : '—') +
                     '</div>' +
                   '</div>' +
                 '</div>' +
 
-                /* Bloque cruzado de consumo en periodo (recogida -> entrega) dividido entre km totales */
                 '<div class="hist-fuel-box">' +
                   '<div class="hist-fuel-header">' +
-                    '<span>⛽⚡ Consumo periodo (Recogida → Entrega)</span>' +
-                    '<span>' + fuelStats.matchingCount + (fuelStats.matchingCount === 1 ? ' registro' : ' registros') + '</span>' +
+                    '<span>⛽⚡ Consumo periodo</span>' +
+                    '<span>' + fuelStats.matchingCount + ' reg.</span>' +
                   '</div>' +
                   '<div class="hist-fuel-grid">' +
                     '<div class="hist-fuel-cell">' +
-                      '<div class="hist-fuel-cell-lbl">Total gastado periodo</div>' +
+                      '<div class="hist-fuel-cell-lbl">Total gastado</div>' +
                       '<div class="hist-fuel-cell-val">' + escapeHtml(fuelStats.fuelBreakdownLabel) + '</div>' +
                       '<div class="hist-fuel-cell-sub">Importe: <strong>' + fmtDec(fuelStats.totalAmount) + ' €</strong></div>' +
                     '</div>' +
                     '<div class="hist-fuel-cell">' +
-                      '<div class="hist-fuel-cell-lbl">Media (Total / Km)</div>' +
+                      '<div class="hist-fuel-cell-lbl">Media (Total ÷ Km)</div>' +
                       '<div class="hist-fuel-cell-val" style="color: var(--copper-bright);">' +
                         fmtDec(fuelStats.qtyPerKm, 4) + ' ' + fuelStats.primaryUnit + '/km' +
                       '</div>' +
                       '<div class="hist-fuel-cell-sub">' +
-                        fmtDec(fuelStats.qtyPer100Km, 2) + ' ' + fuelStats.primaryUnit + '/100km · ' + fmtDec(fuelStats.costPerKm, 4) + ' €/km' +
+                        fmtDec(fuelStats.qtyPer100Km, 2) + ' ' + fuelStats.primaryUnit + '/100 · ' + fmtDec(fuelStats.costPerKm, 3) + ' €/km' +
                       '</div>' +
                     '</div>' +
                   '</div>' +
                 '</div>' +
 
                 '<div class="btn-row" style="justify-content: flex-end;">' +
-                  '<button type="button" class="btn btn-soft btn-sm" data-edit-hist="' + car.id + '">✏️ Editar ficha</button>' +
+                  '<button type="button" class="btn btn-soft btn-sm" data-edit-hist="' + car.id + '">✏️ Editar</button>' +
                   '<button type="button" class="btn btn-danger btn-sm" data-del-hist="' + car.id + '">🗑️ Borrar</button>' +
                 '</div>' +
               '</div>' +
@@ -3792,7 +3919,7 @@
         if (carId) {
           car = state.historicalCars.find(function (c) { return c.id === carId; }) || null;
         }
-        $('modal-hist-title').textContent = car ? '✏️ Editar coche histórico' : '➕ Nuevo coche histórico';
+        $('modal-hist-title').textContent = car ? '✏️ Editar histórico' : '➕ Nuevo histórico';
         $('hist-id').value = car ? car.id : '';
         $('hist-model').value = car ? car.model : '';
         $('hist-plate').value = car ? car.plate : '';
@@ -3820,15 +3947,19 @@
       /* ============================================================
          RENDERIZADO PESTAÑA 5: AJUSTES
          ============================================================ */
+      function updateSettingsControlDayDisplay(pickupVal, deliveryVal) {
+        var d = getControlDay(pickupVal, deliveryVal);
+        $('cfg-cutoff-day-display').value = formatControlDayDescription(d);
+      }
+
       function renderSettings() {
         $('cfg-model').value = state.currentModel;
         $('cfg-plate').value = state.currentPlate;
-        $('cfg-initial-odo').value = state.initialOdometer;
         $('cfg-pickup-date').value = state.pickupDate;
         $('cfg-delivery-date').value = state.deliveryDate;
         $('cfg-annual-limit').value = state.annualLimit;
         $('cfg-monthly-theo').value = fmtInt(Math.round(state.annualLimit / 12)) + ' km/mes';
-        $('cfg-cutoff-day').value = state.cutoffDay;
+        updateSettingsControlDayDisplay(state.pickupDate, state.deliveryDate);
 
         $('cfg-delivery-manual-row').style.display =
           (state.pickupDate && state.deliveryDateManual) ? 'block' : 'none';
@@ -3850,7 +3981,7 @@
         var histCount = state.historicalCars.length;
 
         $('export-summary-counts').textContent =
-          kmCount + ' lecturas · ' + expCount + ' gastos · ' + histCount + ' históricos';
+          kmCount + ' km · ' + expCount + ' gastos · ' + histCount + ' hist.';
 
         $('export-filename-input').value = 'AutoControl_' + todayISO();
         setExportFormat(typeof window.XLSX !== 'undefined' ? 'xlsx' : 'json');
@@ -3871,7 +4002,6 @@
         return clean + ext;
       }
 
-      /* Copia completa en JSON: no depende de ninguna librería externa y funciona siempre sin conexión */
       function buildJsonPayload(rawFilename) {
         var finalFilename = normalizeExportFilename(rawFilename, '.json');
         var json = JSON.stringify({
@@ -3888,25 +4018,25 @@
       function setExportFormat(fmt) {
         var hasXlsx = (typeof window.XLSX !== 'undefined');
         if (fmt === 'xlsx' && !hasXlsx) {
-          showToast('Excel aún no está disponible (hace falta conexión una vez) · usa Copia JSON');
+          showToast('Excel aún no disponible (requiere conexión una vez) · usa Copia JSON');
           fmt = 'json';
         }
         exportFormat = fmt;
         $('btn-fmt-xlsx').className = 'segment-btn' + (fmt === 'xlsx' ? ' active-gas' : '');
         $('btn-fmt-json').className = 'segment-btn' + (fmt === 'json' ? ' active-gas' : '');
         var input = $('export-filename-input');
-        var base = String(input.value || '').replace(/\\.(xlsx|xls|json)$/i, '') || ('AutoControl_' + todayISO());
+        var base = String(input.value || '').replace(/\.(xlsx|xls|json)$/i, '') || ('AutoControl_' + todayISO());
         input.value = base + (fmt === 'json' ? '.json' : '.xlsx');
-        $('export-content-label').textContent = fmt === 'json' ? 'Copia completa JSON (datos + fotos)' : '6 hojas Excel (.xlsx)';
+        $('export-content-label').textContent = fmt === 'json' ? 'Copia JSON (datos + fotos)' : '6 hojas Excel (.xlsx)';
         $('export-format-hint').textContent = fmt === 'json'
-          ? 'Funciona siempre, sin internet ni librerías. Se restaura con "Importar".'
+          ? 'Funciona siempre sin internet. Se restaura con "Importar".'
           : (hasXlsx ? 'Ideal para abrir y editar en Excel.' : 'Se activará cuando haya conexión.');
       }
 
       function buildExcelPayload(rawFilename) {
         var finalFilename = normalizeExportFilename(rawFilename, '.xlsx');
-
         var wb = XLSX.utils.book_new();
+        var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
 
         /* Hoja 1: Resumen_Mensual */
         var summaryObj = getContractSummary();
@@ -3917,6 +4047,7 @@
             Matricula: state.currentPlate || '',
             Fecha_Recogida: state.pickupDate || '',
             Fecha_Entrega: state.deliveryDate || '',
+            Control_Mensual: formatControlDayDescription(controlDay),
             Limite_Anual_Km: state.annualLimit,
             Teorico_Mensual_Km: Math.round(summaryObj.monthlyTheoreticalBase),
             Km_Actual: summaryObj.currentKm,
@@ -3937,6 +4068,7 @@
             ID: r.id,
             Fecha: r.date,
             Kilometros: r.km,
+            Periodo: m.period.shortRange,
             Fecha_Referencia: m.refDate,
             Teorico_Acumulado: Math.round(m.theoAtRef),
             Desviacion: Math.round(m.diffVsRef),
@@ -3944,7 +4076,7 @@
           };
         });
         if (kmRows.length === 0) {
-          kmRows.push({ ID: '', Fecha: '', Kilometros: '', Fecha_Referencia: '', Teorico_Acumulado: '', Desviacion: '', Notas: '' });
+          kmRows.push({ ID: '', Fecha: '', Kilometros: '', Periodo: '', Fecha_Referencia: '', Teorico_Acumulado: '', Desviacion: '', Notas: '' });
         }
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kmRows), 'Kilometros');
 
@@ -3965,7 +4097,7 @@
         }
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expRows), 'Gastos');
 
-        /* Hoja 4: Coches_Historicos (con consumo cruzado y ratio por km) */
+        /* Hoja 4: Coches_Historicos */
         sortHistoricalCars(state.historicalCars);
         var histRows = state.historicalCars.map(function (c) {
           var fs = computeHistoricalCarFuelStats(c);
@@ -3992,22 +4124,22 @@
         }
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(histRows), 'Coches_Historicos');
 
-        /* Hoja 5: Configuracion */
+        /* Hoja 5: Configuracion (initialOdometer siempre 0, cutoffDay calculado) */
         var cfgRows = [
           { Clave: 'currentModel', Valor: state.currentModel },
           { Clave: 'currentPlate', Valor: state.currentPlate },
           { Clave: 'pickupDate', Valor: state.pickupDate },
           { Clave: 'deliveryDate', Valor: state.deliveryDate },
           { Clave: 'deliveryDateManual', Valor: state.deliveryDateManual ? '1' : '0' },
-          { Clave: 'initialOdometer', Valor: String(state.initialOdometer) },
+          { Clave: 'initialOdometer', Valor: '0' },
           { Clave: 'annualLimit', Valor: String(state.annualLimit) },
-          { Clave: 'cutoffDay', Valor: String(state.cutoffDay) },
+          { Clave: 'cutoffDay', Valor: String(controlDay) },
           { Clave: 'fixedHeader', Valor: state.fixedHeader ? '1' : '0' },
           { Clave: 'theme', Valor: state.theme }
         ];
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(cfgRows), 'Configuracion');
 
-        /* Hoja 6: Historicos_Fotos (fragmentación en bloques de 28.000 caracteres) */
+        /* Hoja 6: Historicos_Fotos (bloques de 28.000 caracteres) */
         var CHUNK_SIZE = 28000;
         var photoChunks = [];
         function pushPhotoChunks(ownerType, ownerId, dataStr) {
@@ -4073,11 +4205,7 @@
               }).then(function () {
                 markExportCompleted(payload.filename);
               }).catch(function (err) {
-                if (err && err.name === 'AbortError') {
-                  /* Usuario canceló la hoja de compartir manualmente */
-                  return;
-                }
-                console.warn('Error en navigator.share, aplicando respaldo:', err);
+                if (err && err.name === 'AbortError') return;
                 if (allowFallbackToPicker && typeof window.showSaveFilePicker === 'function') {
                   triggerSaveFilePicker(payload, false);
                 } else {
@@ -4106,7 +4234,7 @@
             window.showSaveFilePicker({
               suggestedName: payload.filename,
               types: [{
-                description: 'Archivo Excel Autocontrol',
+                description: 'Archivo Autocontrol',
                 accept: acceptMap
               }]
             }).then(function (handle) {
@@ -4118,11 +4246,7 @@
             }).then(function () {
               markExportCompleted(payload.filename);
             }).catch(function (err) {
-              if (err && err.name === 'AbortError') {
-                /* Usuario canceló el cuadro de diálogo de carpetas */
-                return;
-              }
-              console.warn('Error en showSaveFilePicker, aplicando respaldo:', err);
+              if (err && err.name === 'AbortError') return;
               if (allowFallbackToShare) {
                 triggerShareFiles(payload, false);
               } else {
@@ -4132,7 +4256,7 @@
             return;
           }
         } catch (err) {
-          console.warn('showSaveFilePicker no soportado en este navegador:', err);
+          console.warn('showSaveFilePicker no soportado:', err);
         }
 
         if (allowFallbackToShare) {
@@ -4159,8 +4283,8 @@
             triggerDirectBlobDownload(payload);
           }
         } catch (err) {
-          console.error('Error al preparar exportación Excel:', err);
-          showToast('Error al generar el archivo Excel');
+          console.error('Error al preparar exportación:', err);
+          showToast('Error al generar el archivo');
         }
       }
 
@@ -4188,7 +4312,7 @@
             state = next;
             saveState(false);
             renderAll();
-            showToast('Copia JSON importada correctamente');
+            showToast('Copia JSON importada');
           } catch (err) {
             console.error('Error importando JSON:', err);
             showToast('Archivo JSON no válido');
@@ -4200,7 +4324,7 @@
       function importExcel(file) {
         if (!file) return;
         if (typeof window.XLSX === 'undefined') {
-          showToast('Conéctate a internet una vez para activar importación .xlsx');
+          showToast('Conéctate a internet una vez para importar .xlsx');
           return;
         }
         var reader = new FileReader();
@@ -4226,9 +4350,7 @@
               if (cfgMap.pickupDate !== undefined) nextState.pickupDate = cellToISO(cfgMap.pickupDate);
               if (cfgMap.deliveryDate !== undefined) nextState.deliveryDate = cellToISO(cfgMap.deliveryDate);
               if (cfgMap.deliveryDateManual !== undefined) nextState.deliveryDateManual = (cfgMap.deliveryDateManual === '1' || cfgMap.deliveryDateManual === 'true');
-              if (cfgMap.initialOdometer !== undefined) nextState.initialOdometer = cellToNum(cfgMap.initialOdometer);
               if (cfgMap.annualLimit !== undefined) nextState.annualLimit = cellToNum(cfgMap.annualLimit) || 25000;
-              if (cfgMap.cutoffDay !== undefined) nextState.cutoffDay = parseInt(cfgMap.cutoffDay, 10) || 15;
               if (cfgMap.fixedHeader !== undefined) nextState.fixedHeader = (cfgMap.fixedHeader !== '0');
               if (cfgMap.theme === 'light' || cfgMap.theme === 'dark') nextState.theme = cfgMap.theme;
             }
@@ -4298,7 +4420,6 @@
               });
             }
 
-            /* sanitizeState valida fechas, fotos (solo data:image) e identificadores */
             nextState.pendingChanges = 0;
             state = sanitizeState(nextState);
             saveState(false);
@@ -4337,43 +4458,35 @@
       };
 
       function bindEvents() {
-        /* Eventos de conectividad sin cobertura internet */
         window.addEventListener('online', function () {
           initExcelLibraryOfflineReady();
           updateOfflineAndPendingUI();
           if (state.pendingChanges > 0) {
-            showToast('Cobertura recuperada · ' + state.pendingChanges + ' cambios pendientes de exportar');
+            showToast('Cobertura recuperada · ' + state.pendingChanges + ' cambios pendientes');
           }
         });
         window.addEventListener('offline', function () {
           updateOfflineAndPendingUI();
-          showToast('Sin cobertura internet · Guardando cambios localmente');
+          showToast('Sin cobertura · Guardando localmente');
         });
 
-        /* Todos los botones de Exportar Excel abren el selector "¿Dónde quieres exportar?" */
+        /* Exportación */
         $('btn-sync-quick-export').addEventListener('click', openExportDestinationModal);
         $('btn-export-xlsx').addEventListener('click', openExportDestinationModal);
         $('btn-hist-export-xlsx').addEventListener('click', openExportDestinationModal);
 
-        /* Listeners del Modal "¿Dónde quieres exportar?" */
         $('btn-close-export-where').addEventListener('click', closeExportDestinationModal);
         $('btn-cancel-export-where').addEventListener('click', closeExportDestinationModal);
         $('modal-export-where').addEventListener('click', function (e) {
           if (e.target === this) closeExportDestinationModal();
         });
-        $('btn-export-opt-share').addEventListener('click', function () {
-          executeExportWithMode('share');
-        });
-        $('btn-export-opt-picker').addEventListener('click', function () {
-          executeExportWithMode('picker');
-        });
-        $('btn-export-opt-direct').addEventListener('click', function () {
-          executeExportWithMode('direct');
-        });
+        $('btn-export-opt-share').addEventListener('click', function () { executeExportWithMode('share'); });
+        $('btn-export-opt-picker').addEventListener('click', function () { executeExportWithMode('picker'); });
+        $('btn-export-opt-direct').addEventListener('click', function () { executeExportWithMode('direct'); });
         $('btn-fmt-xlsx').addEventListener('click', function () { setExportFormat('xlsx'); });
         $('btn-fmt-json').addEventListener('click', function () { setExportFormat('json'); });
 
-        /* Cabecera: modo claro/oscuro y píldora entrega */
+        /* Cabecera */
         $('btn-theme-toggle').addEventListener('click', function () {
           state.theme = state.theme === 'dark' ? 'light' : 'dark';
           saveState(false);
@@ -4477,8 +4590,8 @@
               $('km-date').value = item.date;
               $('km-value').value = item.km;
               $('km-notes').value = item.notes || '';
-              $('btn-save-km').textContent = '💾 Actualizar lectura';
-              $('btn-cancel-km-edit').style.display = 'block';
+              $('btn-save-km').textContent = '💾 Actualizar';
+              $('btn-cancel-km-edit').style.display = 'inline-flex';
               updateMileageLivePreview();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }
@@ -4496,7 +4609,7 @@
           }
         });
 
-        /* Gastos: Gasolina, Gasoil y Eléctrico kW */
+        /* Gastos */
         $('exp-date').value = todayISO();
         $('seg-btn-gas').addEventListener('click', function () { setExpenseTypeUI('gasolina'); });
         $('seg-btn-diesel').addEventListener('click', function () { setExpenseTypeUI('gasoil'); });
@@ -4580,8 +4693,8 @@
               $('exp-unit-price').value = item.unitPrice || '';
               $('exp-quantity').value = item.quantity || '';
               $('exp-notes').value = item.notes || '';
-              $('btn-save-exp').textContent = '💾 Actualizar gasto';
-              $('btn-cancel-exp-edit').style.display = 'block';
+              $('btn-save-exp').textContent = '💾 Actualizar';
+              $('btn-cancel-exp-edit').style.display = 'inline-flex';
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }
             return;
@@ -4639,7 +4752,7 @@
             return;
           }
           if (delivery && delivery < pickup) {
-            showToast('La fecha de entrega no puede ser anterior a la recogida');
+            showToast('La entrega no puede ser anterior a la recogida');
             return;
           }
 
@@ -4745,11 +4858,13 @@
           if (p && !state.deliveryDateManual) {
             $('cfg-delivery-date').value = addMonthsSafe(p, 12);
           }
+          updateSettingsControlDayDisplay(p, $('cfg-delivery-date').value);
         });
 
         $('cfg-delivery-date').addEventListener('change', function () {
           state.deliveryDateManual = true;
           $('cfg-delivery-manual-row').style.display = 'block';
+          updateSettingsControlDayDisplay($('cfg-pickup-date').value, this.value);
         });
 
         $('btn-reset-delivery-12m').addEventListener('click', function () {
@@ -4759,8 +4874,10 @@
             return;
           }
           state.deliveryDateManual = false;
-          $('cfg-delivery-date').value = addMonthsSafe(p, 12);
+          var newDel = addMonthsSafe(p, 12);
+          $('cfg-delivery-date').value = newDel;
           $('cfg-delivery-manual-row').style.display = 'none';
+          updateSettingsControlDayDisplay(p, newDel);
           showToast('Entrega ajustada a +12 meses');
         });
 
@@ -4773,21 +4890,21 @@
           var puCheck = $('cfg-pickup-date').value;
           var deCheck = $('cfg-delivery-date').value;
           if (puCheck && deCheck && deCheck < puCheck) {
-            showToast('La fecha de entrega no puede ser anterior a la recogida');
+            showToast('La entrega no puede ser anterior a la recogida');
             return;
           }
           if (state.pickupDate !== puCheck) state.leasingSnoozeUntil = '';
           state.currentModel = $('cfg-model').value.trim();
           state.currentPlate = $('cfg-plate').value.trim().toUpperCase();
-          state.initialOdometer = Math.max(0, Number($('cfg-initial-odo').value) || 0);
-          state.pickupDate = $('cfg-pickup-date').value;
-          state.deliveryDate = $('cfg-delivery-date').value;
+          state.initialOdometer = 0;
+          state.pickupDate = puCheck;
+          state.deliveryDate = deCheck;
           if (state.pickupDate && !state.deliveryDate) {
             state.deliveryDate = addMonthsSafe(state.pickupDate, 12);
             state.deliveryDateManual = false;
           }
           state.annualLimit = Math.max(1000, Number($('cfg-annual-limit').value) || 25000);
-          state.cutoffDay = Math.min(28, Math.max(1, parseInt($('cfg-cutoff-day').value, 10) || 15));
+          state.cutoffDay = getControlDay(state.pickupDate, state.deliveryDate);
 
           saveState(true);
           renderAll();
@@ -4801,10 +4918,9 @@
           }
           var name = state.currentModel || 'el vehículo actual';
           openConfirm('Pasar a vehículo histórico',
-            '"' + name + '" se guardará en Históricos con su último kilometraje y el vehículo actual quedará en blanco. ' +
-            'Sus lecturas de km se borrarán, pero los gastos se conservan para calcular su consumo en el periodo. ¿Continuar?',
+            '"' + name + '" se guardará en Históricos con su último kilometraje y el vehículo actual quedará en blanco. Los gastos se conservan para calcular su consumo. ¿Continuar?',
             function () {
-              var lastKm = state.initialOdometer || 0;
+              var lastKm = 0;
               state.mileageEntries.forEach(function (m) { if (m.km > lastKm) lastKm = m.km; });
               state.historicalCars.push({
                 id: 'hist_' + Date.now(),
@@ -4823,9 +4939,9 @@
               state.deliveryDate = '';
               state.deliveryDateManual = false;
               state.initialOdometer = 0;
+              state.cutoffDay = 15;
               state.leasingSnoozeUntil = '';
               state.mileageEntries = [];
-              /* Los gastos se conservan: alimentan el consumo del coche histórico en su periodo */
               saveState(true);
               renderAll();
               showToast('Vehículo pasado a históricos');
@@ -4853,10 +4969,9 @@
           if (!file) return;
           var isJson = /\.json$/i.test(file.name || '') || file.type === 'application/json';
           if (!isJson && typeof window.XLSX === 'undefined') {
-            showToast('Conéctate a internet una vez para activar importación .xlsx');
+            showToast('Conéctate a internet una vez para importar .xlsx');
             return;
           }
-          /* Importar reemplaza todo: se pide confirmación antes */
           openConfirm('Importar copia de seguridad',
             'Se reemplazarán todos los datos actuales por los de "' + file.name + '". ¿Continuar?',
             function () { importBackupFile(file); });
@@ -4910,7 +5025,6 @@
           if (e.target === this) closeConfirm();
         });
 
-        /* Tecla Escape: cierra el modal abierto más reciente */
         window.addEventListener('keydown', function (e) {
           if (e.key !== 'Escape') return;
           var opened = document.querySelectorAll('.modal-overlay.open');
