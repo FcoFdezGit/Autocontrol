@@ -2135,6 +2135,7 @@
         </div>
 
         <button type="button" id="btn-save-settings" class="btn btn-copper btn-block">💾 Guardar configuración</button>
+        <button type="button" id="btn-archive-vehicle" class="btn btn-block" style="margin-top: 8px;">📦 Pasar a vehículo histórico</button>
       </div>
 
       <!-- Copia de seguridad exclusiva en Excel (.xlsx) y estado offline -->
@@ -4778,6 +4779,44 @@
           saveState(true);
           renderAll();
           showToast('Configuración guardada');
+        });
+
+        $('btn-archive-vehicle').addEventListener('click', function () {
+          if (!state.currentModel && !state.pickupDate && !state.mileageEntries.length) {
+            showToast('No hay vehículo actual que archivar');
+            return;
+          }
+          var name = state.currentModel || 'el vehículo actual';
+          openConfirm('Pasar a vehículo histórico',
+            '"' + name + '" se guardará en Históricos con su último kilometraje y el vehículo actual quedará en blanco. ' +
+            'Se borrarán también sus lecturas de km y gastos. Se recomienda exportar una copia antes. ¿Continuar?',
+            function () {
+              var lastKm = state.initialOdometer || 0;
+              state.mileageEntries.forEach(function (m) { if (m.km > lastKm) lastKm = m.km; });
+              state.historicalCars.push({
+                id: 'hist_' + Date.now(),
+                model: state.currentModel || 'Vehículo',
+                plate: state.currentPlate,
+                pickupDate: state.pickupDate,
+                deliveryDate: state.deliveryDate || todayISO(),
+                km: lastKm,
+                photo: state.currentPhoto
+              });
+              sortHistoricalCars(state.historicalCars);
+              state.currentModel = '';
+              state.currentPlate = '';
+              state.currentPhoto = '';
+              state.pickupDate = '';
+              state.deliveryDate = '';
+              state.deliveryDateManual = false;
+              state.initialOdometer = 0;
+              state.leasingSnoozeUntil = '';
+              state.mileageEntries = [];
+              state.expenses = [];
+              saveState(true);
+              renderAll();
+              showToast('Vehículo pasado a históricos');
+            });
         });
 
         $('chk-fixed-header').addEventListener('change', function () {
