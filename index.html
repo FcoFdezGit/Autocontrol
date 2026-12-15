@@ -1881,13 +1881,13 @@
         <div class="kpi-grid-2">
           <div class="kpi-cell">
             <div class="kpi-label">Disponible mes</div>
-            <div id="kpi-monthly-base" class="kpi-val">2.083 km</div>
-            <div class="kpi-sub">Km total ÷ 12</div>
+            <div id="kpi-monthly-base" class="kpi-val highlight-green">2.083 km</div>
+            <div id="kpi-monthly-base-sub" class="kpi-sub">Cuota - 0 km mes</div>
           </div>
           <div class="kpi-cell">
             <div class="kpi-label">Disponible mes real</div>
             <div id="kpi-monthly-available" class="kpi-val highlight-green">2.083 km</div>
-            <div id="kpi-monthly-available-sub" class="kpi-sub">Rest. ÷ 12 m (365 d)</div>
+            <div id="kpi-monthly-available-sub" class="kpi-sub">Rest. ÷ 12 m - mes</div>
           </div>
         </div>
       </div>
@@ -2799,7 +2799,7 @@
       function getControlDay(pickupDate, deliveryDate) {
         var dt = parseISO(pickupDate) || parseISO(deliveryDate);
         if (!dt) return 15;
-        return Math.min(31, Math.max(1, dt.getDate()));
+        return Math.min(28, Math.max(1, dt.getDate()));
       }
 
       function formatControlDayDescription(controlDay) {
@@ -3327,21 +3327,35 @@
         var remainingKm = maxAllowed - usedKm;
         var pctUsed = maxAllowed > 0 ? Math.min(100, Math.max(0, (usedKm / maxAllowed) * 100)) : 0;
 
-        var refToday = todayISO();
+        /* Kilómetros hechos en el periodo mensual actual (día D a día D-1 mes sig.) */
+        var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
+        var today = todayISO();
+        var refDate = (latest && latest.date > today) ? latest.date : today;
+        var activePeriod = getPeriodRangeForDate(refDate, controlDay);
+        var kmBeforePeriod = 0;
+        for (var i = sorted.length - 1; i >= 0; i--) {
+          if (sorted[i].date < activePeriod.startISO) {
+            kmBeforePeriod = sorted[i].km;
+            break;
+          }
+        }
+        var kmHechosMesActual = Math.max(0, currentKm - kmBeforePeriod);
+
+        /* Días y meses exactos restantes hasta entrega (365 días = 12,0 meses) */
         var anchor = getContractAnchorDate();
         var endContract = state.deliveryDate || addMonthsSafe(anchor, 12);
-        var daysRemaining = Math.max(0, diffDays(refToday, endContract));
-        var totalContractDays = diffDays(anchor, endContract);
-        var daysPerMonth = totalContractDays > 0 ? (totalContractDays / 12) : (365.25 / 12);
-        var monthsRemainingReal = daysRemaining > 0 ? (daysRemaining / daysPerMonth) : 0;
-        var divisorMonths = Math.max(1, monthsRemainingReal);
+        var daysRemaining = Math.max(1, diffDays(today, endContract));
+        var monthsLeftExact = daysRemaining / (365 / 12);
 
-        var monthsRemainingStr = Math.abs(monthsRemainingReal - Math.round(monthsRemainingReal)) < 0.05
-          ? String(Math.round(monthsRemainingReal))
-          : fmtDec(monthsRemainingReal, 1);
+        var monthsRemainingStr = Math.abs(monthsLeftExact - Math.round(monthsLeftExact)) < 0.05
+          ? String(Math.round(monthsLeftExact))
+          : fmtDec(monthsLeftExact, 1);
 
-        var monthlyAvailable = remainingKm > 0 ? (remainingKm / divisorMonths) : 0;
         var monthlyTheoreticalBase = state.annualLimit / 12;
+        var disponibleMes = monthlyTheoreticalBase - kmHechosMesActual;
+        var disponibleMesReal = monthsLeftExact > 1
+          ? ((remainingKm / monthsLeftExact) - kmHechosMesActual)
+          : remainingKm;
 
         var readingMetrics = computeMetricsForReading(currentDate, currentKm);
 
@@ -3353,11 +3367,13 @@
           maxAllowed: maxAllowed,
           remainingKm: remainingKm,
           pctUsed: pctUsed,
+          kmHechosMesActual: kmHechosMesActual,
           daysRemaining: daysRemaining,
-          monthsRemainingReal: monthsRemainingReal,
+          monthsLeftExact: monthsLeftExact,
           monthsRemainingStr: monthsRemainingStr,
-          monthlyAvailable: monthlyAvailable,
           monthlyTheoreticalBase: monthlyTheoreticalBase,
+          disponibleMes: disponibleMes,
+          disponibleMesReal: disponibleMesReal,
           readingMetrics: readingMetrics
         };
       }
@@ -3416,22 +3432,22 @@
         remEl.className = 'kpi-val ' + (summary.remainingKm < 0 ? 'highlight-red' : 'highlight-copper');
 
         var bar = $('contract-progress-bar');
-        bar.style.width = summary.pctUsed + '%';
-        if (summary.remainingKm < 0) {
-          bar.classList.add('over-limit');
-        } else {
-          bar.classList.remove('over-limit');
-        }
+        /* Bloque B: Disponible mes y Disponible mes real */
+        var isOneMonth = Math.abs(summary.monthsLeftExact - 1) < 0.05;
+        var hasDecimalMonth = summary.monthsRemainingStr.indexOf(',') !== -1;
+        $('kpi-months-left-badge').textContent = summary.monthsRemainingStr + (isOneMonth ? ' mes rest.' : (hasDecimalMonth ? ' m rest.' : ' meses rest.'));
 
-        /* Bloque B: Disponible mes (km total / 12) + Disponible mes real (restantes / meses reales desde días) */
-        var isOneMonth = Math.abs(summary.monthsRemainingReal - 1) < 0.05;
-        $('kpi-months-left-badge').textContent = summary.monthsRemainingStr + (isOneMonth ? ' mes rest.' : ' meses rest.');
-        $('kpi-monthly-base').textContent = fmtInt(summary.monthlyTheoreticalBase) + ' km';
+        var baseEl = $('kpi-monthly-base');
+        baseEl.textContent = fmtInt(summary.disponibleMes) + ' km';
+        baseEl.className = 'kpi-val ' + (summary.disponibleMes >= 0 ? 'highlight-green' : 'highlight-red');
+        $('kpi-monthly-base-sub').textContent = 'Cuota - ' + fmtInt(summary.kmHechosMesActual) + ' km mes';
 
         var availEl = $('kpi-monthly-available');
-        availEl.textContent = fmtInt(summary.monthlyAvailable) + ' km';
-        availEl.className = 'kpi-val ' + (summary.monthlyAvailable <= 0 ? 'highlight-red' : 'highlight-green');
-        $('kpi-monthly-available-sub').textContent = 'Rest. ÷ ' + summary.monthsRemainingStr + ' m (' + fmtInt(summary.daysRemaining) + ' d)';
+        availEl.textContent = fmtInt(summary.disponibleMesReal) + ' km';
+        availEl.className = 'kpi-val ' + (summary.disponibleMesReal >= 0 ? 'highlight-green' : 'highlight-red');
+        $('kpi-monthly-available-sub').textContent = summary.monthsLeftExact <= 1
+          ? ('Último mes (' + fmtInt(summary.daysRemaining) + ' d)')
+          : ('Rest. ÷ ' + summary.monthsRemainingStr + ' m - mes');
 
         /* Bloque C */
         $('lbl-cutoff-day-c').textContent = controlDay;
@@ -4057,12 +4073,13 @@
             Fecha_Entrega: state.deliveryDate || '',
             Control_Mensual: formatControlDayDescription(controlDay),
             Limite_Anual_Km: state.annualLimit,
-            Disponible_Mes_Km: Math.round(summaryObj.monthlyTheoreticalBase),
             Km_Actual: summaryObj.currentKm,
             Km_Restantes_Contrato: summaryObj.remainingKm,
+            Km_Hechos_Mes_Actual: Math.round(summaryObj.kmHechosMesActual),
+            Disponible_Mes_Km: Math.round(summaryObj.disponibleMes),
             Dias_Restantes: summaryObj.daysRemaining,
-            Meses_Restantes: Number(summaryObj.monthsRemainingReal.toFixed(2)),
-            Disponible_Mes_Real_Km: Math.round(summaryObj.monthlyAvailable),
+            Meses_Restantes: Number(summaryObj.monthsLeftExact.toFixed(2)),
+            Disponible_Mes_Real_Km: Math.round(summaryObj.disponibleMesReal),
             Teorico_Acumulado_Ref: Math.round(rmObj.theoAtRef),
             Desviacion_Km: Math.round(rmObj.diffVsRef)
           }
