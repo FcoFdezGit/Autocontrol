@@ -1855,19 +1855,14 @@
           <div class="card-title">📏 A · Contrato</div>
           <span id="resumen-contract-pct-badge" class="badge badge-copper">0% usado</span>
         </div>
-        <div class="kpi-grid-3">
-          <div class="kpi-cell">
-            <div class="kpi-label">Máximo</div>
-            <div id="kpi-max-allowed" class="kpi-val">25.000 km</div>
-            <div class="kpi-sub">Límite anual</div>
-          </div>
+        <div class="kpi-grid-2">
           <div class="kpi-cell">
             <div class="kpi-label">Km actual</div>
             <div id="kpi-current-km" class="kpi-val">0 km</div>
             <div id="kpi-current-date" class="kpi-sub">Sin lecturas</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Restantes</div>
+            <div class="kpi-label">Km restante</div>
             <div id="kpi-remaining-km" class="kpi-val highlight-copper">25.000 km</div>
             <div class="kpi-sub">Fin contrato</div>
           </div>
@@ -1877,7 +1872,7 @@
         </div>
       </div>
 
-      <!-- Bloque B: Kilómetros disponibles para el mes actual -->
+      <!-- Bloque B: Disponible mes y Disponible mes real -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">📅 B · Mes actual</div>
@@ -1885,14 +1880,14 @@
         </div>
         <div class="kpi-grid-2">
           <div class="kpi-cell">
-            <div class="kpi-label">Disponibles / mes</div>
-            <div id="kpi-monthly-available" class="kpi-val highlight-green">2.083 km</div>
-            <div class="kpi-sub">Restantes ÷ meses</div>
+            <div class="kpi-label">Disponible mes</div>
+            <div id="kpi-monthly-base" class="kpi-val">2.083 km</div>
+            <div class="kpi-sub">Km total ÷ 12</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Cuota teórica</div>
-            <div id="kpi-monthly-theoretical-base" class="kpi-val">2.083 km</div>
-            <div class="kpi-sub">Anual ÷ 12</div>
+            <div class="kpi-label">Disponible mes real</div>
+            <div id="kpi-monthly-available" class="kpi-val highlight-green">2.083 km</div>
+            <div id="kpi-monthly-available-sub" class="kpi-sub">Rest. ÷ 12 m (365 d)</div>
           </div>
         </div>
       </div>
@@ -2219,7 +2214,7 @@
             <input type="number" id="cfg-annual-limit" class="form-control" min="1000" step="500" inputmode="numeric" value="25000">
           </div>
           <div class="form-group">
-            <label class="form-label" for="cfg-monthly-theo">Teórico mensual</label>
+            <label class="form-label" for="cfg-monthly-theo">Disponible mes (÷ 12)</label>
             <input type="text" id="cfg-monthly-theo" class="form-control" readonly value="2.083 km/mes">
           </div>
           <div class="form-group full-span">
@@ -3333,12 +3328,19 @@
         var pctUsed = maxAllowed > 0 ? Math.min(100, Math.max(0, (usedKm / maxAllowed) * 100)) : 0;
 
         var refToday = todayISO();
-        var endContract = state.deliveryDate || addMonthsSafe(getContractAnchorDate(), 12);
-        var rawMonthsLeft = diffMonthsExact(refToday, endContract);
-        var monthsLeft = Math.max(1, Math.ceil(rawMonthsLeft));
-        if (refToday >= endContract) monthsLeft = 1;
+        var anchor = getContractAnchorDate();
+        var endContract = state.deliveryDate || addMonthsSafe(anchor, 12);
+        var daysRemaining = Math.max(0, diffDays(refToday, endContract));
+        var totalContractDays = diffDays(anchor, endContract);
+        var daysPerMonth = totalContractDays > 0 ? (totalContractDays / 12) : (365.25 / 12);
+        var monthsRemainingReal = daysRemaining > 0 ? (daysRemaining / daysPerMonth) : 0;
+        var divisorMonths = Math.max(1, monthsRemainingReal);
 
-        var monthlyAvailable = remainingKm > 0 ? (remainingKm / monthsLeft) : 0;
+        var monthsRemainingStr = Math.abs(monthsRemainingReal - Math.round(monthsRemainingReal)) < 0.05
+          ? String(Math.round(monthsRemainingReal))
+          : fmtDec(monthsRemainingReal, 1);
+
+        var monthlyAvailable = remainingKm > 0 ? (remainingKm / divisorMonths) : 0;
         var monthlyTheoreticalBase = state.annualLimit / 12;
 
         var readingMetrics = computeMetricsForReading(currentDate, currentKm);
@@ -3351,7 +3353,9 @@
           maxAllowed: maxAllowed,
           remainingKm: remainingKm,
           pctUsed: pctUsed,
-          monthsLeft: monthsLeft,
+          daysRemaining: daysRemaining,
+          monthsRemainingReal: monthsRemainingReal,
+          monthsRemainingStr: monthsRemainingStr,
           monthlyAvailable: monthlyAvailable,
           monthlyTheoreticalBase: monthlyTheoreticalBase,
           readingMetrics: readingMetrics
@@ -3402,9 +3406,8 @@
         var summary = getContractSummary();
         var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
 
-        /* Bloque A */
+        /* Bloque A: Km actual + Km restante (sin Máximo) */
         $('resumen-contract-pct-badge').textContent = Math.round(summary.pctUsed) + '% usado';
-        $('kpi-max-allowed').textContent = fmtInt(summary.maxAllowed) + ' km';
         $('kpi-current-km').textContent = fmtInt(summary.currentKm) + ' km';
         $('kpi-current-date').textContent = summary.latest ? formatDateES(summary.latest.date) : 'Sin lecturas';
 
@@ -3420,10 +3423,15 @@
           bar.classList.remove('over-limit');
         }
 
-        /* Bloque B */
-        $('kpi-months-left-badge').textContent = summary.monthsLeft + (summary.monthsLeft === 1 ? ' mes rest.' : ' meses rest.');
-        $('kpi-monthly-available').textContent = fmtInt(summary.monthlyAvailable) + ' km';
-        $('kpi-monthly-theoretical-base').textContent = fmtInt(summary.monthlyTheoreticalBase) + ' km';
+        /* Bloque B: Disponible mes (km total / 12) + Disponible mes real (restantes / meses reales desde días) */
+        var isOneMonth = Math.abs(summary.monthsRemainingReal - 1) < 0.05;
+        $('kpi-months-left-badge').textContent = summary.monthsRemainingStr + (isOneMonth ? ' mes rest.' : ' meses rest.');
+        $('kpi-monthly-base').textContent = fmtInt(summary.monthlyTheoreticalBase) + ' km';
+
+        var availEl = $('kpi-monthly-available');
+        availEl.textContent = fmtInt(summary.monthlyAvailable) + ' km';
+        availEl.className = 'kpi-val ' + (summary.monthlyAvailable <= 0 ? 'highlight-red' : 'highlight-green');
+        $('kpi-monthly-available-sub').textContent = 'Rest. ÷ ' + summary.monthsRemainingStr + ' m (' + fmtInt(summary.daysRemaining) + ' d)';
 
         /* Bloque C */
         $('lbl-cutoff-day-c').textContent = controlDay;
@@ -4049,11 +4057,12 @@
             Fecha_Entrega: state.deliveryDate || '',
             Control_Mensual: formatControlDayDescription(controlDay),
             Limite_Anual_Km: state.annualLimit,
-            Teorico_Mensual_Km: Math.round(summaryObj.monthlyTheoreticalBase),
+            Disponible_Mes_Km: Math.round(summaryObj.monthlyTheoreticalBase),
             Km_Actual: summaryObj.currentKm,
             Km_Restantes_Contrato: summaryObj.remainingKm,
-            Meses_Restantes: summaryObj.monthsLeft,
-            Km_Disponibles_Mes_Actual: Math.round(summaryObj.monthlyAvailable),
+            Dias_Restantes: summaryObj.daysRemaining,
+            Meses_Restantes: Number(summaryObj.monthsRemainingReal.toFixed(2)),
+            Disponible_Mes_Real_Km: Math.round(summaryObj.monthlyAvailable),
             Teorico_Acumulado_Ref: Math.round(rmObj.theoAtRef),
             Desviacion_Km: Math.round(rmObj.diffVsRef)
           }
