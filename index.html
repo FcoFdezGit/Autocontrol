@@ -1872,11 +1872,11 @@
         </div>
       </div>
 
-      <!-- Bloque B: Disponible mes y Disponible mes real -->
+      <!-- Bloque B: Disponible mes y Disponible mes acumulado -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">📅 B · Mes actual</div>
-          <span id="kpi-months-left-badge" class="badge badge-blue">12 meses rest.</span>
+          <span id="kpi-months-left-badge" class="badge badge-blue">Mes 1 de 12</span>
         </div>
         <div class="kpi-grid-2">
           <div class="kpi-cell">
@@ -1885,9 +1885,9 @@
             <div id="kpi-monthly-base-sub" class="kpi-sub">Cuota - 0 km mes</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Disponible mes real</div>
+            <div class="kpi-label">Disponible mes acumulado</div>
             <div id="kpi-monthly-available" class="kpi-val highlight-green">2.083 km</div>
-            <div id="kpi-monthly-available-sub" class="kpi-sub">Rest. ÷ 12 m - mes</div>
+            <div id="kpi-monthly-available-sub" class="kpi-sub">Mes 1 · sin ant.</div>
           </div>
         </div>
       </div>
@@ -2227,20 +2227,20 @@
         <button type="button" id="btn-archive-vehicle" class="btn btn-soft btn-block" style="margin-top: 8px;">📦 Pasar a vehículo histórico</button>
       </div>
 
-      <!-- Copia de seguridad en Excel (.xlsx) y JSON offline -->
+      <!-- Copia de seguridad exclusiva en Excel (.xlsx) -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📊 Datos Excel</div>
+          <div class="card-title">📊 Datos Excel (.xlsx)</div>
           <span id="badge-pending-updates" class="badge badge-green">Al día</span>
         </div>
         <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 0; margin-bottom: 10px;">
-          Exporta eligiendo destino (<strong>Archivos iOS, iCloud Drive, Carpeta o Descargas</strong>) o restaura una copia Excel (<strong>.xlsx</strong>) o <strong>JSON</strong>.
+          Exporta eligiendo destino (<strong>Archivos iOS, iCloud Drive, Carpeta o Descargas</strong>) o restaura tu copia completa en Excel (<strong>.xlsx</strong>) de 6 hojas.
         </p>
         <div class="btn-row">
           <button type="button" id="btn-export-xlsx" class="btn btn-copper" style="flex: 1;">📤 Exportar Excel</button>
           <button type="button" id="btn-import-xlsx" class="btn btn-petrol" style="flex: 1;">📥 Importar Excel</button>
         </div>
-        <input type="file" id="input-import-xlsx" accept=".xlsx,.xls,.json,application/json" style="display: none;">
+        <input type="file" id="input-import-xlsx" accept=".xlsx,.xls" style="display: none;">
       </div>
 
       <!-- Apariencia y utilidades -->
@@ -2386,16 +2386,7 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">Formato</label>
-        <div class="segment-control-3" style="grid-template-columns: 1fr 1fr; margin-bottom: 0;">
-          <button type="button" id="btn-fmt-xlsx" class="segment-btn active-gas">📊 Excel (.xlsx)</button>
-          <button type="button" id="btn-fmt-json" class="segment-btn">💾 Copia JSON</button>
-        </div>
-        <div id="export-format-hint" style="font-size: 11.5px; color: var(--text-muted);"></div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="export-filename-input">Nombre del archivo</label>
+        <label class="form-label" for="export-filename-input">Nombre del archivo (.xlsx)</label>
         <input type="text" id="export-filename-input" class="form-control" placeholder="AutoControl_2026-01-01.xlsx">
       </div>
 
@@ -2552,7 +2543,6 @@
       var tempHistPhoto = '';
       var pendingConfirmCallback = null;
       var leasingCheckedOnStartup = false;
-      var exportFormat = 'xlsx';
 
       function $(id) {
         return document.getElementById(id);
@@ -3327,35 +3317,39 @@
         var remainingKm = maxAllowed - usedKm;
         var pctUsed = maxAllowed > 0 ? Math.min(100, Math.max(0, (usedKm / maxAllowed) * 100)) : 0;
 
-        /* Kilómetros hechos en el periodo mensual actual (día D a día D-1 mes sig.) */
+        /* Periodo mensual actual (día D a día D-1 mes sig.) y meses completos anteriores */
         var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
         var today = todayISO();
-        var refDate = (latest && latest.date > today) ? latest.date : today;
-        var activePeriod = getPeriodRangeForDate(refDate, controlDay);
-        var kmBeforePeriod = 0;
+        var refToday = (latest && latest.date > today) ? latest.date : today;
+        var activePeriod = getPeriodRangeForDate(refToday, controlDay);
+
+        var anchor = getContractAnchorDate();
+        var anchorDt = parseISO(anchor);
+        var periodStartDt = parseISO(activePeriod.startISO);
+        var rawCompleted = 0;
+        if (anchorDt && periodStartDt && activePeriod.startISO > anchor) {
+          rawCompleted = (periodStartDt.getFullYear() - anchorDt.getFullYear()) * 12 +
+                         (periodStartDt.getMonth() - anchorDt.getMonth());
+          if (periodStartDt.getDate() < anchorDt.getDate()) {
+            rawCompleted -= 1;
+          }
+        }
+        var completedMonths = Math.max(0, Math.min(11, rawCompleted));
+        var currentMonthNum = completedMonths + 1;
+
+        var kmStartOfCurrentPeriod = 0;
         for (var i = sorted.length - 1; i >= 0; i--) {
           if (sorted[i].date < activePeriod.startISO) {
-            kmBeforePeriod = sorted[i].km;
+            kmStartOfCurrentPeriod = sorted[i].km;
             break;
           }
         }
-        var kmHechosMesActual = Math.max(0, currentKm - kmBeforePeriod);
+        var kmHechosMesActual = Math.max(0, currentKm - kmStartOfCurrentPeriod);
 
-        /* Días y meses exactos restantes hasta entrega (365 días = 12,0 meses) */
-        var anchor = getContractAnchorDate();
-        var endContract = state.deliveryDate || addMonthsSafe(anchor, 12);
-        var daysRemaining = Math.max(1, diffDays(today, endContract));
-        var monthsLeftExact = daysRemaining / (365 / 12);
-
-        var monthsRemainingStr = Math.abs(monthsLeftExact - Math.round(monthsLeftExact)) < 0.05
-          ? String(Math.round(monthsLeftExact))
-          : fmtDec(monthsLeftExact, 1);
-
-        var monthlyTheoreticalBase = state.annualLimit / 12;
-        var disponibleMes = monthlyTheoreticalBase - kmHechosMesActual;
-        var disponibleMesReal = monthsLeftExact > 1
-          ? ((remainingKm / monthsLeftExact) - kmHechosMesActual)
-          : remainingKm;
+        var cuotaMensual = state.annualLimit / 12;
+        var disponibleMes = cuotaMensual - kmHechosMesActual;
+        var acumuladoAnteriores = (completedMonths * cuotaMensual) - kmStartOfCurrentPeriod;
+        var disponibleMesAcumulado = disponibleMes + acumuladoAnteriores;
 
         var readingMetrics = computeMetricsForReading(currentDate, currentKm);
 
@@ -3367,13 +3361,14 @@
           maxAllowed: maxAllowed,
           remainingKm: remainingKm,
           pctUsed: pctUsed,
+          completedMonths: completedMonths,
+          currentMonthNum: currentMonthNum,
+          kmStartOfCurrentPeriod: kmStartOfCurrentPeriod,
           kmHechosMesActual: kmHechosMesActual,
-          daysRemaining: daysRemaining,
-          monthsLeftExact: monthsLeftExact,
-          monthsRemainingStr: monthsRemainingStr,
-          monthlyTheoreticalBase: monthlyTheoreticalBase,
+          cuotaMensual: cuotaMensual,
           disponibleMes: disponibleMes,
-          disponibleMesReal: disponibleMesReal,
+          acumuladoAnteriores: acumuladoAnteriores,
+          disponibleMesAcumulado: disponibleMesAcumulado,
           readingMetrics: readingMetrics
         };
       }
@@ -3432,10 +3427,15 @@
         remEl.className = 'kpi-val ' + (summary.remainingKm < 0 ? 'highlight-red' : 'highlight-copper');
 
         var bar = $('contract-progress-bar');
-        /* Bloque B: Disponible mes y Disponible mes real */
-        var isOneMonth = Math.abs(summary.monthsLeftExact - 1) < 0.05;
-        var hasDecimalMonth = summary.monthsRemainingStr.indexOf(',') !== -1;
-        $('kpi-months-left-badge').textContent = summary.monthsRemainingStr + (isOneMonth ? ' mes rest.' : (hasDecimalMonth ? ' m rest.' : ' meses rest.'));
+        bar.style.width = summary.pctUsed + '%';
+        if (summary.remainingKm < 0) {
+          bar.classList.add('over-limit');
+        } else {
+          bar.classList.remove('over-limit');
+        }
+
+        /* Bloque B: Disponible mes y Disponible mes acumulado */
+        $('kpi-months-left-badge').textContent = 'Mes ' + summary.currentMonthNum + ' de 12';
 
         var baseEl = $('kpi-monthly-base');
         baseEl.textContent = fmtInt(summary.disponibleMes) + ' km';
@@ -3443,11 +3443,17 @@
         $('kpi-monthly-base-sub').textContent = 'Cuota - ' + fmtInt(summary.kmHechosMesActual) + ' km mes';
 
         var availEl = $('kpi-monthly-available');
-        availEl.textContent = fmtInt(summary.disponibleMesReal) + ' km';
-        availEl.className = 'kpi-val ' + (summary.disponibleMesReal >= 0 ? 'highlight-green' : 'highlight-red');
-        $('kpi-monthly-available-sub').textContent = summary.monthsLeftExact <= 1
-          ? ('Último mes (' + fmtInt(summary.daysRemaining) + ' d)')
-          : ('Rest. ÷ ' + summary.monthsRemainingStr + ' m - mes');
+        availEl.textContent = fmtInt(summary.disponibleMesAcumulado) + ' km';
+        availEl.className = 'kpi-val ' + (summary.disponibleMesAcumulado >= 0 ? 'highlight-green' : 'highlight-red');
+
+        var acumAntRounded = Math.round(summary.acumuladoAnteriores);
+        var availSubText = 'Mes 1 · sin ant.';
+        if (summary.completedMonths > 0) {
+          availSubText = acumAntRounded >= 0
+            ? ('Mes + ' + fmtInt(acumAntRounded) + ' km ant.')
+            : ('Mes - ' + fmtInt(Math.abs(acumAntRounded)) + ' km ant.');
+        }
+        $('kpi-monthly-available-sub').textContent = availSubText;
 
         /* Bloque C */
         $('lbl-cutoff-day-c').textContent = controlDay;
@@ -4007,9 +4013,7 @@
         $('export-summary-counts').textContent =
           kmCount + ' km · ' + expCount + ' gastos · ' + histCount + ' hist.';
 
-        $('export-filename-input').value = 'AutoControl_' + todayISO();
-        setExportFormat(typeof window.XLSX !== 'undefined' ? 'xlsx' : 'json');
-
+        $('export-filename-input').value = 'AutoControl_' + todayISO() + '.xlsx';
         $('modal-export-where').classList.add('open');
       }
 
@@ -4017,48 +4021,17 @@
         $('modal-export-where').classList.remove('open');
       }
 
-      function normalizeExportFilename(rawName, ext) {
+      function normalizeExportFilename(rawName) {
         var clean = String(rawName || '').trim().replace(/[\\/:*?"<>|]/g, '_');
         if (!clean) {
           clean = 'AutoControl_' + todayISO();
         }
-        clean = clean.replace(/\.(xlsx|xls|json)$/i, '');
-        return clean + ext;
-      }
-
-      function buildJsonPayload(rawFilename) {
-        var finalFilename = normalizeExportFilename(rawFilename, '.json');
-        var json = JSON.stringify({
-          app: 'autocontrol',
-          format: 'backup-json',
-          version: 5,
-          exportedAt: new Date().toISOString(),
-          state: state
-        });
-        var mime = 'application/json';
-        return { blob: new Blob([json], { type: mime }), filename: finalFilename, mimeType: mime };
-      }
-
-      function setExportFormat(fmt) {
-        var hasXlsx = (typeof window.XLSX !== 'undefined');
-        if (fmt === 'xlsx' && !hasXlsx) {
-          showToast('Excel aún no disponible (requiere conexión una vez) · usa Copia JSON');
-          fmt = 'json';
-        }
-        exportFormat = fmt;
-        $('btn-fmt-xlsx').className = 'segment-btn' + (fmt === 'xlsx' ? ' active-gas' : '');
-        $('btn-fmt-json').className = 'segment-btn' + (fmt === 'json' ? ' active-gas' : '');
-        var input = $('export-filename-input');
-        var base = String(input.value || '').replace(/\.(xlsx|xls|json)$/i, '') || ('AutoControl_' + todayISO());
-        input.value = base + (fmt === 'json' ? '.json' : '.xlsx');
-        $('export-content-label').textContent = fmt === 'json' ? 'Copia JSON (datos + fotos)' : '6 hojas Excel (.xlsx)';
-        $('export-format-hint').textContent = fmt === 'json'
-          ? 'Funciona siempre sin internet. Se restaura con "Importar".'
-          : (hasXlsx ? 'Ideal para abrir y editar en Excel.' : 'Se activará cuando haya conexión.');
+        clean = clean.replace(/\.(xlsx|xls)$/i, '');
+        return clean + '.xlsx';
       }
 
       function buildExcelPayload(rawFilename) {
-        var finalFilename = normalizeExportFilename(rawFilename, '.xlsx');
+        var finalFilename = normalizeExportFilename(rawFilename);
         var wb = XLSX.utils.book_new();
         var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
 
@@ -4075,11 +4048,11 @@
             Limite_Anual_Km: state.annualLimit,
             Km_Actual: summaryObj.currentKm,
             Km_Restantes_Contrato: summaryObj.remainingKm,
+            Mes_Actual_Contrato: summaryObj.currentMonthNum,
             Km_Hechos_Mes_Actual: Math.round(summaryObj.kmHechosMesActual),
             Disponible_Mes_Km: Math.round(summaryObj.disponibleMes),
-            Dias_Restantes: summaryObj.daysRemaining,
-            Meses_Restantes: Number(summaryObj.monthsLeftExact.toFixed(2)),
-            Disponible_Mes_Real_Km: Math.round(summaryObj.disponibleMesReal),
+            Acumulado_Meses_Ant_Km: Math.round(summaryObj.acumuladoAnteriores),
+            Disponible_Mes_Acumulado_Km: Math.round(summaryObj.disponibleMesAcumulado),
             Teorico_Acumulado_Ref: Math.round(rmObj.theoAtRef),
             Desviacion_Km: Math.round(rmObj.diffVsRef)
           }
@@ -4294,12 +4267,12 @@
 
       function executeExportWithMode(mode) {
         try {
-          var customName = $('export-filename-input').value;
-          if (exportFormat === 'xlsx' && typeof window.XLSX === 'undefined') {
-            setExportFormat('json');
-            customName = $('export-filename-input').value;
+          if (typeof window.XLSX === 'undefined') {
+            showToast('Conéctate a internet una vez para activar exportación Excel (.xlsx)');
+            return;
           }
-          var payload = exportFormat === 'json' ? buildJsonPayload(customName) : buildExcelPayload(customName);
+          var customName = $('export-filename-input').value;
+          var payload = buildExcelPayload(customName);
 
           if (mode === 'share') {
             triggerShareFiles(payload, true);
@@ -4309,42 +4282,9 @@
             triggerDirectBlobDownload(payload);
           }
         } catch (err) {
-          console.error('Error al preparar exportación:', err);
-          showToast('Error al generar el archivo');
+          console.error('Error al preparar exportación Excel:', err);
+          showToast('Error al generar el archivo Excel');
         }
-      }
-
-      function importBackupFile(file) {
-        if (!file) return;
-        var name = String(file.name || '').toLowerCase();
-        if (/\.json$/.test(name) || file.type === 'application/json') {
-          importJson(file);
-        } else {
-          importExcel(file);
-        }
-      }
-
-      function importJson(file) {
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-          try {
-            var obj = JSON.parse(String(ev.target.result || ''));
-            var src = (obj && typeof obj === 'object' && obj.state && typeof obj.state === 'object') ? obj.state : obj;
-            if (!src || typeof src !== 'object' || Array.isArray(src)) throw new Error('Estructura no válida');
-            var next = sanitizeState(src);
-            next.theme = state.theme;
-            next.fixedHeader = state.fixedHeader;
-            next.pendingChanges = 0;
-            state = next;
-            saveState(false);
-            renderAll();
-            showToast('Copia JSON importada');
-          } catch (err) {
-            console.error('Error importando JSON:', err);
-            showToast('Archivo JSON no válido');
-          }
-        };
-        reader.readAsText(file);
       }
 
       function importExcel(file) {
@@ -4509,8 +4449,6 @@
         $('btn-export-opt-share').addEventListener('click', function () { executeExportWithMode('share'); });
         $('btn-export-opt-picker').addEventListener('click', function () { executeExportWithMode('picker'); });
         $('btn-export-opt-direct').addEventListener('click', function () { executeExportWithMode('direct'); });
-        $('btn-fmt-xlsx').addEventListener('click', function () { setExportFormat('xlsx'); });
-        $('btn-fmt-json').addEventListener('click', function () { setExportFormat('json'); });
 
         /* Cabecera */
         $('btn-theme-toggle').addEventListener('click', function () {
@@ -4993,14 +4931,13 @@
         $('input-import-xlsx').addEventListener('change', function (e) {
           var file = e.target.files && e.target.files[0];
           if (!file) return;
-          var isJson = /\.json$/i.test(file.name || '') || file.type === 'application/json';
-          if (!isJson && typeof window.XLSX === 'undefined') {
+          if (typeof window.XLSX === 'undefined') {
             showToast('Conéctate a internet una vez para importar .xlsx');
             return;
           }
-          openConfirm('Importar copia de seguridad',
+          openConfirm('Importar copia Excel',
             'Se reemplazarán todos los datos actuales por los de "' + file.name + '". ¿Continuar?',
-            function () { importBackupFile(file); });
+            function () { importExcel(file); });
         });
 
         $('btn-replay-intro').addEventListener('click', function () {
