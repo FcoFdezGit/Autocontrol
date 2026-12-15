@@ -1852,7 +1852,7 @@
       <!-- Bloque A: Kilómetros restantes del contrato -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📏 A · Contrato</div>
+          <div class="card-title">📏 Control km</div>
           <span id="resumen-contract-pct-badge" class="badge badge-copper">0% usado</span>
         </div>
         <div class="kpi-grid-2">
@@ -1875,14 +1875,14 @@
       <!-- Bloque B: Disponible mes y Disponible mes acumulado -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📅 B · Mes actual</div>
+          <div class="card-title">📅 Km mes actual</div>
           <span id="kpi-months-left-badge" class="badge badge-blue">Mes 1 de 12</span>
         </div>
         <div class="kpi-grid-2">
           <div class="kpi-cell">
             <div class="kpi-label">Disponible mes</div>
             <div id="kpi-monthly-base" class="kpi-val highlight-green">2.083 km</div>
-            <div id="kpi-monthly-base-sub" class="kpi-sub">Cuota - 0 km mes</div>
+            <div id="kpi-monthly-base-sub" class="kpi-sub">Base - 0 km mes</div>
           </div>
           <div class="kpi-cell">
             <div class="kpi-label">Disponible mes acumulado</div>
@@ -1912,7 +1912,7 @@
           <div class="kpi-cell">
             <div class="kpi-label">Diferencia</div>
             <div id="kpi-diff-accum" class="kpi-val highlight-blue">0 km</div>
-            <div id="kpi-diff-status-sub" class="kpi-sub">En cuota</div>
+            <div id="kpi-diff-status-sub" class="kpi-sub">En objetivo</div>
           </div>
         </div>
       </div>
@@ -1930,15 +1930,15 @@
             <div id="kpi-fuel-liters" class="kpi-sub">0,00 L</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Eléctrico</div>
-            <div id="kpi-ev-total" class="kpi-val">0,00 €</div>
-            <div id="kpi-ev-kw" class="kpi-sub">0,00 kW</div>
-          </div>
-          <div class="kpi-cell">
-            <div class="kpi-label">Total</div>
-            <div id="kpi-combined-total" class="kpi-val highlight-copper">0,00 €</div>
-            <div id="kpi-expense-count" class="kpi-sub">0 reg.</div>
-          </div>
+      <!-- Gráfica 2 SVG Nativa: Comparativa mensual límite vs real (por periodo D -> D-1) -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📊 Mensual: Límite vs. Real</div>
+        </div>
+        <div id="svg-chart-monthly" class="svg-chart-wrap"></div>
+        <div class="chart-legend-row">
+          <span><span class="legend-dot" style="background:#c58356;"></span>Km del periodo</span>
+          <span><span class="legend-dot" style="background:#38bdf8;"></span>Límite mensual</span>
         </div>
       </div>
     </section>
@@ -3440,7 +3440,7 @@
         var baseEl = $('kpi-monthly-base');
         baseEl.textContent = fmtInt(summary.disponibleMes) + ' km';
         baseEl.className = 'kpi-val ' + (summary.disponibleMes >= 0 ? 'highlight-green' : 'highlight-red');
-        $('kpi-monthly-base-sub').textContent = 'Cuota - ' + fmtInt(summary.kmHechosMesActual) + ' km mes';
+        $('kpi-monthly-base-sub').textContent = 'Base - ' + fmtInt(summary.kmHechosMesActual) + ' km mes';
 
         var availEl = $('kpi-monthly-available');
         availEl.textContent = fmtInt(summary.disponibleMesAcumulado) + ' km';
@@ -3490,7 +3490,7 @@
           diffEl.className = 'kpi-val highlight-blue';
           devBadge.textContent = 'Sin desviación';
           devBadge.className = 'badge badge-blue';
-          diffSub.textContent = 'En cuota';
+          diffSub.textContent = 'En objetivo';
         }
 
         /* Bloque D: Gastos (Gasolina + Gasoil + Eléctrico kW) */
@@ -3581,7 +3581,7 @@
             var badgeClass = diffR > 0 ? 'badge-red' : (diffR < 0 ? 'badge-green' : 'badge-blue');
             var badgeText = diffR > 0
               ? ('+' + fmtInt(diffR) + ' km')
-              : (diffR < 0 ? (fmtInt(diffR) + ' km') : 'En cuota');
+              : (diffR < 0 ? (fmtInt(diffR) + ' km') : 'En objetivo');
 
             html +=
               '<div class="record-item">' +
