@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Autocontrol">
   <meta name="application-name" content="Autocontrol">
   <meta id="theme-color-meta" name="theme-color" content="#0E3B52">
@@ -514,17 +514,19 @@
     }
 
     /* ============================================================
-       CABECERA SUPERIOR OPACA (STICKY, SIN DIFUMINADO)
+       CABECERA SUPERIOR OPACA (FIJA, SIN DIFUMINADO EN iOS PWA)
        ============================================================ */
     #app-header {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      right: 0;
       z-index: 8000;
       width: 100%;
-      background-color: #0E3B52;
-      background: linear-gradient(180deg, #0E3B52 0%, #0E3B52 52%, #082738 100%);
+      background: #0E3B52 !important;
+      background-color: #0E3B52 !important;
       border-bottom: 1.5px solid #C58356;
-      padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px 12px;
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px 12px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
     }
 
@@ -648,7 +650,14 @@
     #main-content {
       max-width: 680px;
       margin: 0 auto;
-      padding: 8px 10px calc(88px + env(safe-area-inset-bottom, 0px)) 10px;
+      padding-top: calc(var(--header-h, 64px) + 8px);
+      padding-left: 10px;
+      padding-right: 10px;
+      padding-bottom: calc(var(--nav-h, 76px) + 8px);
+    }
+
+    #main-content.header-unpinned-main {
+      padding-top: 8px;
     }
 
     .sync-status-bar {
@@ -689,6 +698,13 @@
       animation: panelFade 0.2s ease;
     }
 
+    #tab-resumen.active {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: calc(100dvh - var(--header-h, 64px) - var(--nav-h, 76px) - 16px);
+    }
+
     @keyframes panelFade {
       from { opacity: 0.4; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
@@ -707,9 +723,17 @@
     }
 
     #tab-resumen .card {
-      padding: 9px 11px;
-      margin-bottom: 7px;
+      margin-bottom: 0;
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 11px 12px;
       border-radius: 14px;
+    }
+
+    #resumen-vehicle-card {
+      flex: 1.08 1 0;
     }
 
     .card-header {
@@ -814,8 +838,8 @@
 
     .compact-photo-frame {
       position: relative;
-      width: 106px;
-      height: 60px;
+      width: 112px;
+      height: 63px;
       aspect-ratio: 16 / 9;
       flex-shrink: 0;
       border-radius: 10px;
@@ -991,6 +1015,13 @@
       gap: 8px;
     }
 
+    #tab-resumen .kpi-grid-2,
+    #tab-resumen .kpi-grid-3 {
+      flex: 1;
+      align-items: stretch;
+      gap: 8px;
+    }
+
     .kpi-cell {
       background-color: var(--bg-card-soft, #13283a);
       border: 1px solid var(--border-subtle, rgba(197, 131, 86, 0.24));
@@ -1001,7 +1032,10 @@
     }
 
     #tab-resumen .kpi-cell {
-      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8px 10px;
       border-radius: 10px;
     }
 
@@ -1793,7 +1827,7 @@
   <header id="app-header">
     <div class="header-inner">
       <div class="brand-cluster">
-        <!-- Logo SVG 3D Cromado SEAT -->
+        <!-- Logo SVG 3D Cromado SEAT (sin filtro de sombra para nitidez Retina) -->
         <svg width="36" height="30" viewBox="0 0 120 102" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SEAT">
           <defs>
             <linearGradient id="seatChromeMain" x1="12" y1="8" x2="108" y2="94" gradientUnits="userSpaceOnUse">
@@ -1808,11 +1842,8 @@
               <stop offset="50%" stop-color="#171d24"/>
               <stop offset="100%" stop-color="#4e5964"/>
             </linearGradient>
-            <filter id="seatDrop" x="-10%" y="-10%" width="125%" height="125%">
-              <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.55"/>
-            </filter>
           </defs>
-          <g filter="url(#seatDrop)">
+          <g>
             <path d="M14 41 C14 19 20 12 46 11 C72 10 92 11 105 13 L107 36 L44 33 C39 33 36 35 35 38 L107 49 L107 60 L14 45 Z" fill="url(#seatChromeMain)" stroke="url(#seatDarkBevel)" stroke-width="2.2" stroke-linejoin="round"/>
             <path d="M18 39 C18 21 23 16 46 15 C70 14 88 15 101 16" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
             <path d="M35 38 L106 36 L106 32 L43 30 C38 30 35 33 35 38 Z" fill="#232b34"/>
@@ -1915,7 +1946,7 @@
       </div>
 
       <!-- Bloque 1: Control km -->
-      <div class="card">
+      <div id="resumen-card-control-km" class="card">
         <div class="card-header">
           <div class="card-title">📏 Control km</div>
           <span id="resumen-contract-pct-badge" class="badge badge-copper">0% usado</span>
@@ -1938,7 +1969,7 @@
       </div>
 
       <!-- Bloque 2: Km mes actual -->
-      <div class="card">
+      <div id="resumen-card-mes-actual" class="card">
         <div class="card-header">
           <div class="card-title">📅 Km mes actual</div>
           <span id="kpi-months-left-badge" class="badge badge-blue">Mes 1 de 12</span>
@@ -1958,7 +1989,7 @@
       </div>
 
       <!-- Bloque 3: Control diario -->
-      <div class="card">
+      <div id="resumen-card-control-diario" class="card">
         <div class="card-header">
           <div class="card-title">⚖️ Control diario</div>
           <span id="kpi-deviation-badge" class="badge badge-blue">Sin desviación</span>
@@ -1983,7 +2014,7 @@
       </div>
 
       <!-- Bloque 4: Gastos combinados -->
-      <div class="card">
+      <div id="resumen-card-gastos" class="card">
         <div class="card-header">
           <div class="card-title">⛽⚡ Gastos combinados</div>
           <span id="kpi-cost-per-100" class="badge badge-copper">0,00 €/100 km</span>
@@ -3277,6 +3308,15 @@
       /* ============================================================
          TEMA, CABECERA Y PÍLDORA ENTREGA COCHE
          ============================================================ */
+      function updateLayoutMetrics() {
+        var header = $('app-header');
+        var nav = $('bottom-nav');
+        var hHeight = header ? Math.ceil(header.getBoundingClientRect().height) : 64;
+        var nHeight = nav ? Math.ceil(nav.getBoundingClientRect().height) : 76;
+        document.documentElement.style.setProperty('--header-h', (hHeight || 64) + 'px');
+        document.documentElement.style.setProperty('--nav-h', (nHeight || 76) + 'px');
+      }
+
       function applyThemeAndHeader() {
         document.documentElement.setAttribute('data-theme', state.theme);
         var metaTheme = $('theme-color-meta');
@@ -3288,12 +3328,19 @@
         if (chkLight) chkLight.checked = (state.theme === 'light');
 
         var header = $('app-header');
+        var main = $('main-content');
         var chkFixed = $('chk-fixed-header');
         if (chkFixed) chkFixed.checked = state.fixedHeader;
         if (header) {
-          if (state.fixedHeader) header.classList.remove('header-unpinned');
-          else header.classList.add('header-unpinned');
+          if (state.fixedHeader) {
+            header.classList.remove('header-unpinned');
+            if (main) main.classList.remove('header-unpinned-main');
+          } else {
+            header.classList.add('header-unpinned');
+            if (main) main.classList.add('header-unpinned-main');
+          }
         }
+        updateLayoutMetrics();
         updateHeaderDeliveryPill();
         updateOfflineAndPendingUI();
       }
@@ -3530,7 +3577,17 @@
         );
 
         $('resumen-empty-card').style.display = hasData ? 'none' : 'block';
-        $('resumen-vehicle-card').style.display = hasData ? 'block' : 'none';
+        var resumenCards = [
+          'resumen-vehicle-card',
+          'resumen-card-control-km',
+          'resumen-card-mes-actual',
+          'resumen-card-control-diario',
+          'resumen-card-gastos'
+        ];
+        resumenCards.forEach(function (cid) {
+          var el = $(cid);
+          if (el) el.style.display = hasData ? 'flex' : 'none';
+        });
 
         var photoFrame = $('resumen-photo-frame');
         if (state.currentPhoto) {
@@ -5108,6 +5165,7 @@
         });
 
         window.addEventListener('resize', applyThemeAndHeader);
+        window.addEventListener('load', updateLayoutMetrics);
       }
 
       /* ============================================================
