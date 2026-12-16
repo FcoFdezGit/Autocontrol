@@ -335,12 +335,11 @@
     /* Inputs de archivo ocultos de forma compatible con iOS Safari PWA (sin display:none) */
     .sr-only-file {
       position: fixed;
-      top: -100px;
-      left: -100px;
+      top: -9999px;
+      left: -9999px;
       width: 1px;
       height: 1px;
-      opacity: 0.001;
-      overflow: hidden;
+      opacity: 0;
       pointer-events: none;
     }
 
@@ -525,7 +524,7 @@
       background-color: #0E3B52;
       background: linear-gradient(180deg, #0E3B52 0%, #0E3B52 52%, #082738 100%);
       border-bottom: 1.5px solid #C58356;
-      padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 8px 12px;
+      padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px 12px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
     }
 
@@ -1079,7 +1078,7 @@
     .form-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 10px;
+      gap: 8px;
       align-items: end;
     }
 
@@ -1118,7 +1117,7 @@
       border: 1px solid var(--border-subtle, rgba(197, 131, 86, 0.24));
       border-radius: 11px;
       font-size: 16px;
-      line-height: 42px;
+      line-height: 1.2;
       -webkit-appearance: none;
       appearance: none;
       text-align: left;
@@ -1861,7 +1860,7 @@
 
     <!-- Barra dinámica de estado sin cobertura / pendiente actualizar datos -->
     <div id="sync-status-bar" class="sync-status-bar" role="status">
-      <span id="sync-status-text">Sin cobertura · Modo offline</span>
+      <span id="sync-status-text">Sin cobertura internet · Modo offline</span>
       <button type="button" id="btn-sync-quick-export" class="btn btn-sm btn-copper" style="padding: 4px 9px; font-size: 11px;">📤 Excel</button>
     </div>
 
@@ -1958,10 +1957,10 @@
         </div>
       </div>
 
-      <!-- Bloque 3: Control mensual automático (día recogida) -->
+      <!-- Bloque 3: Control diario -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">⚖️ C · Control día <span id="lbl-cutoff-day-c">15</span></div>
+          <div class="card-title">⚖️ Control diario</div>
           <span id="kpi-deviation-badge" class="badge badge-blue">Sin desviación</span>
         </div>
         <div class="kpi-grid-3">
@@ -1983,10 +1982,10 @@
         </div>
       </div>
 
-      <!-- Bloque 4: Gasto combinado -->
+      <!-- Bloque 4: Gastos combinados -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">⛽⚡ D · Gasto combinado</div>
+          <div class="card-title">⛽⚡ Gastos combinados</div>
           <span id="kpi-cost-per-100" class="badge badge-copper">0,00 €/100 km</span>
         </div>
         <div class="kpi-grid-3">
@@ -2026,7 +2025,7 @@
               <input type="date" id="km-date" class="form-control" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="km-value">Km actuales</label>
+              <label class="form-label" for="km-value">Kilómetros actuales</label>
               <input type="number" id="km-value" class="form-control" min="0" step="1" inputmode="numeric" placeholder="Ej. 12450" required>
             </div>
             <div class="form-group full-span">
@@ -2071,7 +2070,7 @@
       <!-- Gráfica 1 SVG Nativa -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📈 Acumulado vs. Teórico</div>
+          <div class="card-title">📈 Evolución acumulada vs. Límite teórico</div>
         </div>
         <div id="svg-chart-accum" class="svg-chart-wrap"></div>
         <div class="chart-legend-row">
@@ -2126,7 +2125,7 @@
               <input type="date" id="exp-date" class="form-control" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="exp-amount">Importe (€)</label>
+              <label class="form-label" for="exp-amount">Importe total (€)</label>
               <input type="number" id="exp-amount" class="form-control" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 54,20" required>
             </div>
             <div class="form-group">
@@ -2203,7 +2202,7 @@
             <div id="hist-kpi-count" class="kpi-val">0</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Km históricos</div>
+            <div class="kpi-label">Km históricos acum.</div>
             <div id="hist-kpi-km" class="kpi-val highlight-copper">0 km</div>
           </div>
         </div>
@@ -2276,11 +2275,11 @@
             <input type="number" id="cfg-annual-limit" class="form-control" min="1000" step="500" inputmode="numeric" value="25000">
           </div>
           <div class="form-group">
-            <label class="form-label" for="cfg-monthly-theo">Base mensual (Anual / 12)</label>
+            <label class="form-label" for="cfg-monthly-theo">Teórico mensual (Anual / 12)</label>
             <input type="text" id="cfg-monthly-theo" class="form-control" readonly value="2.083 km/mes">
           </div>
           <div class="form-group full-span">
-            <label class="form-label" for="cfg-cutoff-day-display">Día de control mensual (automático)</label>
+            <label class="form-label" for="cfg-cutoff-day-display">Control mensual (automático)</label>
             <input type="text" id="cfg-cutoff-day-display" class="form-control" readonly value="Día 15 (del 15 al 14 mes sig.)">
           </div>
         </div>
@@ -2298,8 +2297,8 @@
           Exporta eligiendo destino (<strong>Archivos iOS, iCloud Drive, Carpeta o Descargas</strong>) o restaura tu copia completa en Excel (<strong>.xlsx</strong>) de 6 hojas.
         </p>
         <div class="btn-row">
-          <button type="button" id="btn-export-xlsx" class="btn btn-copper" style="flex: 1;">📤 Exportar Excel</button>
-          <label for="input-import-xlsx" class="btn btn-petrol" style="flex: 1;">📥 Importar Excel</label>
+          <button type="button" id="btn-export-xlsx" class="btn btn-copper" style="flex: 1;">📤 Exportar Excel (.xlsx)</button>
+          <label for="input-import-xlsx" class="btn btn-petrol" style="flex: 1;">📥 Importar Excel (.xlsx)</label>
         </div>
       </div>
 
@@ -2919,12 +2918,13 @@
         var startISO = toISO(startDt);
         var endISO = toISO(endDt);
         var label = formatShortES(startISO) + ' al ' + formatShortES(endISO);
+        var totalDays = Math.max(1, diffDays(startISO, endISO) + 1);
         return {
-          key: startISO,
+          key: startISO.slice(0, 7),
           startISO: startISO,
           endISO: endISO,
+          totalDays: totalDays,
           label: label,
-          shortRange: label,
           shortLabel: formatShortES(startISO)
         };
       }
@@ -3107,7 +3107,7 @@
 
         if (badge) {
           if (pending > 0) {
-            badge.textContent = pending + (pending === 1 ? ' pendiente' : ' pendientes');
+            badge.textContent = pending + (pending === 1 ? ' cambio pendiente' : ' cambios pendientes');
             badge.className = 'badge badge-amber';
           } else {
             badge.textContent = 'Al día';
@@ -3119,10 +3119,10 @@
 
         if (isOffline) {
           bar.className = 'sync-status-bar visible status-offline';
-          txt.textContent = '📡 Sin cobertura · Modo offline' + (pending > 0 ? ' (' + pending + ' pend.)' : '');
+          txt.textContent = '📡 Sin cobertura internet · Modo offline (pendiente actualizar datos' + (pending > 0 ? ': ' + pending : '') + ')';
         } else if (pending > 0) {
           bar.className = 'sync-status-bar visible status-pending';
-          txt.textContent = '⏳ Pendiente actualizar Excel (' + pending + (pending === 1 ? ' cambio)' : ' cambios)');
+          txt.textContent = '⏳ Pendiente actualizar datos en Excel (' + pending + (pending === 1 ? ' cambio local)' : ' cambios locales)');
         } else {
           bar.className = 'sync-status-bar';
         }
@@ -3199,26 +3199,15 @@
 
         var primaryQty = 0;
         var primaryUnit = 'L';
-        var fuelBreakdownLabel = '';
-
-        if (evKw > 0 && totalFuelLiters > 0) {
-          primaryQty = totalFuelLiters;
-          primaryUnit = 'L';
-          fuelBreakdownLabel = fmtDec(totalFuelLiters) + ' L + ' + fmtDec(evKw) + ' kW';
-        } else if (evKw > 0 || (isEvModel && totalFuelLiters === 0)) {
+        if (evKw > 0 && totalFuelLiters === 0) {
           primaryQty = evKw;
           primaryUnit = 'kW';
-          fuelBreakdownLabel = fmtDec(evKw) + ' kW';
+        } else if (isEvModel && totalFuelLiters === 0) {
+          primaryQty = evKw;
+          primaryUnit = 'kW';
         } else {
           primaryQty = totalFuelLiters;
           primaryUnit = 'L';
-          if (gasL > 0 && dieselL > 0) {
-            fuelBreakdownLabel = fmtDec(gasL) + ' L + ' + fmtDec(dieselL) + ' L';
-          } else if (dieselL > 0 || modelLow.indexOf('tdi') !== -1 || modelLow.indexOf('gasoil') !== -1 || modelLow.indexOf('diésel') !== -1 || modelLow.indexOf('diesel') !== -1) {
-            fuelBreakdownLabel = fmtDec(dieselL) + ' L Gasoil';
-          } else {
-            fuelBreakdownLabel = fmtDec(gasL) + ' L Gasolina';
-          }
         }
 
         var qtyPerKm = totalKm > 0 ? (primaryQty / totalKm) : 0;
@@ -3243,7 +3232,6 @@
           isUntilToday: isUntilToday,
           primaryQty: primaryQty,
           primaryUnit: primaryUnit,
-          fuelBreakdownLabel: fuelBreakdownLabel,
           qtyPerKm: qtyPerKm,
           qtyPer100Km: qtyPer100Km,
           costPerKm: costPerKm,
@@ -3569,7 +3557,6 @@
         $('resumen-delivery-val').textContent = formatDateES(state.deliveryDate);
 
         var summary = getContractSummary();
-        var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
 
         /* Bloque 1: Control km */
         $('resumen-contract-pct-badge').textContent = Math.round(summary.pctUsed) + '% usado';
@@ -3606,8 +3593,7 @@
         }
         $('kpi-monthly-available-sub').textContent = availSubText;
 
-        /* Bloque 3: Control día X */
-        $('lbl-cutoff-day-c').textContent = controlDay;
+        /* Bloque 3: Control diario */
         var ctrlToday = computePeriodTheoretical(todayISO());
         $('kpi-theo-accum').textContent = fmtInt(ctrlToday.totalTheo) + ' km';
         $('kpi-ref-date-sub').textContent = formatShortES(ctrlToday.refDate) + ' +' + ctrlToday.daysElapsed + 'd';
@@ -3644,7 +3630,7 @@
           diffSub.textContent = 'En objetivo';
         }
 
-        /* Bloque 4: Gasto combinado */
+        /* Bloque 4: Gastos combinados */
         var fuelTotal = 0, fuelLiters = 0, evTotal = 0, evKw = 0;
         var curExpenses = currentVehicleExpenses();
         curExpenses.forEach(function (e) {
@@ -3690,7 +3676,7 @@
 
         var m = computeMetricsForReading(dVal, kVal);
         var ti = m.theoInfo;
-        $('prev-period-range').textContent = m.period.label;
+        $('prev-period-range').textContent = 'del ' + m.period.label;
         $('prev-theo-label').textContent = 'Base d.' + controlDay + ' + prop. (' + ti.daysElapsed + 'd):';
         $('prev-theo-ref').textContent = fmtInt(ti.baseAtRef) + ' + ' + fmtInt(ti.partialKm) + ' = ' + fmtInt(ti.totalTheo) + ' km';
 
@@ -3781,7 +3767,7 @@
         var gridColor = state.theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)';
         var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
 
-        /* Gráfica 1: Acumulado Real vs Teórico */
+        /* Gráfica 1: Evolución acumulada vs Límite teórico */
         var wrap1 = $('svg-chart-accum');
         if (wrap1) {
           var W = 360, H = 190, padL = 46, padR = 14, padT = 14, padB = 28;
@@ -4059,7 +4045,7 @@
                   '</div>' +
                   '<div class="kpi-cell">' +
                     '<div class="kpi-label">Duración / Media</div>' +
-                    '<div class="kpi-val">' + (months > 0 ? (months + 'm · ' + fmtInt(avgMonth) + '/m') : '—') + '</div>' +
+                    '<div class="kpi-val">' + (months > 0 ? (months + ' meses · ' + fmtInt(avgMonth) + ' km/mes') : '—') + '</div>' +
                   '</div>' +
                 '</div>' +
                 '<div class="hist-fuel-box">' +
@@ -4279,7 +4265,7 @@
             Gasto_Por_Mes_EUR: Number(fs.costPerMonth.toFixed(2)),
             Gasto_Por_Dia_EUR: Number(fs.costPerDay.toFixed(2)),
             Consumo_Por_Km: Number(fs.qtyPerKm.toFixed(4)),
-            Coste_Por_Km: Number(fs.costPerKm.toFixed(4))
+            Coste_Por_100Km: Number(fs.costPer100Km.toFixed(2))
           };
         });
         if (histRows.length === 0) {
@@ -4287,7 +4273,7 @@
             ID: '', Modelo_Combustion: '', Matricula: '', Fecha_Recogida: '', Fecha_Entrega: '', Kilometros: '',
             Gasolina_EUR: '', Gasolina_L: '', Gasoil_EUR: '', Gasoil_L: '', Electrico_EUR: '', Electrico_kW: '',
             Total_Combustible_EUR: '', Registros_Combustible: '', Dias_Periodo: '', Meses_Periodo: '',
-            Gasto_Por_Mes_EUR: '', Gasto_Por_Dia_EUR: '', Consumo_Por_Km: '', Coste_Por_Km: ''
+            Gasto_Por_Mes_EUR: '', Gasto_Por_Dia_EUR: '', Consumo_Por_Km: '', Coste_Por_100Km: ''
           });
         }
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(histRows), 'Coches_Historicos');
@@ -4572,7 +4558,7 @@
         });
         window.addEventListener('offline', function () {
           updateOfflineAndPendingUI();
-          showToast('Sin cobertura · Guardando localmente');
+          showToast('Sin cobertura internet · Guardando localmente');
         });
 
         /* Exportación Excel */
