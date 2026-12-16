@@ -3159,21 +3159,38 @@
         var end = car.deliveryDate || todayISO();
         var totalKm = Math.max(0, Number(car.km) || 0);
 
-        var gasL = 0, dieselL = 0, evKw = 0, totalAmount = 0, matchingCount = 0;
+        var gasAmount = 0, gasL = 0;
+        var dieselAmount = 0, dieselL = 0;
+        var evAmount = 0, evKw = 0;
+        var totalAmount = 0, matchingCount = 0;
 
         if (start) {
           state.expenses.forEach(function (exp) {
             if (!exp.date) return;
             if (exp.date >= start && exp.date <= end) {
               matchingCount++;
-              totalAmount += (Number(exp.amount) || 0);
+              var amt = Number(exp.amount) || 0;
               var qty = Number(exp.quantity) || 0;
-              if (exp.type === 'electrico') evKw += qty;
-              else if (exp.type === 'gasoil') dieselL += qty;
-              else gasL += qty;
+              totalAmount += amt;
+              if (exp.type === 'electrico') {
+                evAmount += amt;
+                evKw += qty;
+              } else if (exp.type === 'gasoil') {
+                dieselAmount += amt;
+                dieselL += qty;
+              } else {
+                gasAmount += amt;
+                gasL += qty;
+              }
             }
           });
         }
+
+        var daysInPeriod = start ? Math.max(1, diffDays(start, end)) : 0;
+        var monthsInPeriod = daysInPeriod > 0 ? Math.max(daysInPeriod / 30.4375, 1 / 30.4375) : 0;
+        var costPerMonth = monthsInPeriod > 0 ? (totalAmount / monthsInPeriod) : 0;
+        var costPerDay = daysInPeriod > 0 ? (totalAmount / daysInPeriod) : 0;
+        var isUntilToday = Boolean(start && !car.deliveryDate);
 
         var totalFuelLiters = gasL + dieselL;
         var modelLow = String(car.model || '').toLowerCase();
@@ -3210,12 +3227,20 @@
         var costPer100Km = totalKm > 0 ? ((totalAmount / totalKm) * 100) : 0;
 
         return {
+          gasAmount: gasAmount,
           gasL: gasL,
+          dieselAmount: dieselAmount,
           dieselL: dieselL,
-          totalFuelLiters: totalFuelLiters,
+          evAmount: evAmount,
           evKw: evKw,
+          totalFuelLiters: totalFuelLiters,
           totalAmount: totalAmount,
           matchingCount: matchingCount,
+          daysInPeriod: daysInPeriod,
+          monthsInPeriod: monthsInPeriod,
+          costPerMonth: costPerMonth,
+          costPerDay: costPerDay,
+          isUntilToday: isUntilToday,
           primaryQty: primaryQty,
           primaryUnit: primaryUnit,
           fuelBreakdownLabel: fuelBreakdownLabel,
@@ -3997,6 +4022,11 @@
             : 0;
           var avgMonth = months > 0 ? Math.round(car.km / months) : 0;
           var fuelStats = computeHistoricalCarFuelStats(car);
+          var timeSubText = fuelStats.daysInPeriod > 0
+            ? (fmtDec(fuelStats.monthsInPeriod, 1) + ' m · ' + fmtInt(fuelStats.daysInPeriod) + ' d' + (fuelStats.isUntilToday ? ' (hoy)' : ''))
+            : 'Sin fecha recogida';
+          var distSubText = fmtDec(fuelStats.costPer100Km, 2) + ' €/100km' +
+            ((fuelStats.primaryQty > 0 && car.km > 0) ? (' · ' + fmtDec(fuelStats.qtyPer100Km, 2) + ' ' + fuelStats.primaryUnit + '/100') : '');
 
           html +=
             '<div class="hist-card">' +
@@ -4034,23 +4064,41 @@
                 '</div>' +
                 '<div class="hist-fuel-box">' +
                   '<div class="hist-fuel-header">' +
-                    '<span>⛽⚡ Consumo periodo</span>' +
+                    '<span>⛽⚡ Resumen combustible (Recogida → Entrega)</span>' +
                     '<span>' + fuelStats.matchingCount + ' reg.</span>' +
+                  '</div>' +
+                  '<div class="hist-fuel-grid" style="margin-bottom: 7px;">' +
+                    '<div class="hist-fuel-cell">' +
+                      '<div class="hist-fuel-cell-lbl">⛽ Gasolina</div>' +
+                      '<div class="hist-fuel-cell-val">' + fmtDec(fuelStats.gasAmount) + ' €</div>' +
+                      '<div class="hist-fuel-cell-sub">' + fmtDec(fuelStats.gasL) + ' L</div>' +
+                    '</div>' +
+                    '<div class="hist-fuel-cell">' +
+                      '<div class="hist-fuel-cell-lbl">🛢️ Gasoil</div>' +
+                      '<div class="hist-fuel-cell-val">' + fmtDec(fuelStats.dieselAmount) + ' €</div>' +
+                      '<div class="hist-fuel-cell-sub">' + fmtDec(fuelStats.dieselL) + ' L</div>' +
+                    '</div>' +
+                    '<div class="hist-fuel-cell">' +
+                      '<div class="hist-fuel-cell-lbl">⚡ Eléctrico</div>' +
+                      '<div class="hist-fuel-cell-val">' + fmtDec(fuelStats.evAmount) + ' €</div>' +
+                      '<div class="hist-fuel-cell-sub">' + fmtDec(fuelStats.evKw) + ' kW</div>' +
+                    '</div>' +
+                    '<div class="hist-fuel-cell">' +
+                      '<div class="hist-fuel-cell-lbl">Total gasto</div>' +
+                      '<div class="hist-fuel-cell-val" style="color: var(--copper-bright, #e59c6b);">' + fmtDec(fuelStats.totalAmount) + ' €</div>' +
+                      '<div class="hist-fuel-cell-sub">' + fuelStats.matchingCount + ' reg.</div>' +
+                    '</div>' +
                   '</div>' +
                   '<div class="hist-fuel-grid">' +
                     '<div class="hist-fuel-cell">' +
-                      '<div class="hist-fuel-cell-lbl">Total gastado</div>' +
-                      '<div class="hist-fuel-cell-val">' + escapeHtml(fuelStats.fuelBreakdownLabel) + '</div>' +
-                      '<div class="hist-fuel-cell-sub">' + fmtDec(fuelStats.totalAmount) + ' €</div>' +
+                      '<div class="hist-fuel-cell-lbl">Gasto / mes</div>' +
+                      '<div class="hist-fuel-cell-val" style="color: var(--copper-bright, #e59c6b);">' + fmtDec(fuelStats.costPerMonth) + ' €/mes</div>' +
+                      '<div class="hist-fuel-cell-sub">' + timeSubText + '</div>' +
                     '</div>' +
                     '<div class="hist-fuel-cell">' +
-                      '<div class="hist-fuel-cell-lbl">Media (Total / Km)</div>' +
-                      '<div class="hist-fuel-cell-val" style="color: var(--copper-bright, #e59c6b);">' +
-                        fmtDec(fuelStats.qtyPerKm, 4) + ' ' + fuelStats.primaryUnit + '/km' +
-                      '</div>' +
-                      '<div class="hist-fuel-cell-sub">' +
-                        fmtDec(fuelStats.qtyPer100Km, 2) + ' ' + fuelStats.primaryUnit + '/100 · ' + fmtDec(fuelStats.costPerKm, 3) + ' €/km' +
-                      '</div>' +
+                      '<div class="hist-fuel-cell-lbl">Gasto / día</div>' +
+                      '<div class="hist-fuel-cell-val">' + fmtDec(fuelStats.costPerDay) + ' €/día</div>' +
+                      '<div class="hist-fuel-cell-sub">' + distSubText + '</div>' +
                     '</div>' +
                   '</div>' +
                 '</div>' +
@@ -4218,19 +4266,28 @@
             Fecha_Recogida: c.pickupDate || '',
             Fecha_Entrega: c.deliveryDate || '',
             Kilometros: c.km,
-            Total_Gasolina_L: Number(fs.gasL.toFixed(2)),
-            Total_Gasoil_L: Number(fs.dieselL.toFixed(2)),
-            Total_Electrico_kW: Number(fs.evKw.toFixed(2)),
+            Gasolina_EUR: Number(fs.gasAmount.toFixed(2)),
+            Gasolina_L: Number(fs.gasL.toFixed(2)),
+            Gasoil_EUR: Number(fs.dieselAmount.toFixed(2)),
+            Gasoil_L: Number(fs.dieselL.toFixed(2)),
+            Electrico_EUR: Number(fs.evAmount.toFixed(2)),
+            Electrico_kW: Number(fs.evKw.toFixed(2)),
             Total_Combustible_EUR: Number(fs.totalAmount.toFixed(2)),
+            Registros_Combustible: fs.matchingCount,
+            Dias_Periodo: fs.daysInPeriod,
+            Meses_Periodo: Number(fs.monthsInPeriod.toFixed(2)),
+            Gasto_Por_Mes_EUR: Number(fs.costPerMonth.toFixed(2)),
+            Gasto_Por_Dia_EUR: Number(fs.costPerDay.toFixed(2)),
             Consumo_Por_Km: Number(fs.qtyPerKm.toFixed(4)),
-            Consumo_Por_100Km: Number(fs.qtyPer100Km.toFixed(2)),
             Coste_Por_Km: Number(fs.costPerKm.toFixed(4))
           };
         });
         if (histRows.length === 0) {
           histRows.push({
             ID: '', Modelo_Combustion: '', Matricula: '', Fecha_Recogida: '', Fecha_Entrega: '', Kilometros: '',
-            Total_Gasolina_L: '', Total_Gasoil_L: '', Total_Electrico_kW: '', Total_Combustible_EUR: '', Consumo_Por_Km: '', Consumo_Por_100Km: '', Coste_Por_Km: ''
+            Gasolina_EUR: '', Gasolina_L: '', Gasoil_EUR: '', Gasoil_L: '', Electrico_EUR: '', Electrico_kW: '',
+            Total_Combustible_EUR: '', Registros_Combustible: '', Dias_Periodo: '', Meses_Periodo: '',
+            Gasto_Por_Mes_EUR: '', Gasto_Por_Dia_EUR: '', Consumo_Por_Km: '', Coste_Por_Km: ''
           });
         }
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(histRows), 'Coches_Historicos');
