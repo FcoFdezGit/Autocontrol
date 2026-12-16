@@ -241,38 +241,136 @@
 
   <style>
     /* ============================================================
-       DESIGN TOKENS Y TEMA (OSCURO POR DEFECTO / CLARO OPCIONAL)
+       VEHÍCULO ACTUAL EN RESUMEN (FILA 1 NOMBRE COMPLETO · FILA 2 FOTO + DATOS)
        ============================================================ */
-    :root,
-    html[data-theme="dark"] {
-      --bg-app: #07131d;
-      --bg-card: #0e1e2c;
-      --bg-card-soft: #13283a;
-      --bg-input: #091723;
-      --border-subtle: rgba(197, 131, 86, 0.24);
-      --border-strong: rgba(197, 131, 86, 0.5);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-soft: #cbd5e1;
-      --copper: #c58356;
-      --copper-bright: #e59c6b;
-      --copper-glow: rgba(197, 131, 86, 0.22);
-      --petrol-top: #0E3B52;
-      --petrol-bottom: #082738;
-      --green: #10b981;
-      --green-bg: rgba(16, 185, 129, 0.14);
-      --red: #f43f5e;
-      --red-bg: rgba(244, 63, 94, 0.14);
-      --blue: #38bdf8;
-      --blue-bg: rgba(56, 189, 248, 0.14);
-      --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.16);
-      --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.36);
-      --nav-bg: #0E141B;
-      --nav-border: rgba(255, 255, 255, 0.08);
-      --nav-inactive: #94A3B8;
-      --nav-active: #D48C5A;
-      --nav-pill-bg: rgba(197, 131, 86, 0.16);
+    .vehicle-hero-box {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .vehicle-model-full {
+      width: 100%;
+      font-size: clamp(14px, 4.1vw, 16px);
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .vehicle-hero-bottom {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .compact-photo-frame {
+      position: relative;
+      width: 106px;
+      height: 60px;
+      aspect-ratio: 16 / 9;
+      flex-shrink: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    .compact-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .compact-photo-zoom {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: rgba(7, 19, 29, 0.85);
+      color: #ffffff;
+      font-size: 10.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(197, 131, 86, 0.5);
+    }
+
+    .compact-photo-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      text-align: center;
+      padding: 4px;
+    }
+
+    .vehicle-hero-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+    }
+
+    .vehicle-identity-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .vehicle-model-name {
+      font-size: clamp(13.5px, 3.8vw, 15.5px);
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+      min-width: 0;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .date-box-inline {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 4px 6px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .date-box-inline .date-box-label {
+      font-size: 8.5px;
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    .date-box-inline .date-box-val {
+      font-size: clamp(10.5px, 2.9vw, 12px);
+      margin-top: 0;
+      line-height: 1.15;
     }
 
     html[data-theme="light"] {
@@ -1883,11 +1981,12 @@
           <button type="button" id="btn-resumen-go-settings" class="btn btn-soft" style="flex: 1;">⚙️ Ajustes</button>
         </div>
       </div>
-
-      <!-- Tarjeta Vehículo Actual (compacta horizontal) -->
+      <!-- Tarjeta Vehículo Actual (Fila 1: nombre completo · Fila 2: foto + matrícula y fechas) -->
       <div id="resumen-vehicle-card" class="card">
         <div class="vehicle-hero-box">
-          <div class="vehicle-hero-top">
+          <div id="resumen-model" class="vehicle-model-full">Vehículo sin configurar</div>
+
+          <div class="vehicle-hero-bottom">
             <div id="resumen-photo-frame" class="compact-photo-frame" title="Tocar para ampliar foto">
               <div class="compact-photo-empty">
                 <span>📷</span>
@@ -1896,22 +1995,21 @@
             </div>
 
             <div class="vehicle-hero-info">
-              <div id="resumen-model" class="vehicle-model-name">Vehículo sin configurar</div>
               <div id="resumen-plate-box" class="es-plate" style="display: none;">
                 <div class="es-plate-eu">E</div>
                 <div id="resumen-plate-text" class="es-plate-num">0000 XXX</div>
               </div>
-            </div>
-          </div>
 
-          <div class="dates-two-col">
-            <div class="date-box-inline">
-              <div class="date-box-label">Recogida</div>
-              <div id="resumen-pickup-val" class="date-box-val">Sin definir</div>
-            </div>
-            <div class="date-box-inline">
-              <div class="date-box-label">Entrega</div>
-              <div id="resumen-delivery-val" class="date-box-val">Sin definir</div>
+              <div class="dates-two-col">
+                <div class="date-box-inline">
+                  <div class="date-box-label">Recogida</div>
+                  <div id="resumen-pickup-val" class="date-box-val">Sin definir</div>
+                </div>
+                <div class="date-box-inline">
+                  <div class="date-box-label">Entrega</div>
+                  <div id="resumen-delivery-val" class="date-box-val">Sin definir</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -2045,7 +2143,7 @@
               <strong id="prev-period-range">—</strong>
             </div>
             <div class="live-preview-row">
-              <span>Teórico ref.:</span>
+              <span id="prev-theo-label">Base + prop. (0d):</span>
               <strong id="prev-theo-ref">0 km</strong>
             </div>
             <div class="live-preview-row">
@@ -3316,28 +3414,75 @@
         return todayISO();
       }
 
-      function computeTheoreticalAtDate(targetISO) {
+      /* Cálculo exacto del teórico por periodo mensual (base al día D + parte proporcional de días transcurridos) */
+      function computePeriodTheoretical(targetISO) {
         var anchor = getContractAnchorDate();
         var monthlyQuota = state.annualLimit / 12;
+        var nextFirst = addMonthsSafe(anchor, 1);
+        var defaultDays = Math.max(1, diffDays(anchor, nextFirst));
+
         if (!targetISO || targetISO <= anchor) {
-          return 0;
+          return {
+            periodIndex: 0,
+            refDate: anchor,
+            nextRefDate: nextFirst,
+            daysInPeriod: defaultDays,
+            daysElapsed: 0,
+            baseAtRef: 0,
+            partialKm: 0,
+            totalTheo: 0
+          };
         }
-        var elapsedMonths = Math.max(0, diffMonthsExact(anchor, targetISO));
-        return elapsedMonths * monthlyQuota;
+
+        var effDate = targetISO;
+        if (state.deliveryDate && effDate > state.deliveryDate) {
+          effDate = state.deliveryDate;
+        }
+
+        var k = 0;
+        var refDate = anchor;
+        var nextRefDate = nextFirst;
+        while (k < 120) {
+          var candNext = addMonthsSafe(anchor, k + 1);
+          if (!candNext || effDate < candNext) {
+            nextRefDate = candNext || nextRefDate;
+            break;
+          }
+          k++;
+          refDate = candNext;
+          nextRefDate = addMonthsSafe(anchor, k + 1);
+        }
+
+        var daysInPeriod = Math.max(1, diffDays(refDate, nextRefDate));
+        var daysElapsed = Math.max(0, diffDays(refDate, effDate));
+        var baseAtRef = k * monthlyQuota;
+        var partialKm = (monthlyQuota / daysInPeriod) * daysElapsed;
+        var totalTheo = baseAtRef + partialKm;
+
+        return {
+          periodIndex: k,
+          refDate: refDate,
+          nextRefDate: nextRefDate,
+          daysInPeriod: daysInPeriod,
+          daysElapsed: daysElapsed,
+          baseAtRef: baseAtRef,
+          partialKm: partialKm,
+          totalTheo: totalTheo
+        };
+      }
+
+      function computeTheoreticalAtDate(targetISO) {
+        return computePeriodTheoretical(targetISO).totalTheo;
       }
 
       function computeMetricsForReading(entryDateISO, entryKm) {
         var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
         var period = getPeriodRangeForDate(entryDateISO, controlDay);
         var anchor = getContractAnchorDate();
-        var effectiveRef = period.startISO < anchor ? anchor : period.startISO;
+        var theoInfo = computePeriodTheoretical(entryDateISO);
+        var theoAtPeriodEnd = computePeriodTheoretical(period.endISO).totalTheo;
 
-        var theoAtRef = computeTheoreticalAtDate(effectiveRef);
-        var theoAtEntry = computeTheoreticalAtDate(entryDateISO);
-        var theoAtPeriodEnd = computeTheoreticalAtDate(period.endISO);
-
-        var diffVsRef = entryKm - theoAtRef;
-        var diffVsEntry = entryKm - theoAtEntry;
+        var diffVsRef = entryKm - theoInfo.totalTheo;
 
         var daysSinceAnchor = Math.max(1, diffDays(anchor, entryDateISO));
         var dailyPace = Math.max(0, entryKm) / daysSinceAnchor;
@@ -3350,13 +3495,14 @@
           controlDay: controlDay,
           period: period,
           anchor: anchor,
-          refDate: effectiveRef,
+          refDate: theoInfo.refDate,
           periodEndDate: period.endISO,
-          theoAtRef: theoAtRef,
-          theoAtEntry: theoAtEntry,
+          theoInfo: theoInfo,
+          theoAtRef: theoInfo.totalTheo,
+          theoAtEntry: theoInfo.totalTheo,
           theoAtPeriodEnd: theoAtPeriodEnd,
           diffVsRef: diffVsRef,
-          diffVsEntry: diffVsEntry,
+          diffVsEntry: diffVsRef,
           dailyPace: dailyPace,
           projectedPeriodEnd: projectedPeriodEnd,
           diffProjectedEnd: diffProjectedEnd
@@ -3517,24 +3663,24 @@
             ? ('Mes + ' + fmtInt(acumAntRounded) + ' km ant.')
             : ('Mes - ' + fmtInt(Math.abs(acumAntRounded)) + ' km ant.');
         }
-        $('kpi-monthly-available-sub').textContent = availSubText;
-
-        /* Bloque C */
+        /* Bloque C: Control día X con teórico exacto a fecha de hoy (base día D + parte proporcional días transcurridos) */
         $('lbl-cutoff-day-c').textContent = controlDay;
-        var rm = summary.readingMetrics;
-        $('kpi-theo-accum').textContent = fmtInt(rm.theoAtRef) + ' km';
-        $('kpi-ref-date-sub').textContent = 'Ref ' + formatShortES(rm.refDate);
+        var ctrlToday = computePeriodTheoretical(todayISO());
+        $('kpi-theo-accum').textContent = fmtInt(ctrlToday.totalTheo) + ' km';
+        $('kpi-ref-date-sub').textContent = ctrlToday.daysElapsed > 0
+          ? (formatShortES(ctrlToday.refDate) + ' +' + ctrlToday.daysElapsed + 'd')
+          : ('Ref ' + formatShortES(ctrlToday.refDate));
         $('kpi-real-accum').textContent = fmtInt(summary.currentKm) + ' km';
 
-        var diffRounded = Math.round(rm.diffVsRef);
+        var diffRounded = Math.round(summary.currentKm - ctrlToday.totalTheo);
         var diffEl = $('kpi-diff-accum');
         var devBadge = $('kpi-deviation-badge');
         var diffSub = $('kpi-diff-status-sub');
 
-        if (!summary.latest && summary.currentKm === 0) {
+        if (!summary.latest && summary.currentKm === 0 && ctrlToday.totalTheo === 0) {
           diffEl.textContent = '0 km';
           diffEl.className = 'kpi-val highlight-blue';
-          devBadge.textContent = 'Sin desviación';
+          devBadge.textContent = 'Sin desv.';
           devBadge.className = 'badge badge-blue';
           diffSub.textContent = 'Sin lecturas';
         } else if (diffRounded > 0) {
@@ -3552,7 +3698,7 @@
         } else {
           diffEl.textContent = '0 km';
           diffEl.className = 'kpi-val highlight-blue';
-          devBadge.textContent = 'Sin desviación';
+          devBadge.textContent = 'Sin desv.';
           devBadge.className = 'badge badge-blue';
           diffSub.textContent = 'En objetivo';
         }
@@ -3603,7 +3749,12 @@
 
         var m = computeMetricsForReading(dVal, kVal);
         $('prev-period-range').textContent = m.period.shortRange;
-        $('prev-theo-ref').textContent = fmtInt(m.theoAtRef) + ' km';
+        var ti = m.theoInfo;
+        var theoLbl = $('prev-theo-label');
+        if (theoLbl) {
+          theoLbl.textContent = 'Base d.' + controlDay + ' + prop. (' + ti.daysElapsed + 'd):';
+        }
+        $('prev-theo-ref').textContent = fmtInt(ti.baseAtRef) + ' + ' + fmtInt(ti.partialKm) + ' = ' + fmtInt(ti.totalTheo) + ' km';
 
         var diffR = Math.round(m.diffVsRef);
         var devEl = $('prev-dev-ref');
@@ -4101,7 +4252,7 @@
 
         /* Hoja 1: Resumen_Mensual */
         var summaryObj = getContractSummary();
-        var rmObj = summaryObj.readingMetrics;
+        var ctrlTodayExp = computePeriodTheoretical(todayISO());
         var wsResumen = XLSX.utils.json_to_sheet([
           {
             Vehiculo: state.currentModel || 'Sin configurar',
@@ -4117,8 +4268,8 @@
             Disponible_Mes_Km: Math.round(summaryObj.disponibleMes),
             Acumulado_Meses_Ant_Km: Math.round(summaryObj.acumuladoAnteriores),
             Disponible_Mes_Acumulado_Km: Math.round(summaryObj.disponibleMesAcumulado),
-            Teorico_Acumulado_Ref: Math.round(rmObj.theoAtRef),
-            Desviacion_Km: Math.round(rmObj.diffVsRef)
+            Teorico_Acumulado_Hoy: Math.round(ctrlTodayExp.totalTheo),
+            Desviacion_Km: Math.round(summaryObj.currentKm - ctrlTodayExp.totalTheo)
           }
         ]);
         XLSX.utils.book_append_sheet(wb, wsResumen, 'Resumen_Mensual');
