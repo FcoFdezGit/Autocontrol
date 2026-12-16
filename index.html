@@ -315,8 +315,10 @@
       margin: 0;
       padding: 0;
       width: 100%;
+      height: 100%;
+      height: 100dvh;
       max-width: 100vw;
-      overflow-x: hidden;
+      overflow: hidden;
       background-color: #0E3B52;
     }
 
@@ -324,15 +326,44 @@
       margin: 0;
       padding: 0;
       width: 100%;
+      height: 100%;
+      height: 100dvh;
       max-width: 100vw;
-      min-height: 100vh;
-      overflow-x: hidden;
+      overflow: hidden;
       background-color: var(--bg-app);
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 15px;
       line-height: 1.4;
       -webkit-font-smoothing: antialiased;
+    }
+
+    #app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg-app);
+    }
+
+    #app-shell.header-unpinned-shell {
+      display: block;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #app-shell.header-unpinned-shell #main-content {
+      overflow-y: visible;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    }
+
+    #app-shell.header-unpinned-shell #bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
     }
 
     button, input, select, textarea {
@@ -514,23 +545,15 @@
        CABECERA FIJA DUAL SEAT · CUPRA (100% OPACA HASTA BORDE SUPERIOR)
        ============================================================ */
     #app-header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 8000;
-      background-color: #0E3B52;
-      background: linear-gradient(180deg, #0E3B52 0%, #0E3B52 52%, #082738 100%);
-      border-bottom: 1.5px solid #C58356;
-      padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
-      padding-bottom: 10px;
-      padding-left: 12px;
-      padding-right: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
-    }
-
-    #app-header.header-unpinned {
+      flex-shrink: 0;
       position: relative;
+      z-index: 8000;
+      width: 100%;
+      background-color: #0E3B52;
+      background: linear-gradient(180deg, #0E3B52 0%, #0E3B52 55%, #082738 100%);
+      border-bottom: 1.5px solid #C58356;
+      padding: calc(env(safe-area-inset-top, 0px) + 6px) 12px 8px 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
     }
 
     .header-inner {
@@ -647,12 +670,14 @@
        CONTENEDOR PRINCIPAL, BARRA OFFLINE Y PESTAÑAS
        ============================================================ */
     #main-content {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
       max-width: 680px;
       margin: 0 auto;
-      padding-top: calc(env(safe-area-inset-top, 0px) + 72px);
-      padding-left: 12px;
-      padding-right: 12px;
-      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 8px 10px 14px 10px;
     }
 
     .sync-status-bar {
@@ -660,12 +685,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      margin-bottom: 7px;
+      font-size: 11.5px;
       font-weight: 700;
-      line-height: 1.3;
+      line-height: 1.25;
     }
 
     .sync-status-bar.visible {
@@ -691,6 +716,49 @@
     .tab-panel.active {
       display: block;
       animation: panelFade 0.2s ease;
+    }
+
+    #tab-resumen.active {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 100%;
+      justify-content: space-between;
+    }
+
+    #tab-resumen .card {
+      padding: 9px 11px;
+      margin-bottom: 0;
+      border-radius: 14px;
+    }
+
+    #tab-resumen .card-header {
+      margin-bottom: 6px;
+    }
+
+    #tab-resumen .card-title {
+      font-size: 13px;
+    }
+
+    #tab-resumen .kpi-cell {
+      padding: 6px 8px;
+      border-radius: 10px;
+    }
+
+    #tab-resumen .kpi-label {
+      margin-bottom: 2px;
+    }
+
+    #tab-resumen .kpi-val {
+      font-size: clamp(13.5px, 3.8vw, 15px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #tab-resumen .progress-track {
+      height: 6px;
+      margin-top: 6px;
     }
 
     @keyframes panelFade {
@@ -776,20 +844,28 @@
     }
 
     /* ============================================================
-       VEHÍCULO ACTUAL EN RESUMEN (SIN CORTES EN VERTICAL)
+       VEHÍCULO ACTUAL EN RESUMEN (DISEÑO COMPACTO HORIZONTAL SIN CORTES)
        ============================================================ */
     .vehicle-hero-box {
       display: flex;
       flex-direction: column;
+      gap: 7px;
+    }
+
+    .vehicle-hero-top {
+      display: flex;
       align-items: center;
       gap: 10px;
+      width: 100%;
     }
 
     .compact-photo-frame {
       position: relative;
-      width: 170px;
+      width: 112px;
+      height: 64px;
       aspect-ratio: 16 / 9;
-      border-radius: 12px;
+      flex-shrink: 0;
+      border-radius: 10px;
       overflow: hidden;
       border: 1.5px solid var(--border-strong);
       background: var(--bg-card-soft);
@@ -797,7 +873,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
     }
 
     .compact-photo-frame img {
@@ -809,14 +885,14 @@
 
     .compact-photo-zoom {
       position: absolute;
-      right: 6px;
-      bottom: 6px;
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
+      right: 4px;
+      bottom: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
       background: rgba(7, 19, 29, 0.85);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 10.5px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -828,12 +904,21 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 2px;
       color: var(--text-muted);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       text-align: center;
-      padding: 6px;
+      padding: 4px;
+    }
+
+    .vehicle-hero-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
     }
 
     .vehicle-identity-row {
@@ -846,14 +931,37 @@
     }
 
     .vehicle-model-name {
-      font-size: clamp(14.5px, 4vw, 17px);
+      font-size: clamp(13.5px, 3.8vw, 15.5px);
       font-weight: 800;
       color: var(--text-main);
-      line-height: 1.25;
+      line-height: 1.2;
       min-width: 0;
+      max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .date-box-inline {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 5px 8px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .date-box-inline .date-box-label {
+      font-size: 9.5px;
+      margin: 0;
+    }
+
+    .date-box-inline .date-box-val {
+      font-size: clamp(11.5px, 3.1vw, 12.5px);
+      margin-top: 0;
     }
 
     /* Matrícula española en una sola línea sin cortes ni asteriscos */
@@ -1477,17 +1585,13 @@
        BARRA INFERIOR FIJA DE 5 PESTAÑAS (ICONOS SVG LINEALES EXACTOS)
        ============================================================ */
     #bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      flex-shrink: 0;
+      position: relative;
       z-index: 9500;
+      width: 100%;
       background-color: var(--nav-bg);
       border-top: 1px solid var(--nav-border);
-      padding-top: 6px;
-      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
-      padding-left: 6px;
-      padding-right: 6px;
+      padding: 6px 6px max(12px, env(safe-area-inset-bottom, 0px)) 6px;
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 4px;
@@ -1726,8 +1830,9 @@
   </script>
 
   <!-- ============================================================
-       2. CABECERA FIJA DUAL (SEAT 3D CROMADO + CUPRA COBRE, 100% OPACA)
+       2. APP-SHELL (CABECERA + CONTENIDO SCROLLABLE + BARRA INFERIOR)
        ============================================================ -->
+  <div id="app-shell">
   <header id="app-header">
     <div class="header-inner">
       <div class="brand-cluster">
@@ -1816,32 +1921,32 @@
           <button type="button" id="btn-resumen-import-xlsx" class="btn btn-copper" style="flex: 1;">📥 Importar Excel</button>
           <button type="button" id="btn-resumen-go-settings" class="btn btn-soft" style="flex: 1;">⚙️ Ajustes</button>
         </div>
-      </div>
-
-      <!-- Tarjeta Vehículo Actual -->
+      <!-- Tarjeta Vehículo Actual (compacta horizontal) -->
       <div id="resumen-vehicle-card" class="card">
         <div class="vehicle-hero-box">
-          <div id="resumen-photo-frame" class="compact-photo-frame" title="Tocar para ampliar foto">
-            <div class="compact-photo-empty">
-              <span>📷</span>
-              <span>Sin foto</span>
+          <div class="vehicle-hero-top">
+            <div id="resumen-photo-frame" class="compact-photo-frame" title="Tocar para ampliar foto">
+              <div class="compact-photo-empty">
+                <span>📷</span>
+                <span>Sin foto</span>
+              </div>
             </div>
-          </div>
 
-          <div class="vehicle-identity-row">
-            <div id="resumen-model" class="vehicle-model-name">Vehículo sin configurar</div>
-            <div id="resumen-plate-box" class="es-plate" style="display: none;">
-              <div class="es-plate-eu">E</div>
-              <div id="resumen-plate-text" class="es-plate-num">0000 XXX</div>
+            <div class="vehicle-hero-info">
+              <div id="resumen-model" class="vehicle-model-name">Vehículo sin configurar</div>
+              <div id="resumen-plate-box" class="es-plate" style="display: none;">
+                <div class="es-plate-eu">E</div>
+                <div id="resumen-plate-text" class="es-plate-num">0000 XXX</div>
+              </div>
             </div>
           </div>
 
           <div class="dates-two-col">
-            <div class="date-box">
+            <div class="date-box-inline">
               <div class="date-box-label">Recogida</div>
               <div id="resumen-pickup-val" class="date-box-val">Sin definir</div>
             </div>
-            <div class="date-box">
+            <div class="date-box-inline">
               <div class="date-box-label">Entrega</div>
               <div id="resumen-delivery-val" class="date-box-val">Sin definir</div>
             </div>
@@ -2322,6 +2427,7 @@
       <span>Ajustes</span>
     </button>
   </nav>
+  </div> <!-- Fin #app-shell -->
 
   <!-- Micro-script independiente de navegación inferior -->
   <script>
@@ -2342,6 +2448,10 @@
             btns[j].classList.remove('active');
           }
         }
+        var mc = document.getElementById('main-content');
+        if (mc) mc.scrollTop = 0;
+        var shell = document.getElementById('app-shell');
+        if (shell) shell.scrollTop = 0;
         window.scrollTo(0, 0);
         if (typeof window.__onTabChanged === 'function') {
           window.__onTabChanged(tabName);
@@ -3175,17 +3285,17 @@
 
         var header = $('app-header');
         var main = $('main-content');
+        var shell = $('app-shell');
+        var main = $('main-content');
         var chkFixed = $('chk-fixed-header');
         if (chkFixed) chkFixed.checked = state.fixedHeader;
 
-        if (header && main) {
+        if (shell && main) {
+          main.style.paddingTop = '';
           if (state.fixedHeader) {
-            header.classList.remove('header-unpinned');
-            var h = header.offsetHeight || 62;
-            main.style.paddingTop = (h + 12) + 'px';
+            shell.classList.remove('header-unpinned-shell');
           } else {
-            header.classList.add('header-unpinned');
-            main.style.paddingTop = '12px';
+            shell.classList.add('header-unpinned-shell');
           }
         }
         updateHeaderDeliveryPill();
