@@ -742,7 +742,7 @@
       justify-content: space-between;
       gap: 6px;
       margin-bottom: 10px;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
     }
 
     #tab-resumen .card-header {
@@ -758,9 +758,9 @@
       align-items: center;
       gap: 5px;
       min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: break-word;
+      overflow: visible;
     }
 
     #tab-resumen .card-title {
@@ -914,9 +914,9 @@
       line-height: 1.2;
       min-width: 0;
       max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: break-word;
+      overflow: visible;
     }
 
     .es-plate {
@@ -987,9 +987,9 @@
       color: var(--text-muted, #94a3b8);
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: break-word;
+      overflow: visible;
     }
 
     .date-box-val {
@@ -1045,9 +1045,9 @@
       color: var(--text-muted, #94a3b8);
       line-height: 1.2;
       margin-bottom: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: break-word;
+      overflow: visible;
     }
 
     .kpi-val {
@@ -1055,9 +1055,9 @@
       font-weight: 800;
       color: var(--text-main, #f1f5f9);
       line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: break-word;
+      overflow: visible;
     }
 
     .kpi-val.highlight-copper {
@@ -1080,9 +1080,9 @@
       font-size: clamp(9.5px, 2.6vw, 11px);
       color: var(--text-muted, #94a3b8);
       margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: break-word;
+      overflow: visible;
     }
 
     .progress-track {
@@ -1133,9 +1133,9 @@
       font-size: clamp(11px, 3vw, 12px);
       font-weight: 700;
       color: var(--text-soft, #cbd5e1);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: break-word;
+      overflow: visible;
     }
 
     .form-control {
@@ -1197,9 +1197,9 @@
       cursor: pointer;
       text-align: center;
       text-decoration: none;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: break-word;
+      overflow: visible;
       user-select: none;
       -webkit-user-select: none;
       transition: transform 0.12s ease, opacity 0.15s ease;
@@ -1277,9 +1277,9 @@
 
     .live-preview-row span {
       color: var(--text-soft, #cbd5e1);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: break-word;
+      overflow: visible;
       min-width: 0;
     }
 
@@ -1314,10 +1314,10 @@
     .ki-period {
       font-size: 12px;
       color: var(--text-soft, #cbd5e1);
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: break-word;
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow: visible;
     }
 
     .ki-period strong {
@@ -1613,9 +1613,9 @@
       font-size: clamp(10.5px, 2.8vw, 12px);
       font-weight: 800;
       cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: break-word;
+      overflow: visible;
     }
 
     .segment-btn.active-gas {
@@ -1690,13 +1690,13 @@
       font-size: clamp(10.5px, 2.8vw, 11.5px);
       font-weight: 800;
       color: var(--copper-bright, #e59c6b);
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
     }
 
     .hist-fuel-header span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: break-word;
+      overflow: visible;
     }
 
     .hist-fuel-grid {
@@ -1720,27 +1720,27 @@
       color: var(--text-muted, #94a3b8);
       text-transform: uppercase;
       margin-bottom: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: break-word;
+      overflow: visible;
     }
 
     .hist-fuel-cell-val {
       font-size: clamp(12px, 3.2vw, 13.5px);
       font-weight: 800;
       color: var(--text-main, #f1f5f9);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: break-word;
+      overflow: visible;
     }
 
     .hist-fuel-cell-sub {
       font-size: 10px;
       color: var(--text-muted, #94a3b8);
       margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: break-word;
+      overflow: visible;
     }
 
     /* ============================================================
@@ -2522,7 +2522,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">🏆 Históricos</div>
-          <span class="badge badge-copper">Recogida ↓</span>
+          <button type="button" id="btn-hist-sort" class="badge badge-copper" style="cursor:pointer;" title="Cambiar orden por fecha de recogida">Recogida ↓</button>
         </div>
 
         <div class="kpi-grid-2" style="margin-bottom: 10px;">
@@ -3332,6 +3332,7 @@
           cutoffDay: 15,
           fixedHeader: true,
           theme: 'dark',
+          histSortOrder: 'desc',
           pendingChanges: 0,
           leasingSnoozeUntil: '',
           mileageEntries: [],
@@ -3368,6 +3369,7 @@
           cutoffDay: getControlDay(pu, de),
           fixedHeader: raw.fixedHeader !== false,
           theme: raw.theme === 'light' ? 'light' : 'dark',
+          histSortOrder: raw.histSortOrder === 'asc' ? 'asc' : 'desc',
           pendingChanges: Math.max(0, parseInt(pendingVal, 10) || 0),
           leasingSnoozeUntil: parseISO(raw.leasingSnoozeUntil) ? raw.leasingSnoozeUntil : '',
           mileageEntries: Array.isArray(raw.mileageEntries) ? raw.mileageEntries : [],
@@ -3612,14 +3614,19 @@
       }
 
       function sortHistoricalCars(arr) {
+        var asc = (state && state.histSortOrder === 'asc');
         arr.sort(function (a, b) {
           if (!a.pickupDate && !b.pickupDate) return 0;
           if (!a.pickupDate) return 1;
           if (!b.pickupDate) return -1;
-          if (b.pickupDate !== a.pickupDate) {
-            return b.pickupDate.localeCompare(a.pickupDate);
+          if (a.pickupDate !== b.pickupDate) {
+            return asc
+              ? a.pickupDate.localeCompare(b.pickupDate)
+              : b.pickupDate.localeCompare(a.pickupDate);
           }
-          return (b.deliveryDate || '').localeCompare(a.deliveryDate || '');
+          return asc
+            ? (a.deliveryDate || '').localeCompare(b.deliveryDate || '')
+            : (b.deliveryDate || '').localeCompare(a.deliveryDate || '');
         });
       }
 
@@ -4829,6 +4836,10 @@
          RENDERIZADO PESTAÑA 4: HISTÓRICOS
          ============================================================ */
       function renderHistoricos() {
+        var sortBtn = $('btn-hist-sort');
+        if (sortBtn) {
+          sortBtn.textContent = (state.histSortOrder === 'asc') ? 'Recogida ↑' : 'Recogida ↓';
+        }
         sortHistoricalCars(state.historicalCars);
         var list = state.historicalCars;
 
@@ -4899,8 +4910,9 @@
               '</div>'
             );
           }
+          var totalFullSpan = (usedFuelCells.length % 2 === 0) ? ' style="grid-column: 1 / -1;"' : '';
           usedFuelCells.push(
-            '<div class="hist-fuel-cell">' +
+            '<div class="hist-fuel-cell"' + totalFullSpan + '>' +
               '<div class="hist-fuel-cell-lbl">Total gasto</div>' +
               '<div class="hist-fuel-cell-val" style="color: var(--copper-bright, #e59c6b);">' + fmtDec(fuelStats.totalAmount) + ' €</div>' +
               '<div class="hist-fuel-cell-sub">' + fuelStats.matchingCount + ' reg.</div>' +
@@ -5694,6 +5706,11 @@
         });
 
         /* Históricos */
+        on('btn-hist-sort', 'click', function () {
+          state.histSortOrder = (state.histSortOrder === 'asc') ? 'desc' : 'asc';
+          saveState(false);
+          renderHistoricos();
+        });
         on('btn-new-hist', 'click', function () { openHistModal(null); });
         on('btn-close-hist-modal', 'click', closeHistModal);
         on('btn-cancel-hist-form', 'click', closeHistModal);
