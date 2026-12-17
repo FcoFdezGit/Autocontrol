@@ -2488,6 +2488,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">💶 Totales combustible</div>
+          <span class="badge badge-copper">Coche actual</span>
         </div>
         <div class="kpi-grid-2" style="margin-bottom: 8px;">
           <div class="kpi-cell">
@@ -4759,11 +4760,12 @@
 
       function renderExpenses() {
         var gasTotal = 0, gasLiters = 0, dieselTotal = 0, dieselLiters = 0, gncTotal = 0, gncKg = 0, evTotal = 0, evKw = 0;
+        var curExpenses = currentVehicleExpenses();
         var sorted = state.expenses.slice().sort(function (a, b) {
           return b.date.localeCompare(a.date);
         });
 
-        sorted.forEach(function (e) {
+        curExpenses.forEach(function (e) {
           if (e.type === 'electrico') { evTotal += e.amount; evKw += e.quantity; }
           else if (e.type === 'gnc') { gncTotal += e.amount; gncKg += e.quantity; }
           else if (e.type === 'gasoil') { dieselTotal += e.amount; dieselLiters += e.quantity; }
@@ -4779,7 +4781,7 @@
         $('exp-sum-ev').textContent = fmtDec(evTotal) + ' €';
         $('exp-sum-kw').textContent = fmtDec(evKw) + ' kW';
         $('exp-sum-total').textContent = fmtDec(gasTotal + dieselTotal + gncTotal + evTotal) + ' €';
-        $('exp-sum-count').textContent = sorted.length + ' reg.';
+        $('exp-sum-count').textContent = curExpenses.length + ' reg.';
 
         var listEl = $('expenses-list');
         if (sorted.length === 0) {
