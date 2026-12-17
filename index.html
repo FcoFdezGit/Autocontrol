@@ -1595,7 +1595,7 @@
        ============================================================ */
     .segment-control-3 {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 5px;
       background-color: var(--bg-input, #091723);
       padding: 4px;
@@ -2446,8 +2446,6 @@
 
         <div class="segment-control-3">
           <button type="button" id="seg-btn-gas" class="segment-btn active-gas">⛽ Gasolina</button>
-          <button type="button" id="seg-btn-diesel" class="segment-btn">🛢️ Gasoil</button>
-          <button type="button" id="seg-btn-gnc" class="segment-btn">🌿 GNC</button>
           <button type="button" id="seg-btn-ev" class="segment-btn">⚡ Eléctrico</button>
         </div>
 
@@ -2495,18 +2493,6 @@
             <div class="kpi-label">⛽ Gasolina</div>
             <div id="exp-sum-gas" class="kpi-val">0,00 €</div>
             <div id="exp-sum-gas-l" class="kpi-sub">0,00 L</div>
-          </div>
-          <div class="kpi-cell">
-            <div class="kpi-label">🛢️ Gasoil</div>
-            <div id="exp-sum-diesel" class="kpi-val">0,00 €</div>
-            <div id="exp-sum-diesel-l" class="kpi-sub">0,00 L</div>
-          </div>
-        </div>
-        <div class="kpi-grid-2" style="margin-bottom: 8px;">
-          <div class="kpi-cell">
-            <div class="kpi-label">🌿 GNC</div>
-            <div id="exp-sum-gnc" class="kpi-val">0,00 €</div>
-            <div id="exp-sum-gnc-kg" class="kpi-sub">0,00 kg</div>
           </div>
           <div class="kpi-cell">
             <div class="kpi-label">⚡ Eléctrico</div>
@@ -4730,10 +4716,10 @@
       function setExpenseTypeUI(type) {
         var norm = normalizeExpenseType(type);
         $('exp-type').value = norm;
-        $('seg-btn-gas').className = 'segment-btn' + (norm === 'gasolina' ? ' active-gas' : '');
-        $('seg-btn-diesel').className = 'segment-btn' + (norm === 'gasoil' ? ' active-diesel' : '');
-        $('seg-btn-gnc').className = 'segment-btn' + (norm === 'gnc' ? ' active-gnc' : '');
-        $('seg-btn-ev').className = 'segment-btn' + (norm === 'electrico' ? ' active-ev' : '');
+        if ($('seg-btn-gas')) $('seg-btn-gas').className = 'segment-btn' + (norm === 'gasolina' ? ' active-gas' : '');
+        if ($('seg-btn-diesel')) $('seg-btn-diesel').className = 'segment-btn' + (norm === 'gasoil' ? ' active-diesel' : '');
+        if ($('seg-btn-gnc')) $('seg-btn-gnc').className = 'segment-btn' + (norm === 'gnc' ? ' active-gnc' : '');
+        if ($('seg-btn-ev')) $('seg-btn-ev').className = 'segment-btn' + (norm === 'electrico' ? ' active-ev' : '');
 
         if (norm === 'electrico') {
           $('lbl-exp-unit-price').textContent = 'Precio (€/kW)';
@@ -4774,10 +4760,10 @@
 
         $('exp-sum-gas').textContent = fmtDec(gasTotal) + ' €';
         $('exp-sum-gas-l').textContent = fmtDec(gasLiters) + ' L';
-        $('exp-sum-diesel').textContent = fmtDec(dieselTotal) + ' €';
-        $('exp-sum-diesel-l').textContent = fmtDec(dieselLiters) + ' L';
-        $('exp-sum-gnc').textContent = fmtDec(gncTotal) + ' €';
-        $('exp-sum-gnc-kg').textContent = fmtDec(gncKg) + ' kg';
+        if ($('exp-sum-diesel')) $('exp-sum-diesel').textContent = fmtDec(dieselTotal) + ' €';
+        if ($('exp-sum-diesel-l')) $('exp-sum-diesel-l').textContent = fmtDec(dieselLiters) + ' L';
+        if ($('exp-sum-gnc')) $('exp-sum-gnc').textContent = fmtDec(gncTotal) + ' €';
+        if ($('exp-sum-gnc-kg')) $('exp-sum-gnc-kg').textContent = fmtDec(gncKg) + ' kg';
         $('exp-sum-ev').textContent = fmtDec(evTotal) + ' €';
         $('exp-sum-kw').textContent = fmtDec(evKw) + ' kW';
         $('exp-sum-total').textContent = fmtDec(gasTotal + dieselTotal + gncTotal + evTotal) + ' €';
@@ -5588,8 +5574,6 @@
         /* Gastos */
         if ($('exp-date')) $('exp-date').value = todayISO();
         on('seg-btn-gas', 'click', function () { setExpenseTypeUI('gasolina'); });
-        on('seg-btn-diesel', 'click', function () { setExpenseTypeUI('gasoil'); });
-        on('seg-btn-gnc', 'click', function () { setExpenseTypeUI('gnc'); });
         on('seg-btn-ev', 'click', function () { setExpenseTypeUI('electrico'); });
         on('exp-amount', 'input', autoCalcExpenseQuantity);
         on('exp-unit-price', 'input', autoCalcExpenseQuantity);
