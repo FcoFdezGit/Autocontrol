@@ -1290,262 +1290,6 @@
       color: var(--text-main, #f1f5f9);
     }
 
-    /* ============================================================
-       PANEL DE CONTROL KM (VISTA PREVIA DE LA LECTURA)
-       ============================================================ */
-    .km-insight {
-      background-color: var(--bg-card-soft, #13283a);
-      border: 1px solid var(--border-strong, rgba(197, 131, 86, 0.5));
-      border-radius: 14px;
-      padding: 11px;
-      margin-bottom: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .ki-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .ki-period {
-      font-size: 12px;
-      color: var(--text-soft, #cbd5e1);
-      white-space: nowrap;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .ki-period strong {
-      font-size: 13px;
-      color: var(--text-main, #f1f5f9);
-    }
-
-    .ki-hint {
-      font-size: 11.5px;
-      line-height: 1.3;
-      color: var(--text-muted, #94a3b8);
-      margin-top: -4px;
-    }
-
-    .ki-replace {
-      font-size: 11.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      color: var(--amber, #f59e0b);
-      background-color: var(--amber-bg, rgba(245, 158, 11, 0.16));
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 9px;
-      padding: 6px 9px;
-    }
-
-    .ki-info {
-      font-size: 11.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      color: var(--blue, #38bdf8);
-      background-color: var(--blue-bg, rgba(56, 189, 248, 0.14));
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 9px;
-      padding: 6px 9px;
-    }
-
-    .ki-hero {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 11px;
-      border-radius: 12px;
-      background-color: var(--bg-input, #091723);
-      border: 1px solid var(--border-subtle, rgba(197, 131, 86, 0.24));
-      border-left: 4px solid var(--blue, #38bdf8);
-    }
-
-    .ki-hero.state-over { border-left-color: var(--red, #f43f5e); }
-    .ki-hero.state-under { border-left-color: var(--green, #10b981); }
-
-    .ki-hero-val {
-      font-size: 25px;
-      font-weight: 800;
-      line-height: 1.05;
-      white-space: nowrap;
-      color: var(--blue, #38bdf8);
-    }
-
-    .ki-hero.state-over .ki-hero-val { color: var(--red, #f43f5e); }
-    .ki-hero.state-under .ki-hero-val { color: var(--green, #10b981); }
-
-    .ki-hero-lbl {
-      margin-top: 3px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted, #94a3b8);
-      line-height: 1.2;
-    }
-
-    .ki-hero-side {
-      text-align: right;
-      min-width: 0;
-    }
-
-    .ki-hero-days {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--text-main, #f1f5f9);
-      line-height: 1.25;
-    }
-
-    .ki-hero-theo {
-      margin-top: 3px;
-      font-size: 11px;
-      color: var(--text-muted, #94a3b8);
-      line-height: 1.25;
-    }
-
-    .ki-bars {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .ki-bar-row {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .ki-bar-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      font-size: 11.5px;
-      color: var(--text-soft, #cbd5e1);
-    }
-
-    .ki-bar-top span {
-      white-space: nowrap;
-    }
-
-    .ki-bar-top strong {
-      font-size: 11.5px;
-      color: var(--text-main, #f1f5f9);
-      white-space: nowrap;
-    }
-
-    .ki-bar {
-      position: relative;
-      height: 9px;
-      border-radius: 999px;
-      background-color: var(--bg-input, #091723);
-      border: 1px solid var(--border-subtle, rgba(197, 131, 86, 0.24));
-    }
-
-    .ki-bar-fill {
-      height: 100%;
-      width: 0;
-      border-radius: 999px;
-      background: var(--blue, #38bdf8);
-      transition: width 0.3s ease;
-    }
-
-    .ki-bar-fill.state-over { background: linear-gradient(90deg, #e11d48 0%, #fb7185 100%); }
-    .ki-bar-fill.state-under { background: linear-gradient(90deg, #059669 0%, #34d399 100%); }
-
-    .ki-bar-mark {
-      position: absolute;
-      top: -3px;
-      bottom: -3px;
-      left: 0;
-      width: 2px;
-      margin-left: -1px;
-      border-radius: 2px;
-      background-color: var(--text-main, #f1f5f9);
-      opacity: 0.9;
-    }
-
-    .ki-bar-legend {
-      font-size: 10.5px;
-      color: var(--text-muted, #94a3b8);
-      line-height: 1.2;
-    }
-
-    .ki-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .ki-grid .kpi-cell {
-      background-color: var(--bg-input, #091723);
-      padding: 8px 9px;
-    }
-
-    .ki-grid .kpi-sub {
-      white-space: normal;
-      overflow: visible;
-      line-height: 1.25;
-    }
-
-    .ki-note {
-      font-size: 11.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      color: var(--amber, #f59e0b);
-    }
-
-    .ki-exhaust {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 9px 11px;
-      border-radius: 12px;
-      background-color: var(--bg-input, #091723);
-      border: 1px solid var(--border-subtle, rgba(197, 131, 86, 0.24));
-    }
-
-    .ki-exhaust-ico {
-      font-size: 21px;
-      line-height: 1.1;
-      flex-shrink: 0;
-    }
-
-    .ki-exhaust-text {
-      min-width: 0;
-    }
-
-    .ki-exhaust-title {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--text-muted, #94a3b8);
-      line-height: 1.2;
-    }
-
-    .ki-exhaust-val {
-      margin-top: 2px;
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--text-main, #f1f5f9);
-      line-height: 1.2;
-    }
-
-    .ki-exhaust.state-over .ki-exhaust-val { color: var(--red, #f43f5e); }
-    .ki-exhaust.state-under .ki-exhaust-val { color: var(--green, #10b981); }
-
-    .ki-exhaust-sub {
-      margin-top: 3px;
-      font-size: 11.5px;
-      color: var(--text-muted, #94a3b8);
-      line-height: 1.3;
-    }
-
     .record-item {
       background-color: var(--bg-card-soft, #13283a);
       border: 1px solid var(--border-subtle, rgba(197, 131, 86, 0.24));
@@ -1591,11 +1335,11 @@
     }
 
     /* ============================================================
-       SELECTOR TIPO GASTO (GASOLINA / GASOIL / ELÉCTRICO kW)
+       SELECTOR TIPO GASTO (GASOLINA / GASOIL / GNC / ELÉCTRICO kW)
        ============================================================ */
-    .segment-control-3 {
+    .segment-control-4 {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 5px;
       background-color: var(--bg-input, #091723);
       padding: 4px;
@@ -1625,6 +1369,11 @@
 
     .segment-btn.active-diesel {
       background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      color: #ffffff;
+    }
+
+    .segment-btn.active-gnc {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
       color: #ffffff;
     }
 
@@ -2321,71 +2070,29 @@
             </div>
           </div>
 
-          <div id="km-live-preview" class="km-insight">
-            <div class="ki-head">
-              <div class="ki-period">📆 Periodo <strong id="prev-period-range">—</strong></div>
-              <span id="ki-day-chip" class="badge badge-blue">—</span>
+          <div id="km-live-preview" class="live-preview-box">
+            <div class="live-preview-row">
+              <span>Periodo activo:</span>
+              <strong id="prev-period-range">—</strong>
             </div>
-            <div id="ki-hint" class="ki-hint" style="display: none;"></div>
-            <div id="prev-replace-row" class="ki-replace" style="display: none;">
-              <span id="prev-replace-text"></span>
+            <div id="prev-replace-row" class="live-preview-row" style="display: none;">
+              <span id="prev-replace-text" style="color: var(--amber, #f59e0b); font-weight: 700;"></span>
             </div>
-
-            <div id="ki-hero" class="ki-hero">
-              <div>
-                <div id="ki-hero-val" class="ki-hero-val">0 km</div>
-                <div id="ki-hero-lbl" class="ki-hero-lbl">En objetivo</div>
-              </div>
-              <div class="ki-hero-side">
-                <div id="ki-hero-days" class="ki-hero-days">—</div>
-                <div id="ki-hero-theo" class="ki-hero-theo">—</div>
-              </div>
+            <div class="live-preview-row">
+              <span id="prev-theo-label">Base + prop. (0d):</span>
+              <strong id="prev-theo-ref">0 km</strong>
             </div>
-
-            <div class="ki-bars">
-              <div class="ki-bar-row">
-                <div class="ki-bar-top"><span>Cupo al cierre del periodo</span><strong id="ki-period-bar-txt">—</strong></div>
-                <div class="ki-bar"><div id="ki-period-fill" class="ki-bar-fill"></div><div id="ki-period-mark" class="ki-bar-mark"></div></div>
-              </div>
-              <div class="ki-bar-row">
-                <div class="ki-bar-top"><span>Cupo del contrato</span><strong id="ki-contract-bar-txt">—</strong></div>
-                <div class="ki-bar"><div id="ki-contract-fill" class="ki-bar-fill"></div><div id="ki-contract-mark" class="ki-bar-mark"></div></div>
-              </div>
-              <div class="ki-bar-legend">La marca vertical indica dónde deberías ir a esta fecha.</div>
+            <div class="live-preview-row">
+              <span>Desviación:</span>
+              <strong id="prev-dev-ref">Sin desviación (0 km)</strong>
             </div>
-
-            <div class="ki-grid">
-              <div class="kpi-cell">
-                <div class="kpi-label">Tu ritmo</div>
-                <div id="ki-pace-val" class="kpi-val">0 km/d</div>
-                <div id="ki-pace-sub" class="kpi-sub">—</div>
-              </div>
-              <div class="kpi-cell">
-                <div class="kpi-label">Ritmo permitido</div>
-                <div id="ki-allowed-val" class="kpi-val highlight-blue">0 km/d</div>
-                <div id="ki-allowed-sub" class="kpi-sub">—</div>
-              </div>
-              <div class="kpi-cell">
-                <div class="kpi-label">Quedan este periodo</div>
-                <div id="ki-left-val" class="kpi-val">0 km</div>
-                <div id="ki-left-sub" class="kpi-sub">—</div>
-              </div>
-              <div class="kpi-cell">
-                <div class="kpi-label">Cierre periodo (proy.)</div>
-                <div id="ki-proj-val" class="kpi-val">0 km</div>
-                <div id="ki-proj-sub" class="kpi-sub">—</div>
-              </div>
+            <div class="live-preview-row">
+              <span>Proyección cierre:</span>
+              <strong id="prev-month-proj">0 km</strong>
             </div>
-
-            <div id="ki-note" class="ki-note" style="display: none;"></div>
-
-            <div id="ki-exhaust" class="ki-exhaust">
-              <div id="ki-exhaust-ico" class="ki-exhaust-ico">🏁</div>
-              <div class="ki-exhaust-text">
-                <div id="ki-exhaust-title" class="ki-exhaust-title">—</div>
-                <div id="ki-exhaust-val" class="ki-exhaust-val">—</div>
-                <div id="ki-exhaust-sub" class="ki-exhaust-sub">—</div>
-              </div>
+            <div class="live-preview-row">
+              <span>Ritmo / Margen:</span>
+              <strong id="prev-daily-pace">0 km/d · —</strong>
             </div>
           </div>
 
@@ -2418,7 +2125,6 @@
           <span><span class="legend-dot" style="background:#c58356;"></span>Km periodo</span>
           <span><span class="legend-dot" style="background:#38bdf8;"></span>Límite mensual</span>
         </div>
-        <div id="chart-monthly-note" class="ki-bar-legend" style="display: none; text-align: center; margin-top: 5px;">Barras tenues: periodos sin lectura (km repartidos entre ellos).</div>
       </div>
 
       <!-- Historial de lecturas -->
@@ -2439,9 +2145,10 @@
           <div class="card-title">⛽⚡ Registrar gasto</div>
         </div>
 
-        <div class="segment-control-3">
+        <div class="segment-control-4">
           <button type="button" id="seg-btn-gas" class="segment-btn active-gas">⛽ Gasolina</button>
           <button type="button" id="seg-btn-diesel" class="segment-btn">🛢️ Gasoil</button>
+          <button type="button" id="seg-btn-gnc" class="segment-btn">💨 GNC</button>
           <button type="button" id="seg-btn-ev" class="segment-btn">⚡ Eléctrico</button>
         </div>
 
@@ -2495,17 +2202,24 @@
             <div id="exp-sum-diesel-l" class="kpi-sub">0,00 L</div>
           </div>
         </div>
-        <div class="kpi-grid-2">
+        <div class="kpi-grid-2" style="margin-bottom: 8px;">
+          <div class="kpi-cell">
+            <div class="kpi-label">💨 GNC</div>
+            <div id="exp-sum-gnc" class="kpi-val">0,00 €</div>
+            <div id="exp-sum-gnc-kg" class="kpi-sub">0,00 kg</div>
+          </div>
           <div class="kpi-cell">
             <div class="kpi-label">⚡ Eléctrico</div>
             <div id="exp-sum-ev" class="kpi-val">0,00 €</div>
             <div id="exp-sum-kw" class="kpi-sub">0,00 kW</div>
           </div>
-          <div class="kpi-cell">
-            <div class="kpi-label">Total</div>
-            <div id="exp-sum-total" class="kpi-val highlight-copper">0,00 €</div>
-            <div id="exp-sum-count" class="kpi-sub">0 reg.</div>
+        </div>
+        <div class="kpi-cell" style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <div>
+            <div class="kpi-label" style="margin-bottom: 1px;">Total acumulado</div>
+            <div id="exp-sum-count" class="kpi-sub" style="margin-top: 0;">0 reg.</div>
           </div>
+          <div id="exp-sum-total" class="kpi-val highlight-copper" style="font-size: 17px;">0,00 €</div>
         </div>
       </div>
 
@@ -2914,10 +2628,6 @@
       var XLSX_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
       var XLSX_CACHE_NAME = 'autocontrol-libs-v2';
       var XLSX_CACHE_KEY = 'autocontrol_xlsx_cache_v1';
-      /* Hash SRI fijado de SheetJS 0.20.3 (formato 'sha384-...'). Si se rellena, se exige siempre.
-         Vacío = se fija solo el hash de la primera descarga y se rechaza cualquier cambio posterior. */
-      var XLSX_SRI = '';
-      var XLSX_TOFU_KEY = 'autocontrol_xlsx_sha384_0.20.3';
       var LEGACY_KEYS = [
         'autocontrol_data',
         'autocontrol_v1',
@@ -2934,14 +2644,6 @@
       var pendingConfirmCallback = null;
       var leasingCheckedOnStartup = false;
       var xlsxLoadingPromise = null;
-
-      /* Fotos en IndexedDB (localStorage solo guarda datos ligeros) */
-      var PHOTO_DB_NAME = 'autocontrol_photos_v1';
-      var PHOTO_STORE = 'photos';
-      var photoDb = null;
-      var photoStoreReady = false;
-      var photoSnapshot = Object.create(null);
-      var photoSyncChain = Promise.resolve(true);
 
       function $(id) {
         return document.getElementById(id);
@@ -2967,40 +2669,6 @@
         return typeof window.XLSX !== 'undefined';
       }
 
-      function sha384Base64(buffer) {
-        if (!(window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === 'function')) {
-          return Promise.resolve('');
-        }
-        return window.crypto.subtle.digest('SHA-384', buffer).then(function (digest) {
-          var bytes = new Uint8Array(digest);
-          var bin = '';
-          for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-          return btoa(bin);
-        });
-      }
-
-      function expectedXlsxHash() {
-        if (XLSX_SRI) return XLSX_SRI.replace(/^sha384-/, '');
-        try { return localStorage.getItem(XLSX_TOFU_KEY) || ''; } catch (e) { return ''; }
-      }
-
-      /* Comprueba el hash y solo ejecuta la librería si coincide. Devuelve 'ok' | 'mismatch' | 'nohash' | 'initfail' */
-      function verifyAndInjectXlsx(buffer) {
-        return sha384Base64(buffer).then(function (hash) {
-          if (hash) {
-            var expected = expectedXlsxHash();
-            if (expected && expected !== hash) return 'mismatch';
-            if (!expected) {
-              try { localStorage.setItem(XLSX_TOFU_KEY, hash); } catch (e) {}
-            }
-          } else if (XLSX_SRI) {
-            return 'nohash';
-          }
-          var code = new TextDecoder('utf-8').decode(buffer);
-          return injectXlsxCode(code) ? 'ok' : 'initfail';
-        });
-      }
-
       function loadXlsxViaScriptTag() {
         return new Promise(function (resolve) {
           if (typeof window.XLSX !== 'undefined') { resolve(true); return; }
@@ -3014,11 +2682,6 @@
           tag.id = 'xlsx-script-tag';
           tag.src = XLSX_URL;
           tag.async = true;
-          var known = expectedXlsxHash();
-          if (known) {
-            tag.integrity = 'sha384-' + known;
-            tag.crossOrigin = 'anonymous';
-          }
           tag.onload = function () { resolve(typeof window.XLSX !== 'undefined'); };
           tag.onerror = function () { resolve(false); };
           document.head.appendChild(tag);
@@ -3033,11 +2696,6 @@
 
         var hasCacheApi = typeof caches !== 'undefined' && caches && typeof caches.open === 'function';
 
-        function dropCache() {
-          if (!hasCacheApi) return Promise.resolve();
-          return caches.open(XLSX_CACHE_NAME).then(function (c) { return c.delete(XLSX_URL); }).catch(function () {});
-        }
-
         function fromNetwork() {
           if (typeof navigator !== 'undefined' && navigator.onLine === false) {
             return Promise.resolve(false);
@@ -3045,20 +2703,14 @@
           return fetch(XLSX_URL).then(function (resp) {
             if (!resp.ok) throw new Error('HTTP ' + resp.status);
             var copy = resp.clone();
-            return resp.arrayBuffer().then(function (buf) {
-              return verifyAndInjectXlsx(buf).then(function (res) {
-                if (res === 'mismatch' || res === 'nohash') {
-                  showToast('Integridad del motor Excel no válida: no se ha cargado');
-                  return false;
-                }
-                if (res !== 'ok') throw new Error('SheetJS init failed');
-                if (hasCacheApi) {
-                  return caches.open(XLSX_CACHE_NAME).then(function (c) {
-                    return c.put(XLSX_URL, copy);
-                  }).catch(function () {}).then(function () { return true; });
-                }
-                return true;
-              });
+            return resp.text().then(function (code) {
+              if (!injectXlsxCode(code)) throw new Error('SheetJS init failed');
+              if (hasCacheApi) {
+                return caches.open(XLSX_CACHE_NAME).then(function (c) {
+                  return c.put(XLSX_URL, copy);
+                }).catch(function () {}).then(function () { return true; });
+              }
+              return true;
             });
           }).catch(function () {
             return loadXlsxViaScriptTag();
@@ -3069,13 +2721,13 @@
           ? caches.open(XLSX_CACHE_NAME)
               .then(function (c) { return c.match(XLSX_URL); })
               .then(function (hit) {
-                if (!hit) return fromNetwork();
-                return hit.arrayBuffer().then(function (buf) {
-                  return verifyAndInjectXlsx(buf);
-                }).then(function (res) {
-                  if (res === 'ok') return true;
-                  return dropCache().then(fromNetwork);
-                });
+                if (hit) {
+                  return hit.text().then(function (code) {
+                    if (injectXlsxCode(code)) return true;
+                    return fromNetwork();
+                  });
+                }
+                return fromNetwork();
               })
               .catch(function () { return fromNetwork(); })
           : fromNetwork()
@@ -3185,7 +2837,7 @@
       }
 
       function fmtInt(n) {
-        return (Math.round(Number(n) || 0) || 0).toLocaleString('es-ES');
+        return Math.round(Number(n) || 0).toLocaleString('es-ES');
       }
 
       function fmtDec(n, dec) {
@@ -3279,13 +2931,12 @@
       function getControlDay(pickupDate, deliveryDate) {
         var dt = parseISO(pickupDate) || parseISO(deliveryDate);
         if (!dt) return 15;
-        return Math.min(31, Math.max(1, dt.getDate()));
+        return Math.min(28, Math.max(1, dt.getDate()));
       }
 
       function formatControlDayDescription(controlDay) {
         var d = Math.min(31, Math.max(1, parseInt(controlDay, 10) || 15));
         if (d === 1) return 'Día 1 (del 1 al fin de mes)';
-        if (d > 28) return 'Día ' + d + ' (último día en meses cortos)';
         return 'Día ' + d + ' (del ' + d + ' al ' + (d - 1) + ' mes sig.)';
       }
 
@@ -3296,11 +2947,17 @@
         var m = dt.getMonth();
         var day = dt.getDate();
 
-        /* Inicio = día d (o último día si el mes es más corto); fin = víspera del siguiente inicio */
-        var thisStart = makeSafeDate(y, m, d);
-        var startDt = (toISO(dt) >= toISO(thisStart)) ? thisStart : makeSafeDate(y, m - 1, d);
-        var nextStartDt = makeSafeDate(startDt.getFullYear(), startDt.getMonth() + 1, d);
-        var endDt = new Date(nextStartDt.getFullYear(), nextStartDt.getMonth(), nextStartDt.getDate() - 1, 12, 0, 0);
+        var startDt, endDt;
+        if (d === 1) {
+          startDt = new Date(y, m, 1, 12, 0, 0);
+          endDt = new Date(y, m + 1, 0, 12, 0, 0);
+        } else if (day < d) {
+          startDt = makeSafeDate(y, m - 1, d);
+          endDt = makeSafeDate(y, m, d - 1);
+        } else {
+          startDt = makeSafeDate(y, m, d);
+          endDt = makeSafeDate(y, m + 1, d - 1);
+        }
 
         var startISO = toISO(startDt);
         var endISO = toISO(endDt);
@@ -3314,6 +2971,22 @@
           label: label,
           shortLabel: formatShortES(startISO)
         };
+      }
+
+      function deduplicateMileageByPeriod(entries, cutoffDay) {
+        if (!Array.isArray(entries) || entries.length === 0) return [];
+        var byPeriod = Object.create(null);
+        entries.forEach(function (entry) {
+          if (!entry || !parseISO(entry.date)) return;
+          var pKey = getPeriodBoundsForDate(entry.date, cutoffDay).key;
+          var prev = byPeriod[pKey];
+          if (!prev) {
+            byPeriod[pKey] = entry;
+          } else if (entry.date > prev.date || (entry.date === prev.date && (Number(entry.km) || 0) >= (Number(prev.km) || 0))) {
+            byPeriod[pKey] = entry;
+          }
+        });
+        return Object.keys(byPeriod).sort().map(function (k) { return byPeriod[k]; });
       }
 
       /* ============================================================
@@ -3341,7 +3014,8 @@
       }
 
       function normalizeExpenseType(t) {
-        var low = String(t || '').toLowerCase();
+        var low = String(t || '').toLowerCase().trim();
+        if (low === 'gnc' || low === 'cng' || low.indexOf('gas natural') !== -1) return 'gnc';
         if (low === 'electrico' || low === 'eléctrico' || low === 'kw') return 'electrico';
         if (low === 'gasoil' || low === 'diesel' || low === 'diésel') return 'gasoil';
         return 'gasolina';
@@ -3392,6 +3066,7 @@
               notes: String(x.notes || '')
             };
           });
+        s.mileageEntries = deduplicateMileageByPeriod(s.mileageEntries, s.cutoffDay);
 
         s.expenses = s.expenses
           .filter(function (x) { return x && parseISO(x.date); })
@@ -3461,123 +3136,11 @@
           state.pendingChanges = (Number(state.pendingChanges) || 0) + 1;
         }
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(photoStoreReady ? stateWithoutPhotos() : state));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
           showToast('Aviso: almacenamiento lleno (reduce tamaño de fotos)');
         }
-        syncPhotosToIdb();
         updateOfflineAndPendingUI();
-      }
-
-      function stateWithoutPhotos() {
-        var copy = {};
-        Object.keys(state).forEach(function (k) { copy[k] = state[k]; });
-        copy.currentPhoto = '';
-        copy.historicalCars = state.historicalCars.map(function (c) {
-          var h = {};
-          Object.keys(c).forEach(function (k) { h[k] = c[k]; });
-          h.photo = '';
-          return h;
-        });
-        return copy;
-      }
-
-      function openPhotoDb() {
-        return new Promise(function (resolve, reject) {
-          try {
-            if (typeof indexedDB === 'undefined' || !indexedDB) { reject(new Error('no-idb')); return; }
-            var req = indexedDB.open(PHOTO_DB_NAME, 1);
-            req.onupgradeneeded = function () { req.result.createObjectStore(PHOTO_STORE); };
-            req.onsuccess = function () { resolve(req.result); };
-            req.onerror = function () { reject(req.error || new Error('idb-open')); };
-            req.onblocked = function () { reject(new Error('idb-blocked')); };
-          } catch (e) { reject(e); }
-        });
-      }
-
-      function idbReadAllPhotos(db) {
-        return new Promise(function (resolve, reject) {
-          var out = Object.create(null);
-          var cur = db.transaction(PHOTO_STORE, 'readonly').objectStore(PHOTO_STORE).openCursor();
-          cur.onsuccess = function () {
-            var c = cur.result;
-            if (c) { out[c.key] = c.value; c.continue(); } else { resolve(out); }
-          };
-          cur.onerror = function () { reject(cur.error || new Error('idb-read')); };
-        });
-      }
-
-      function idbApplyPhotos(db, want) {
-        return new Promise(function (resolve, reject) {
-          var tx = db.transaction(PHOTO_STORE, 'readwrite');
-          var store = tx.objectStore(PHOTO_STORE);
-          Object.keys(photoSnapshot).forEach(function (key) {
-            if (!(key in want)) store.delete(key);
-          });
-          Object.keys(want).forEach(function (key) {
-            if (photoSnapshot[key] !== want[key]) store.put(want[key], key);
-          });
-          tx.oncomplete = function () { resolve(); };
-          tx.onerror = function () { reject(tx.error || new Error('idb-tx')); };
-          tx.onabort = function () { reject(tx.error || new Error('idb-abort')); };
-        });
-      }
-
-      function collectPhotos() {
-        var want = Object.create(null);
-        if (state.currentPhoto) want['current'] = state.currentPhoto;
-        state.historicalCars.forEach(function (c) {
-          if (c.photo) want['hist:' + c.id] = c.photo;
-        });
-        return want;
-      }
-
-      /* Sincroniza las fotos en memoria con IndexedDB (solo escribe lo que ha cambiado) */
-      function syncPhotosToIdb() {
-        if (!photoDb || !state) return Promise.resolve(false);
-        var want = collectPhotos();
-        var job = photoSyncChain.then(function () {
-          return idbApplyPhotos(photoDb, want);
-        }).then(function () {
-          photoSnapshot = want;
-          return true;
-        }, function (e) {
-          console.error('Fotos IndexedDB:', e);
-          photoStoreReady = false;
-          return false;
-        });
-        photoSyncChain = job;
-        return job;
-      }
-
-      /* Abre IndexedDB, recupera fotos, migra las antiguas de localStorage y pasa a modo ligero */
-      function initPhotoStore() {
-        var changed = false;
-        return openPhotoDb().then(function (db) {
-          photoDb = db;
-          return idbReadAllPhotos(db);
-        }).then(function (stored) {
-          photoSnapshot = stored;
-          if (!state.currentPhoto && stored['current'] && safeImage(stored['current'])) {
-            state.currentPhoto = stored['current'];
-            changed = true;
-          }
-          state.historicalCars.forEach(function (c) {
-            var v = stored['hist:' + c.id];
-            if (!c.photo && v && safeImage(v)) { c.photo = v; changed = true; }
-          });
-          return syncPhotosToIdb();
-        }).then(function (ok) {
-          if (ok) {
-            photoStoreReady = true;
-            saveState(false);
-          }
-          return changed;
-        }).catch(function (e) {
-          console.error('IndexedDB no disponible, se usa localStorage:', e);
-          photoStoreReady = false;
-          return false;
-        });
       }
 
       function updateOfflineAndPendingUI() {
@@ -3641,9 +3204,10 @@
         var end = car.deliveryDate || todayISO();
         var totalKm = Math.max(0, Number(car.km) || 0);
 
-        var gasAmount = 0, gasL = 0;
-        var dieselAmount = 0, dieselL = 0;
-        var evAmount = 0, evKw = 0;
+        var gasAmount = 0, gasL = 0, gasCount = 0;
+        var dieselAmount = 0, dieselL = 0, dieselCount = 0;
+        var gncAmount = 0, gncKg = 0, gncCount = 0;
+        var evAmount = 0, evKw = 0, evCount = 0;
         var totalAmount = 0, matchingCount = 0;
 
         if (start) {
@@ -3657,12 +3221,19 @@
               if (exp.type === 'electrico') {
                 evAmount += amt;
                 evKw += qty;
+                evCount++;
               } else if (exp.type === 'gasoil') {
                 dieselAmount += amt;
                 dieselL += qty;
+                dieselCount++;
+              } else if (exp.type === 'gnc') {
+                gncAmount += amt;
+                gncKg += qty;
+                gncCount++;
               } else {
                 gasAmount += amt;
                 gasL += qty;
+                gasCount++;
               }
             }
           });
@@ -3674,37 +3245,22 @@
         var costPerDay = daysInPeriod > 0 ? (totalAmount / daysInPeriod) : 0;
         var isUntilToday = Boolean(start && !car.deliveryDate);
 
-        var totalFuelLiters = gasL + dieselL;
-        var modelLow = String(car.model || '').toLowerCase();
-        var isEvModel = (evKw > 0 && totalFuelLiters === 0) ||
-                        /(el[eé]ctric|\bev\b|\bborn\b|tavascan)/.test(modelLow);
-
-        var primaryQty = 0;
-        var primaryUnit = 'L';
-        if (evKw > 0 && totalFuelLiters === 0) {
-          primaryQty = evKw;
-          primaryUnit = 'kW';
-        } else if (isEvModel && totalFuelLiters === 0) {
-          primaryQty = evKw;
-          primaryUnit = 'kW';
-        } else {
-          primaryQty = totalFuelLiters;
-          primaryUnit = 'L';
-        }
-
-        var qtyPerKm = totalKm > 0 ? (primaryQty / totalKm) : 0;
-        var qtyPer100Km = totalKm > 0 ? ((primaryQty / totalKm) * 100) : 0;
         var costPerKm = totalKm > 0 ? (totalAmount / totalKm) : 0;
         var costPer100Km = totalKm > 0 ? ((totalAmount / totalKm) * 100) : 0;
 
         return {
           gasAmount: gasAmount,
           gasL: gasL,
+          gasCount: gasCount,
           dieselAmount: dieselAmount,
           dieselL: dieselL,
+          dieselCount: dieselCount,
+          gncAmount: gncAmount,
+          gncKg: gncKg,
+          gncCount: gncCount,
           evAmount: evAmount,
           evKw: evKw,
-          totalFuelLiters: totalFuelLiters,
+          evCount: evCount,
           totalAmount: totalAmount,
           matchingCount: matchingCount,
           daysInPeriod: daysInPeriod,
@@ -3712,10 +3268,6 @@
           costPerMonth: costPerMonth,
           costPerDay: costPerDay,
           isUntilToday: isUntilToday,
-          primaryQty: primaryQty,
-          primaryUnit: primaryUnit,
-          qtyPerKm: qtyPerKm,
-          qtyPer100Km: qtyPer100Km,
           costPerKm: costPerKm,
           costPer100Km: costPer100Km
         };
@@ -3963,7 +3515,16 @@
         var refToday = (latest && latest.date > today) ? latest.date : today;
         var activePeriod = getPeriodBoundsForDate(refToday, controlDay);
 
-        var completedMonths = countCompletedMonths(activePeriod.startISO);
+        var anchor = getContractAnchorDate();
+        var anchorDt = parseISO(anchor);
+        var periodStartDt = parseISO(activePeriod.startISO);
+        var rawCompleted = 0;
+        if (anchorDt && periodStartDt && activePeriod.startISO > anchor) {
+          rawCompleted = (periodStartDt.getFullYear() - anchorDt.getFullYear()) * 12 +
+                         (periodStartDt.getMonth() - anchorDt.getMonth());
+          if (periodStartDt.getDate() < anchorDt.getDate()) rawCompleted -= 1;
+        }
+        var completedMonths = Math.max(0, Math.min(11, rawCompleted));
         var currentMonthNum = completedMonths + 1;
 
         var currentPeriodEntry = null;
@@ -3971,7 +3532,7 @@
         for (var i = sorted.length - 1; i >= 0; i--) {
           var pKey = getPeriodBoundsForDate(sorted[i].date, controlDay).key;
           if (pKey === activePeriod.key) {
-            if (!currentPeriodEntry) currentPeriodEntry = sorted[i];
+            currentPeriodEntry = sorted[i];
           } else if (sorted[i].date < activePeriod.startISO) {
             kmStartOfCurrentPeriod = sorted[i].km;
             break;
@@ -4130,12 +3691,15 @@
         }
 
         /* Bloque 4: Gastos combinados */
-        var fuelTotal = 0, fuelLiters = 0, evTotal = 0, evKw = 0;
+        var fuelTotal = 0, fuelLiters = 0, fuelKg = 0, evTotal = 0, evKw = 0;
         var curExpenses = currentVehicleExpenses();
         curExpenses.forEach(function (e) {
           if (e.type === 'electrico') {
             evTotal += e.amount;
             evKw += e.quantity;
+          } else if (e.type === 'gnc') {
+            fuelTotal += e.amount;
+            fuelKg += e.quantity;
           } else {
             fuelTotal += e.amount;
             fuelLiters += e.quantity;
@@ -4145,8 +3709,17 @@
         var driven = Math.max(0, summary.currentKm);
         var costPer100 = driven > 0 ? (combined / driven) * 100 : 0;
 
+        var fuelUnitSub = '0,00 L';
+        if (fuelLiters > 0 && fuelKg > 0) {
+          fuelUnitSub = fmtDec(fuelLiters, 1) + ' L · ' + fmtDec(fuelKg, 1) + ' kg';
+        } else if (fuelKg > 0) {
+          fuelUnitSub = fmtDec(fuelKg) + ' kg';
+        } else {
+          fuelUnitSub = fmtDec(fuelLiters) + ' L';
+        }
+
         $('kpi-fuel-total').textContent = fmtDec(fuelTotal) + ' €';
-        $('kpi-fuel-liters').textContent = fmtDec(fuelLiters) + ' L';
+        $('kpi-fuel-liters').textContent = fuelUnitSub;
         $('kpi-ev-total').textContent = fmtDec(evTotal) + ' €';
         $('kpi-ev-kw').textContent = fmtDec(evKw) + ' kW';
         $('kpi-combined-total').textContent = fmtDec(combined) + ' €';
@@ -4157,152 +3730,6 @@
       /* ============================================================
          RENDERIZADO PESTAÑA 2: KILÓMETROS + GRÁFICAS SVG NATIVAS
          ============================================================ */
-      function addDaysISO(isoStr, n) {
-        var dt = parseISO(isoStr);
-        if (!dt) return '';
-        dt.setDate(dt.getDate() + n);
-        return toISO(dt);
-      }
-
-      function fmtSigned(n) {
-        var r = Math.round(Number(n) || 0) || 0;
-        return (r > 0 ? '+' : '') + fmtInt(r);
-      }
-
-      function clampPct(v) {
-        if (!isFinite(v)) return 0;
-        return Math.min(100, Math.max(0, v));
-      }
-
-      /* Meses completos del contrato antes del inicio de un periodo (misma regla que el Resumen) */
-      function countCompletedMonths(periodStartISO) {
-        var anchor = getContractAnchorDate();
-        var a = parseISO(anchor);
-        var p = parseISO(periodStartISO);
-        if (!a || !p || periodStartISO <= anchor) return 0;
-        var raw = (p.getFullYear() - a.getFullYear()) * 12 + (p.getMonth() - a.getMonth());
-        var lastDayOfStartMonth = new Date(p.getFullYear(), p.getMonth() + 1, 0, 12, 0, 0).getDate();
-        if (p.getDate() < a.getDate() && p.getDate() < lastDayOfStartMonth) raw -= 1;
-        return Math.max(0, Math.min(11, raw));
-      }
-
-      /* Todas las métricas de control para una lectura (fecha + km) */
-      function computeKmInsight(dateISO, km, editId) {
-        var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
-        var m = computeMetricsForReading(dateISO, km);
-        var period = m.period;
-        var anchor = m.anchor;
-        var limit = state.annualLimit;
-        var monthlyBase = limit / 12;
-
-        /* Contrato: tiempo transcurrido / restante */
-        var endContract = state.deliveryDate || addMonthsSafe(anchor, 12);
-        var totalContractDays = Math.max(1, diffDays(anchor, endContract));
-        var daysElapsedContract = Math.min(totalContractDays, Math.max(0, diffDays(anchor, dateISO)));
-        var daysLeftContract = Math.max(0, diffDays(dateISO, endContract));
-        var remaining = limit - km;
-
-        /* Periodo: día actual, días hasta el siguiente control y cupo acumulado al cierre */
-        var nextStartISO = addDaysISO(period.endISO, 1);
-        var daysToNext = Math.max(1, diffDays(dateISO, nextStartISO));
-        var dayNum = Math.min(period.totalDays, Math.max(1, diffDays(period.startISO, dateISO) + 1));
-        var completed = countCompletedMonths(period.startISO);
-        var theoEndPeriod = Math.min(limit, (completed + 1) * monthlyBase);
-        var leftPeriod = theoEndPeriod - km;
-        var leftPerDay = leftPeriod > 0 ? leftPeriod / daysToNext : 0;
-
-        /* Ritmo: desde una lectura de hace al menos 14 días (más estable) o desde la recogida */
-        var paceCutoff = addDaysISO(dateISO, -14);
-        var prev = null;
-        state.mileageEntries.forEach(function (x) {
-          if (x.id === editId) return;
-          if (x.date > paceCutoff) return;
-          if (!prev || x.date > prev.date) prev = x;
-        });
-        var baseDate = prev ? prev.date : anchor;
-        var baseKm = prev ? prev.km : 0;
-        var windowDays = Math.max(1, diffDays(baseDate, dateISO));
-        var pace = Math.max(0, km - baseKm) / windowDays;
-        var allowed = daysLeftContract > 0 ? Math.max(0, remaining) / daysLeftContract : 0;
-        var ratio = allowed > 0 ? (pace / allowed - 1) * 100 : null;
-
-        /* Proyecciones al ritmo actual */
-        var projPeriod = km + pace * daysToNext;
-        var projContract = km + pace * daysLeftContract;
-
-        /* Desviación respecto al teórico a la fecha */
-        var devKm = m.diffVsRef;
-        var devR = Math.round(devKm);
-        var devState = devR > 0 ? 'over' : (devR < 0 ? 'under' : 'even');
-        var dailyTheo = monthlyBase / Math.max(1, m.theoInfo.daysInPeriod);
-        var devDays = dailyTheo > 0 ? devKm / dailyTheo : 0;
-
-        /* Cuándo se agota el cupo */
-        var exhaust;
-        if (remaining <= 0) {
-          exhaust = { kind: 'exceeded', over: -remaining };
-        } else if (daysLeftContract <= 0) {
-          exhaust = { kind: 'ended', over: km - limit };
-        } else if (pace < 0.05) {
-          exhaust = { kind: 'idle' };
-        } else {
-          var daysToExhaust = remaining / pace;
-          if (daysToExhaust >= daysLeftContract) {
-            exhaust = { kind: 'fits', margin: limit - projContract };
-          } else {
-            exhaust = {
-              kind: 'early',
-              dateISO: addDaysISO(dateISO, Math.floor(daysToExhaust)),
-              earlyDays: Math.round(daysLeftContract - daysToExhaust)
-            };
-          }
-        }
-
-        return {
-          m: m,
-          period: period,
-          limit: limit,
-          endContract: endContract,
-          totalContractDays: totalContractDays,
-          daysElapsedContract: daysElapsedContract,
-          daysLeftContract: daysLeftContract,
-          remaining: remaining,
-          daysToNext: daysToNext,
-          dayNum: dayNum,
-          theoEndPeriod: theoEndPeriod,
-          leftPeriod: leftPeriod,
-          leftPerDay: leftPerDay,
-          windowDays: windowDays,
-          pace: pace,
-          allowed: allowed,
-          ratio: ratio,
-          projPeriod: projPeriod,
-          projContract: projContract,
-          devKm: devKm,
-          devState: devState,
-          devDays: devDays,
-          exhaust: exhaust
-        };
-      }
-
-      function kiText(id, txt) {
-        var el = $(id);
-        if (el) el.textContent = txt;
-      }
-
-      function kiState(el, st) {
-        if (!el) return;
-        el.classList.remove('state-over', 'state-under', 'state-even');
-        el.classList.add('state-' + st);
-      }
-
-      function kiVal(id, txt, cls) {
-        var el = $(id);
-        if (!el) return;
-        el.textContent = txt;
-        el.className = 'kpi-val' + (cls ? ' ' + cls : '');
-      }
-
       function updateMileageLivePreview() {
         var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
         var badgeCtrl = $('badge-km-control-period');
@@ -4313,178 +3740,55 @@
         }
 
         var dVal = $('km-date').value || todayISO();
-        var rawKm = $('km-value').value;
-        var emptyKm = (rawKm === '' || isNaN(Number(rawKm)));
-        var sortedAll = getSortedMileage();
-        var kVal = emptyKm
-          ? (sortedAll.length ? sortedAll[sortedAll.length - 1].km : 0)
-          : Number(rawKm);
-        var editId = $('km-edit-id').value;
-
-        var k = computeKmInsight(dVal, kVal, editId);
-        var ti = k.m.theoInfo;
-        var st = k.devState;
-
-        /* Cabecera: periodo, día y avisos */
-        kiText('prev-period-range', 'del ' + k.period.label);
-        kiText('ki-day-chip', 'Día ' + k.dayNum + ' de ' + k.period.totalDays);
-
-        var hint = $('ki-hint');
-        if (hint) {
-          if (emptyKm) {
-            hint.textContent = sortedAll.length
-              ? ('Sin km introducidos: simulación con tu última lectura (' + fmtInt(kVal) + ' km).')
-              : 'Introduce los kilómetros para simular tu control.';
-            hint.style.display = 'block';
-          } else {
-            hint.style.display = 'none';
-          }
+        var kVal = Number($('km-value').value);
+        if (isNaN(kVal) || $('km-value').value === '') {
+          var sorted = getSortedMileage();
+          kVal = sorted.length ? sorted[sorted.length - 1].km : 0;
         }
 
-        var before = null, after = null, inPeriod = 0;
-        state.mileageEntries.forEach(function (x) {
-          if (x.id === editId) return;
-          if (getPeriodBoundsForDate(x.date, controlDay).key === k.period.key) inPeriod++;
-          if (x.date <= dVal) {
-            if (!before || x.date > before.date || (x.date === before.date && x.km > before.km)) before = x;
-          } else if (!after || x.date < after.date) {
-            after = x;
-          }
+        var m = computeMetricsForReading(dVal, kVal);
+        var ti = m.theoInfo;
+        $('prev-period-range').textContent = 'del ' + m.period.label;
+        $('prev-theo-label').textContent = 'Base d.' + controlDay + ' + prop. (' + ti.daysElapsed + 'd):';
+        $('prev-theo-ref').textContent = fmtInt(ti.baseAtRef) + ' + ' + fmtInt(ti.partialKm) + ' = ' + fmtInt(ti.totalTheo) + ' km';
+
+        var editId = $('km-edit-id').value;
+        var existingInPeriod = state.mileageEntries.find(function (x) {
+          return x.id !== editId && getPeriodBoundsForDate(x.date, controlDay).key === m.period.key;
         });
         var replaceRow = $('prev-replace-row');
         var replaceText = $('prev-replace-text');
         if (replaceRow && replaceText) {
-          var warnMsg = '';
-          if (!emptyKm && before && kVal < before.km) {
-            warnMsg = '⚠️ Menos km que la lectura del ' + formatShortES(before.date) + ' (' + fmtInt(before.km) + ' km)';
-          } else if (!emptyKm && after && kVal > after.km) {
-            warnMsg = '⚠️ Más km que la lectura posterior del ' + formatShortES(after.date) + ' (' + fmtInt(after.km) + ' km)';
-          }
-          if (warnMsg) {
-            replaceRow.className = 'ki-replace';
-            replaceText.textContent = warnMsg;
-            replaceRow.style.display = 'block';
-          } else if (!emptyKm && inPeriod > 0) {
-            replaceRow.className = 'ki-info';
-            replaceText.textContent = 'ℹ️ Este periodo ya tiene ' + inPeriod + (inPeriod === 1 ? ' lectura' : ' lecturas') + '; para el resumen mensual cuenta la última.';
-            replaceRow.style.display = 'block';
+          if (existingInPeriod) {
+            replaceText.textContent = 'Sustituirá la lectura del periodo (' + formatShortES(existingInPeriod.date) + ': ' + fmtInt(existingInPeriod.km) + ' km)';
+            replaceRow.style.display = 'flex';
           } else {
             replaceRow.style.display = 'none';
           }
         }
 
-        /* Hero: desviación frente al teórico */
-        kiState($('ki-hero'), st);
-        kiText('ki-hero-val', fmtSigned(k.devKm) + ' km');
-        kiText('ki-hero-lbl',
-          st === 'over' ? 'de exceso vs. teórico'
-          : (st === 'under' ? 'de margen vs. teórico' : 'en objetivo vs. teórico'));
-        var absDays = Math.abs(k.devDays);
-        kiText('ki-hero-days',
-          st === 'over' ? ('≈ ' + fmtDec(absDays, 1) + ' días por delante')
-          : (st === 'under' ? ('≈ ' + fmtDec(absDays, 1) + ' días de colchón') : 'Justo al ritmo teórico'));
-        kiText('ki-hero-theo', 'Teórico: ' + fmtInt(ti.baseAtRef) + ' + ' + fmtInt(ti.partialKm) + ' = ' + fmtInt(ti.totalTheo) + ' km');
-
-        /* Barras: cupo del periodo y del contrato (la marca es dónde deberías ir) */
-        var pFill = $('ki-period-fill');
-        var pMark = $('ki-period-mark');
-        if (pFill && pMark) {
-          pFill.style.width = clampPct((kVal / k.theoEndPeriod) * 100) + '%';
-          pMark.style.left = clampPct((ti.totalTheo / k.theoEndPeriod) * 100) + '%';
-          pFill.className = 'ki-bar-fill state-' + st;
-        }
-        kiText('ki-period-bar-txt', fmtInt(kVal) + ' de ' + fmtInt(k.theoEndPeriod) + ' km');
-
-        var pctUsed = k.limit > 0 ? (kVal / k.limit) * 100 : 0;
-        var pctTime = (k.daysElapsedContract / k.totalContractDays) * 100;
-        var cFill = $('ki-contract-fill');
-        var cMark = $('ki-contract-mark');
-        if (cFill && cMark) {
-          cFill.style.width = clampPct(pctUsed) + '%';
-          cMark.style.left = clampPct(pctTime) + '%';
-          cFill.className = 'ki-bar-fill state-' + st;
-        }
-        kiText('ki-contract-bar-txt', fmtDec(pctUsed, 1) + '% usado · tiempo ' + fmtDec(pctTime, 1) + '%');
-
-        /* Ritmo real vs permitido */
-        var paceOver = k.allowed > 0 ? (k.pace > k.allowed) : (k.pace > 0);
-        kiVal('ki-pace-val', fmtDec(k.pace, 1) + ' km/d', paceOver ? 'highlight-red' : 'highlight-green');
-        var ratioTxt = (k.ratio === null) ? '' : ((k.ratio >= 0 ? '+' : '') + fmtInt(k.ratio) + '% vs permitido · ');
-        kiText('ki-pace-sub', ratioTxt + k.windowDays + ' d de datos');
-
-        if (k.daysLeftContract > 0) {
-          kiVal('ki-allowed-val', fmtDec(k.allowed, 1) + ' km/d', 'highlight-blue');
-          kiText('ki-allowed-sub', 'hasta la entrega · ' + fmtInt(k.daysLeftContract) + ' d');
+        var diffR = Math.round(m.diffVsRef);
+        var devEl = $('prev-dev-ref');
+        if (diffR > 0) {
+          devEl.textContent = '+' + fmtInt(diffR) + ' km (exceso)';
+          devEl.style.color = 'var(--red, #f43f5e)';
+        } else if (diffR < 0) {
+          devEl.textContent = fmtInt(diffR) + ' km (margen)';
+          devEl.style.color = 'var(--green, #10b981)';
         } else {
-          kiVal('ki-allowed-val', '—', '');
-          kiText('ki-allowed-sub', 'contrato finalizado');
+          devEl.textContent = 'Sin desviación (0 km)';
+          devEl.style.color = 'var(--blue, #38bdf8)';
         }
 
-        /* Lo que queda en el periodo */
-        if (k.leftPeriod > 0) {
-          kiVal('ki-left-val', fmtInt(k.leftPeriod) + ' km', 'highlight-green');
-          kiText('ki-left-sub', '≈ ' + fmtInt(k.leftPerDay) + ' km/d durante ' + k.daysToNext + ' d');
-        } else {
-          kiVal('ki-left-val', fmtInt(k.leftPeriod) + ' km', 'highlight-red');
-          kiText('ki-left-sub', 'cupo del periodo superado');
-        }
+        var diffProj = Math.round(m.diffProjectedEnd);
+        var signProj = diffProj > 0 ? '+' : '';
+        $('prev-month-proj').textContent = fmtInt(m.projectedPeriodEnd) + ' km (' + signProj + fmtInt(diffProj) + ')';
 
-        /* Proyección de cierre del periodo */
-        var diffPeriod = k.projPeriod - k.theoEndPeriod;
-        kiVal('ki-proj-val', fmtInt(k.projPeriod) + ' km', diffPeriod > 0 ? 'highlight-red' : 'highlight-green');
-        kiText('ki-proj-sub', fmtSigned(diffPeriod) + ' km vs cupo de ' + fmtInt(k.theoEndPeriod));
-
-        /* Aviso de fiabilidad cuando hay muy pocos días de datos */
-        var note = $('ki-note');
-        if (note) {
-          if (k.windowDays < 7) {
-            note.textContent = '⚠️ Proyecciones poco fiables: solo ' + k.windowDays + (k.windowDays === 1 ? ' día' : ' días') + ' de datos. Mejorarán con la próxima lectura.';
-            note.style.display = 'block';
-          } else {
-            note.style.display = 'none';
-          }
-        }
-
-        /* Cuándo se agota el cupo anual al ritmo actual */
-        var ex = k.exhaust;
-        var exBox = $('ki-exhaust');
-        var diffContract = k.projContract - k.limit;
-        var exState = 'even';
-        var exIco = '🏁', exTitle = '', exVal = '', exSub = '';
-        if (ex.kind === 'early') {
-          exState = 'over';
-          exTitle = 'Al ritmo actual agotarías el cupo';
-          exVal = formatDateES(ex.dateISO);
-          exSub = ex.earlyDays + ' d antes de la entrega (' + formatDateES(k.endContract) + ') · cierre ' + fmtInt(k.projContract) + ' km (' + fmtSigned(diffContract) + ')';
-        } else if (ex.kind === 'fits') {
-          exState = 'under';
-          exIco = '✅';
-          exTitle = 'Al ritmo actual llegas a la entrega';
-          exVal = 'con ' + fmtInt(ex.margin) + ' km de margen';
-          exSub = 'Cierre previsto ' + fmtInt(k.projContract) + ' km de ' + fmtInt(k.limit);
-        } else if (ex.kind === 'exceeded') {
-          exState = 'over';
-          exIco = '⛔';
-          exTitle = 'Cupo del contrato superado';
-          exVal = fmtInt(ex.over) + ' km de exceso';
-          exSub = 'Ya has pasado los ' + fmtInt(k.limit) + ' km permitidos.';
-        } else if (ex.kind === 'ended') {
-          exState = ex.over > 0 ? 'over' : 'under';
-          exTitle = 'Contrato finalizado';
-          exVal = 'Cierras con ' + fmtInt(kVal) + ' km';
-          exSub = 'Cupo ' + fmtInt(k.limit) + ' km (' + fmtSigned(ex.over) + ')';
-        } else {
-          exState = 'under';
-          exIco = '⏸️';
-          exTitle = 'Sin consumo en este tramo';
-          exVal = 'El cupo no se agota';
-          exSub = 'No hay km recorridos desde la lectura anterior.';
-        }
-        kiState(exBox, exState);
-        kiText('ki-exhaust-ico', exIco);
-        kiText('ki-exhaust-title', exTitle);
-        kiText('ki-exhaust-val', exVal);
-        kiText('ki-exhaust-sub', exSub);
+        var remContract = state.annualLimit - Math.max(0, kVal);
+        var endContract = state.deliveryDate || addMonthsSafe(getContractAnchorDate(), 12);
+        var daysLeftContract = Math.max(1, diffDays(dVal, endContract));
+        var marginPerDay = remContract / daysLeftContract;
+        $('prev-daily-pace').textContent = fmtDec(m.dailyPace, 1) + ' km/d · Margen ' + fmtDec(marginPerDay, 1);
       }
 
       function renderMileageListAndCharts() {
@@ -4497,14 +3801,6 @@
         } else {
           var desc = sorted.slice().reverse();
           var html = '';
-          var listCtrlDay = getControlDay(state.pickupDate, state.deliveryDate);
-          var periodCount = Object.create(null);
-          var periodLastId = Object.create(null);
-          sorted.forEach(function (r) {
-            var pk = getPeriodBoundsForDate(r.date, listCtrlDay).key;
-            periodCount[pk] = (periodCount[pk] || 0) + 1;
-            periodLastId[pk] = r.id;
-          });
           desc.forEach(function (item) {
             var m = computeMetricsForReading(item.date, item.km);
             var diffR = Math.round(m.diffVsRef);
@@ -4524,13 +3820,6 @@
                 '</div>' +
                 '<div class="record-meta">' +
                   'Teórico: <strong>' + fmtInt(m.theoAtRef) + ' km</strong> · Ritmo: <strong>' + fmtDec(m.dailyPace, 1) + ' km/día</strong>' +
-                  (function () {
-                    var pk = getPeriodBoundsForDate(item.date, listCtrlDay).key;
-                    if (periodCount[pk] < 2) return '';
-                    return periodLastId[pk] === item.id
-                      ? '<br>✔ Cuenta para el resumen del mes'
-                      : '<br>Lectura intermedia del periodo';
-                  })() +
                   (item.notes ? '<br>📝 ' + escapeHtml(item.notes) : '') +
                 '</div>' +
                 '<div class="record-actions">' +
@@ -4629,41 +3918,16 @@
           var plH = H2 - pT - pB;
 
           var periodBars = [];
-          var periodGroups = [];
-          var groupByKey = Object.create(null);
+          var prevKm = 0;
           sorted.forEach(function (r) {
             var pr = getPeriodBoundsForDate(r.date, controlDay);
-            if (!groupByKey[pr.key]) {
-              groupByKey[pr.key] = { period: pr, last: r };
-              periodGroups.push(groupByKey[pr.key]);
-            } else {
-              groupByKey[pr.key].last = r;
-            }
-          });
-          var prevKmB = 0;
-          var prevStartISO = '';
-          periodGroups.forEach(function (pg) {
-            var gap = 1;
-            if (prevStartISO) {
-              var pa = parseISO(prevStartISO);
-              var pb = parseISO(pg.period.startISO);
-              gap = Math.max(1, (pb.getFullYear() - pa.getFullYear()) * 12 + (pb.getMonth() - pa.getMonth()));
-            }
-            var delta = Math.max(0, pg.last.km - prevKmB);
-            var each = delta / gap;
-            var sd = parseISO(pg.period.startISO);
-            for (var j = gap - 1; j >= 0; j--) {
-              var stISO = j === 0 ? pg.period.startISO : toISO(makeSafeDate(sd.getFullYear(), sd.getMonth() - j, controlDay));
-              periodBars.push({ label: formatShortES(stISO), val: Math.round(each), est: gap > 1 });
-            }
-            prevKmB = Math.max(prevKmB, pg.last.km);
-            prevStartISO = pg.period.startISO;
+            var delta = Math.max(0, r.km - prevKm);
+            periodBars.push({ label: pr.shortLabel, val: Math.round(delta) });
+            prevKm = r.km;
           });
 
           var monthlyLimit = Math.round(state.annualLimit / 12);
           var bars = periodBars.length > 0 ? periodBars.slice(-6) : [{ label: 'Periodo', val: 0 }];
-          var noteEl = $('chart-monthly-note');
-          if (noteEl) noteEl.style.display = bars.some(function (b) { return b.est; }) ? 'block' : 'none';
 
           var maxB = Math.max(monthlyLimit * 1.2, 500);
           bars.forEach(function (b) { if (b.val > maxB) maxB = b.val; });
@@ -4687,7 +3951,7 @@
             var yReal = pT + plH - hReal;
             var yLimit = pT + plH - hLimit;
 
-            svg2 += '<rect x="' + (centerX - barW - 1.5).toFixed(1) + '" y="' + yReal.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + hReal.toFixed(1) + '" rx="3" fill="#c58356"' + (b.est ? ' opacity="0.4"' : '') + '/>';
+            svg2 += '<rect x="' + (centerX - barW - 1.5).toFixed(1) + '" y="' + yReal.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + hReal.toFixed(1) + '" rx="3" fill="#c58356"/>';
             svg2 += '<rect x="' + (centerX + 1.5).toFixed(1) + '" y="' + yLimit.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + hLimit.toFixed(1) + '" rx="3" fill="rgba(56,189,248,0.55)"/>';
             svg2 += '<text x="' + centerX.toFixed(1) + '" y="' + (H2 - 8) + '" text-anchor="middle" fill="' + textColor + '" font-size="9">' + b.label + '</text>';
           });
@@ -4705,12 +3969,17 @@
         $('exp-type').value = norm;
         $('seg-btn-gas').className = 'segment-btn' + (norm === 'gasolina' ? ' active-gas' : '');
         $('seg-btn-diesel').className = 'segment-btn' + (norm === 'gasoil' ? ' active-diesel' : '');
+        $('seg-btn-gnc').className = 'segment-btn' + (norm === 'gnc' ? ' active-gnc' : '');
         $('seg-btn-ev').className = 'segment-btn' + (norm === 'electrico' ? ' active-ev' : '');
 
         if (norm === 'electrico') {
           $('lbl-exp-unit-price').textContent = 'Precio (€/kW)';
           $('lbl-exp-quantity').textContent = 'Energía (kW)';
           $('exp-unit-price').placeholder = 'Ej. 0.390';
+        } else if (norm === 'gnc') {
+          $('lbl-exp-unit-price').textContent = 'Precio (€/kg)';
+          $('lbl-exp-quantity').textContent = 'Kilogramos (kg)';
+          $('exp-unit-price').placeholder = 'Ej. 1.250';
         } else {
           $('lbl-exp-unit-price').textContent = 'Precio (€/L)';
           $('lbl-exp-quantity').textContent = 'Litros (L)';
@@ -4727,7 +3996,7 @@
       }
 
       function renderExpenses() {
-        var gasTotal = 0, gasLiters = 0, dieselTotal = 0, dieselLiters = 0, evTotal = 0, evKw = 0;
+        var gasTotal = 0, gasLiters = 0, dieselTotal = 0, dieselLiters = 0, gncTotal = 0, gncKg = 0, evTotal = 0, evKw = 0;
         var sorted = state.expenses.slice().sort(function (a, b) {
           return b.date.localeCompare(a.date);
         });
@@ -4735,6 +4004,7 @@
         sorted.forEach(function (e) {
           if (e.type === 'electrico') { evTotal += e.amount; evKw += e.quantity; }
           else if (e.type === 'gasoil') { dieselTotal += e.amount; dieselLiters += e.quantity; }
+          else if (e.type === 'gnc') { gncTotal += e.amount; gncKg += e.quantity; }
           else { gasTotal += e.amount; gasLiters += e.quantity; }
         });
 
@@ -4742,9 +4012,11 @@
         $('exp-sum-gas-l').textContent = fmtDec(gasLiters) + ' L';
         $('exp-sum-diesel').textContent = fmtDec(dieselTotal) + ' €';
         $('exp-sum-diesel-l').textContent = fmtDec(dieselLiters) + ' L';
+        $('exp-sum-gnc').textContent = fmtDec(gncTotal) + ' €';
+        $('exp-sum-gnc-kg').textContent = fmtDec(gncKg) + ' kg';
         $('exp-sum-ev').textContent = fmtDec(evTotal) + ' €';
         $('exp-sum-kw').textContent = fmtDec(evKw) + ' kW';
-        $('exp-sum-total').textContent = fmtDec(gasTotal + dieselTotal + evTotal) + ' €';
+        $('exp-sum-total').textContent = fmtDec(gasTotal + dieselTotal + gncTotal + evTotal) + ' €';
         $('exp-sum-count').textContent = sorted.length + ' reg.';
 
         var listEl = $('expenses-list');
@@ -4757,10 +4029,11 @@
         sorted.forEach(function (e) {
           var isEv = e.type === 'electrico';
           var isDiesel = e.type === 'gasoil';
-          var unitLabel = isEv ? 'kW' : 'L';
-          var priceLabel = isEv ? '€/kW' : '€/L';
-          var badgeClass = isEv ? 'badge-blue' : (isDiesel ? 'badge-amber' : 'badge-copper');
-          var badgeText = isEv ? '⚡ Eléctrico' : (isDiesel ? '🛢️ Gasoil' : '⛽ Gasolina');
+          var isGnc = e.type === 'gnc';
+          var unitLabel = isEv ? 'kW' : (isGnc ? 'kg' : 'L');
+          var priceLabel = isEv ? '€/kW' : (isGnc ? '€/kg' : '€/L');
+          var badgeClass = isEv ? 'badge-blue' : (isDiesel ? 'badge-amber' : (isGnc ? 'badge-green' : 'badge-copper'));
+          var badgeText = isEv ? '⚡ Eléctrico' : (isDiesel ? '🛢️ Gasoil' : (isGnc ? '💨 GNC' : '⛽ Gasolina'));
 
           html +=
             '<div class="record-item">' +
@@ -4786,7 +4059,7 @@
       }
 
       /* ============================================================
-         RENDERIZADO PESTAÑA 4: HISTÓRICOS
+         RENDERIZADO PESTAÑA 4: HISTÓRICOS (SOLO COMBUSTIBLES UTILIZADOS)
          ============================================================ */
       function renderHistoricos() {
         sortHistoricalCars(state.historicalCars);
@@ -4819,8 +4092,46 @@
           var timeSubText = fuelStats.daysInPeriod > 0
             ? (fmtDec(fuelStats.monthsInPeriod, 1) + ' m · ' + fmtInt(fuelStats.daysInPeriod) + ' d' + (fuelStats.isUntilToday ? ' (hoy)' : ''))
             : 'Sin fecha recogida';
-          var distSubText = fmtDec(fuelStats.costPer100Km, 2) + ' €/100km' +
-            ((fuelStats.primaryQty > 0 && car.km > 0) ? (' · ' + fmtDec(fuelStats.qtyPer100Km, 2) + ' ' + fuelStats.primaryUnit + '/100') : '');
+          var distSubText = fmtDec(fuelStats.costPer100Km, 2) + ' €/100 km';
+
+          var usedFuels = [];
+          if (fuelStats.gasCount > 0 || fuelStats.gasAmount > 0 || fuelStats.gasL > 0) {
+            usedFuels.push({ label: '⛽ Gasolina', val: fmtDec(fuelStats.gasAmount) + ' €', sub: fmtDec(fuelStats.gasL) + ' L' });
+          }
+          if (fuelStats.dieselCount > 0 || fuelStats.dieselAmount > 0 || fuelStats.dieselL > 0) {
+            usedFuels.push({ label: '🛢️ Gasoil', val: fmtDec(fuelStats.dieselAmount) + ' €', sub: fmtDec(fuelStats.dieselL) + ' L' });
+          }
+          if (fuelStats.gncCount > 0 || fuelStats.gncAmount > 0 || fuelStats.gncKg > 0) {
+            usedFuels.push({ label: '💨 GNC', val: fmtDec(fuelStats.gncAmount) + ' €', sub: fmtDec(fuelStats.gncKg) + ' kg' });
+          }
+          if (fuelStats.evCount > 0 || fuelStats.evAmount > 0 || fuelStats.evKw > 0) {
+            usedFuels.push({ label: '⚡ Eléctrico', val: fmtDec(fuelStats.evAmount) + ' €', sub: fmtDec(fuelStats.evKw) + ' kW' });
+          }
+
+          var fuelCellsHtml = '';
+          if (usedFuels.length === 0) {
+            fuelCellsHtml =
+              '<div class="hist-fuel-cell" style="grid-column: 1 / -1; text-align: center;">' +
+                '<div class="hist-fuel-cell-lbl">Sin gastos de combustible en este periodo</div>' +
+                '<div class="hist-fuel-cell-val" style="color: var(--text-muted, #94a3b8);">0,00 €</div>' +
+              '</div>';
+          } else {
+            usedFuels.forEach(function (uf) {
+              fuelCellsHtml +=
+                '<div class="hist-fuel-cell">' +
+                  '<div class="hist-fuel-cell-lbl">' + uf.label + '</div>' +
+                  '<div class="hist-fuel-cell-val">' + uf.val + '</div>' +
+                  '<div class="hist-fuel-cell-sub">' + uf.sub + '</div>' +
+                '</div>';
+            });
+            var totalSpanStyle = ((usedFuels.length + 1) % 2 !== 0) ? ' style="grid-column: 1 / -1;"' : '';
+            fuelCellsHtml +=
+              '<div class="hist-fuel-cell"' + totalSpanStyle + '>' +
+                '<div class="hist-fuel-cell-lbl">Total gasto</div>' +
+                '<div class="hist-fuel-cell-val" style="color: var(--copper-bright, #e59c6b);">' + fmtDec(fuelStats.totalAmount) + ' €</div>' +
+                '<div class="hist-fuel-cell-sub">' + fuelStats.matchingCount + ' reg.</div>' +
+              '</div>';
+          }
 
           html +=
             '<div class="hist-card">' +
@@ -4858,30 +4169,11 @@
                 '</div>' +
                 '<div class="hist-fuel-box">' +
                   '<div class="hist-fuel-header">' +
-                    '<span>⛽⚡ Resumen combustible (Recogida → Entrega)</span>' +
-                    '<span>' + fuelStats.matchingCount + ' reg.</span>' +
+                    '<span>⛽⚡ Resumen combustible</span>' +
+                    '<span style="flex-shrink: 0;">' + fuelStats.matchingCount + ' reg.</span>' +
                   '</div>' +
                   '<div class="hist-fuel-grid" style="margin-bottom: 7px;">' +
-                    '<div class="hist-fuel-cell">' +
-                      '<div class="hist-fuel-cell-lbl">⛽ Gasolina</div>' +
-                      '<div class="hist-fuel-cell-val">' + fmtDec(fuelStats.gasAmount) + ' €</div>' +
-                      '<div class="hist-fuel-cell-sub">' + fmtDec(fuelStats.gasL) + ' L</div>' +
-                    '</div>' +
-                    '<div class="hist-fuel-cell">' +
-                      '<div class="hist-fuel-cell-lbl">🛢️ Gasoil</div>' +
-                      '<div class="hist-fuel-cell-val">' + fmtDec(fuelStats.dieselAmount) + ' €</div>' +
-                      '<div class="hist-fuel-cell-sub">' + fmtDec(fuelStats.dieselL) + ' L</div>' +
-                    '</div>' +
-                    '<div class="hist-fuel-cell">' +
-                      '<div class="hist-fuel-cell-lbl">⚡ Eléctrico</div>' +
-                      '<div class="hist-fuel-cell-val">' + fmtDec(fuelStats.evAmount) + ' €</div>' +
-                      '<div class="hist-fuel-cell-sub">' + fmtDec(fuelStats.evKw) + ' kW</div>' +
-                    '</div>' +
-                    '<div class="hist-fuel-cell">' +
-                      '<div class="hist-fuel-cell-lbl">Total gasto</div>' +
-                      '<div class="hist-fuel-cell-val" style="color: var(--copper-bright, #e59c6b);">' + fmtDec(fuelStats.totalAmount) + ' €</div>' +
-                      '<div class="hist-fuel-cell-sub">' + fuelStats.matchingCount + ' reg.</div>' +
-                    '</div>' +
+                    fuelCellsHtml +
                   '</div>' +
                   '<div class="hist-fuel-grid">' +
                     '<div class="hist-fuel-cell">' +
@@ -5060,28 +4352,28 @@
             Fecha_Recogida: c.pickupDate || '',
             Fecha_Entrega: c.deliveryDate || '',
             Kilometros: c.km,
-            Gasolina_EUR: Number(fs.gasAmount.toFixed(2)),
-            Gasolina_L: Number(fs.gasL.toFixed(2)),
-            Gasoil_EUR: Number(fs.dieselAmount.toFixed(2)),
-            Gasoil_L: Number(fs.dieselL.toFixed(2)),
-            Electrico_EUR: Number(fs.evAmount.toFixed(2)),
-            Electrico_kW: Number(fs.evKw.toFixed(2)),
-            Total_Combustible_EUR: Number(fs.totalAmount.toFixed(2)),
-            Registros_Combustible: fs.matchingCount,
+            Total_Gasolina_EUR: Number(fs.gasAmount.toFixed(2)),
+            Total_Gasolina_L: Number(fs.gasL.toFixed(2)),
+            Total_Gasoil_EUR: Number(fs.dieselAmount.toFixed(2)),
+            Total_Gasoil_L: Number(fs.dieselL.toFixed(2)),
+            Total_GNC_EUR: Number(fs.gncAmount.toFixed(2)),
+            Total_GNC_kg: Number(fs.gncKg.toFixed(2)),
+            Total_Electrico_EUR: Number(fs.evAmount.toFixed(2)),
+            Total_Electrico_kW: Number(fs.evKw.toFixed(2)),
+            Total_Gasto_EUR: Number(fs.totalAmount.toFixed(2)),
             Dias_Periodo: fs.daysInPeriod,
             Meses_Periodo: Number(fs.monthsInPeriod.toFixed(2)),
-            Gasto_Por_Mes_EUR: Number(fs.costPerMonth.toFixed(2)),
-            Gasto_Por_Dia_EUR: Number(fs.costPerDay.toFixed(2)),
-            Consumo_Por_Km: Number(fs.qtyPerKm.toFixed(4)),
-            Coste_Por_100Km: Number(fs.costPer100Km.toFixed(2))
+            Gasto_Mes_EUR: Number(fs.costPerMonth.toFixed(2)),
+            Gasto_Dia_EUR: Number(fs.costPerDay.toFixed(2)),
+            Coste_100km_EUR: Number(fs.costPer100Km.toFixed(2))
           };
         });
         if (histRows.length === 0) {
           histRows.push({
             ID: '', Modelo_Combustion: '', Matricula: '', Fecha_Recogida: '', Fecha_Entrega: '', Kilometros: '',
-            Gasolina_EUR: '', Gasolina_L: '', Gasoil_EUR: '', Gasoil_L: '', Electrico_EUR: '', Electrico_kW: '',
-            Total_Combustible_EUR: '', Registros_Combustible: '', Dias_Periodo: '', Meses_Periodo: '',
-            Gasto_Por_Mes_EUR: '', Gasto_Por_Dia_EUR: '', Consumo_Por_Km: '', Coste_Por_100Km: ''
+            Total_Gasolina_EUR: '', Total_Gasolina_L: '', Total_Gasoil_EUR: '', Total_Gasoil_L: '',
+            Total_GNC_EUR: '', Total_GNC_kg: '', Total_Electrico_EUR: '', Total_Electrico_kW: '',
+            Total_Gasto_EUR: '', Dias_Periodo: '', Meses_Periodo: '', Gasto_Mes_EUR: '', Gasto_Dia_EUR: '', Coste_100km_EUR: ''
           });
         }
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(histRows), 'Coches_Historicos');
@@ -5443,14 +4735,9 @@
             return;
           }
 
-          var prevReading = null;
-          state.mileageEntries.forEach(function (x) {
-            if (x.id === editId || x.date > dateVal) return;
-            if (!prevReading || x.date > prevReading.date || (x.date === prevReading.date && x.km > prevReading.km)) prevReading = x;
-          });
-          var lowerWarn = (prevReading && kmVal < prevReading.km)
-            ? (' · ojo: menos km que la lectura del ' + formatShortES(prevReading.date))
-            : '';
+          var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
+          var periodKey = getPeriodBoundsForDate(dateVal, controlDay).key;
+          var replaced = false;
 
           if (editId) {
             var idx = state.mileageEntries.findIndex(function (x) { return x.id === editId; });
@@ -5459,15 +4746,25 @@
               state.mileageEntries[idx].km = kmVal;
               state.mileageEntries[idx].notes = notesVal;
             }
-            showToast('Lectura actualizada' + lowerWarn);
+            var beforeLen = state.mileageEntries.length;
+            state.mileageEntries = state.mileageEntries.filter(function (x) {
+              return x.id === editId || getPeriodBoundsForDate(x.date, controlDay).key !== periodKey;
+            });
+            replaced = state.mileageEntries.length < beforeLen;
+            showToast(replaced ? 'Lectura del periodo actualizada (anterior sustituida)' : 'Lectura actualizada');
           } else {
+            var prevCount = state.mileageEntries.length;
+            state.mileageEntries = state.mileageEntries.filter(function (x) {
+              return getPeriodBoundsForDate(x.date, controlDay).key !== periodKey;
+            });
+            replaced = state.mileageEntries.length < prevCount;
             state.mileageEntries.push({
               id: 'km_' + Date.now(),
               date: dateVal,
               km: kmVal,
               notes: notesVal
             });
-            showToast('Kilometraje guardado' + lowerWarn);
+            showToast(replaced ? 'Lectura del periodo actualizada (anterior sustituida)' : 'Kilometraje guardado');
           }
 
           $('km-edit-id').value = '';
@@ -5524,6 +4821,7 @@
         if ($('exp-date')) $('exp-date').value = todayISO();
         on('seg-btn-gas', 'click', function () { setExpenseTypeUI('gasolina'); });
         on('seg-btn-diesel', 'click', function () { setExpenseTypeUI('gasoil'); });
+        on('seg-btn-gnc', 'click', function () { setExpenseTypeUI('gnc'); });
         on('seg-btn-ev', 'click', function () { setExpenseTypeUI('electrico'); });
         on('exp-amount', 'input', autoCalcExpenseQuantity);
         on('exp-unit-price', 'input', autoCalcExpenseQuantity);
@@ -5923,9 +5221,6 @@
         loadState();
         bindEvents();
         renderAll();
-        initPhotoStore().then(function (changed) {
-          if (changed) renderAll();
-        });
       } catch (err) {
         console.error('Error crítico en arranque:', err);
       }
