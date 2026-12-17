@@ -2510,6 +2510,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">🧾 Lista combustible</div>
+          <button type="button" id="btn-toggle-exp-history" class="btn btn-soft btn-sm">📜 Ver histórico</button>
         </div>
         <div id="expenses-list"></div>
       </div>
@@ -2931,6 +2932,7 @@
       var tempHistPhoto = '';
       var pendingConfirmCallback = null;
       var leasingCheckedOnStartup = false;
+      var showHistoricalExpenses = false;
       var xlsxLoadingPromise = null;
 
       /* Fotos en IndexedDB (localStorage solo guarda datos ligeros) */
@@ -4747,9 +4749,22 @@
       function renderExpenses() {
         var gasTotal = 0, gasLiters = 0, dieselTotal = 0, dieselLiters = 0, gncTotal = 0, gncKg = 0, evTotal = 0, evKw = 0;
         var curExpenses = currentVehicleExpenses();
-        var sorted = state.expenses.slice().sort(function (a, b) {
+        var histCount = Math.max(0, state.expenses.length - curExpenses.length);
+        var listSource = showHistoricalExpenses ? state.expenses : curExpenses;
+        var sorted = listSource.slice().sort(function (a, b) {
           return b.date.localeCompare(a.date);
         });
+
+        var toggleBtn = $('btn-toggle-exp-history');
+        if (toggleBtn) {
+          if (showHistoricalExpenses) {
+            toggleBtn.textContent = '🚗 Solo actual';
+            toggleBtn.className = 'btn btn-copper btn-sm';
+          } else {
+            toggleBtn.textContent = histCount > 0 ? ('📜 Ver histórico (' + histCount + ')') : '📜 Ver histórico';
+            toggleBtn.className = 'btn btn-soft btn-sm';
+          }
+        }
 
         curExpenses.forEach(function (e) {
           if (e.type === 'electrico') { evTotal += e.amount; evKw += e.quantity; }
@@ -4771,7 +4786,9 @@
 
         var listEl = $('expenses-list');
         if (sorted.length === 0) {
-          listEl.innerHTML = '<div style="text-align:center; padding: 16px; color: var(--text-muted, #94a3b8); font-size: 13px;">No hay gastos registrados todavía.</div>';
+          listEl.innerHTML = '<div style="text-align:center; padding: 16px; color: var(--text-muted, #94a3b8); font-size: 13px;">' +
+            (showHistoricalExpenses ? 'No hay gastos registrados todavía.' : 'No hay gastos del coche actual todavía.') +
+            '</div>';
           return;
         }
 
@@ -5575,6 +5592,10 @@
         if ($('exp-date')) $('exp-date').value = todayISO();
         on('seg-btn-gas', 'click', function () { setExpenseTypeUI('gasolina'); });
         on('seg-btn-ev', 'click', function () { setExpenseTypeUI('electrico'); });
+        on('btn-toggle-exp-history', 'click', function () {
+          showHistoricalExpenses = !showHistoricalExpenses;
+          renderExpenses();
+        });
         on('exp-amount', 'input', autoCalcExpenseQuantity);
         on('exp-unit-price', 'input', autoCalcExpenseQuantity);
 
