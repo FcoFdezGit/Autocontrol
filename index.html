@@ -1848,6 +1848,35 @@
       line-height: 1.35;
     }
 
+    .exp-chart-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .exp-chart-filter-lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-soft, #cbd5e1);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .exp-chart-month-select {
+      height: 36px;
+      min-height: 36px;
+      padding: 0 28px 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 10px;
+      background-image: linear-gradient(45deg, transparent 50%, #e59c6b 50%), linear-gradient(135deg, #e59c6b 50%, transparent 50%);
+      background-position: calc(100% - 14px) 15px, calc(100% - 9px) 15px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
     /* ============================================================
        ESTADO VACÍO Y SWITCHES
        ============================================================ */
@@ -2587,6 +2616,13 @@
           <button type="button" class="exp-metric-btn active" data-exp-metric="eur">💶 Gasto (€)</button>
           <button type="button" class="exp-metric-btn" data-exp-metric="fuel">⛽ Litros / kg</button>
           <button type="button" class="exp-metric-btn" data-exp-metric="ev">⚡ Eléctrico (kW)</button>
+        </div>
+
+        <div class="exp-chart-filter-row">
+          <label class="exp-chart-filter-lbl" for="exp-compare-month-filter">📆 Periodo mensual:</label>
+          <select id="exp-compare-month-filter" class="form-control exp-chart-month-select">
+            <option value="all">Todos los meses</option>
+          </select>
         </div>
 
         <div id="svg-chart-exp-compare" class="svg-chart-wrap"></div>
@@ -4957,11 +4993,15 @@
           start = matched[0].date;
         }
 
-        if (!start) {
+        if (!start || matched.length === 0) {
           return {
             name: carObj.name,
             isCurrent: isCurrent,
+            pickupDate: start,
             months: [],
+            sumEur: 0,
+            sumFuel: 0,
+            sumEv: 0,
             avgEur: 0,
             avgFuel: 0,
             avgEv: 0
@@ -4969,23 +5009,37 @@
         }
 
         var effectiveEnd = (end && end >= start) ? end : start;
-        var spanMonths = Math.max(1, Math.min(24, Math.ceil(diffMonthsExact(start, effectiveEnd))));
-        if (isCurrent && spanMonths < 1) spanMonths = 1;
+        var spanMonths = Math.max(1, Math.min(36, Math.ceil(diffMonthsExact(start, effectiveEnd))));
+
+        function makeMonthBucket(mIdx) {
+          var pStart = addMonthsSafe(start, mIdx);
+          var nextPStart = addMonthsSafe(start, mIdx + 1);
+          var pEnd = nextPStart ? addDaysISO(nextPStart, -1) : pStart;
+          return {
+            monthNum: mIdx + 1,
+            periodStart: pStart,
+            periodEnd: pEnd,
+            eur: 0,
+            fuel: 0,
+            ev: 0,
+            count: 0
+          };
+        }
 
         var buckets = [];
         for (var m = 0; m < spanMonths; m++) {
-          buckets.push({ monthNum: m + 1, eur: 0, fuel: 0, ev: 0, count: 0 });
+          buckets.push(makeMonthBucket(m));
         }
 
         matched.forEach(function (exp) {
           var idx = 0;
-          while (idx < 23) {
+          while (idx < 35) {
             var nextBoundary = addMonthsSafe(start, idx + 1);
             if (!nextBoundary || exp.date < nextBoundary) break;
             idx++;
           }
           while (buckets.length <= idx) {
-            buckets.push({ monthNum: buckets.length + 1, eur: 0, fuel: 0, ev: 0, count: 0 });
+            buckets.push(makeMonthBucket(buckets.length));
           }
           var amt = Number(exp.amount) || 0;
           var qty = Number(exp.quantity) || 0;
@@ -4999,17 +5053,23 @@
         });
 
         var sumEur = 0, sumFuel = 0, sumEv = 0;
+        var activeMonthsCount = 0;
         buckets.forEach(function (b) {
           sumEur += b.eur;
           sumFuel += b.fuel;
           sumEv += b.ev;
+          if (b.eur > 0 || b.fuel > 0 || b.ev > 0) activeMonthsCount++;
         });
-        var div = Math.max(1, buckets.length);
+        var div = Math.max(1, activeMonthsCount || buckets.length);
 
         return {
           name: carObj.name,
           isCurrent: isCurrent,
+          pickupDate: start,
           months: buckets,
+          sumEur: sumEur,
+          sumFuel: sumFuel,
+          sumEv: sumEv,
           avgEur: sumEur / div,
           avgFuel: sumFuel / div,
           avgEv: sumEv / div
@@ -5021,6 +5081,7 @@
         var legendEl = $('exp-compare-legend');
         var detailEl = $('exp-compare-detail');
         var badgeEl = $('badge-exp-comp-cars');
+        var filterSel = $('exp-compare-month-filter');
         if (!wrap || !legendEl) return;
 
         var seriesList = [];
@@ -5037,7 +5098,7 @@
 
         var histSorted = state.historicalCars.slice();
         sortHistoricalCars(histSorted);
-        histSorted.slice(0, 4).forEach(function (hc) {
+        histSorted.forEach(function (hc) {
           seriesList.push(buildCarMonthlyFuelSeries({
             name: hc.model || 'Histórico',
             pickupDate: hc.pickupDate,
@@ -5045,21 +5106,65 @@
           }, false));
         });
 
-        var validSeries = seriesList.filter(function (s) { return s.months.length > 0; });
-        if (badgeEl) {
-          badgeEl.textContent = validSeries.length + (validSeries.length === 1 ? ' coche' : ' coches');
+        var metricKey = expCompareMetric;
+        var sumProp = metricKey === 'eur' ? 'sumEur' : (metricKey === 'fuel' ? 'sumFuel' : 'sumEv');
+        var unitSuffix = metricKey === 'eur' ? ' €' : (metricKey === 'fuel' ? ' L/kg' : ' kW');
+
+        /* Excluir coches con valor cero */
+        var nonZeroSeries = seriesList.filter(function (s) {
+          return s.months.length > 0 && s.sumEur > 0 && (Number(s[sumProp]) || 0) > 0;
+        });
+
+        var maxMonths = 1;
+        nonZeroSeries.forEach(function (s) {
+          for (var i = s.months.length - 1; i >= 0; i--) {
+            if ((Number(s.months[i][metricKey]) || 0) > 0) {
+              if ((i + 1) > maxMonths) maxMonths = i + 1;
+              break;
+            }
+          }
+        });
+
+        /* Poblar selector de filtro por mes */
+        if (filterSel) {
+          var prevVal = expCompareSelectedMonth !== null ? String(expCompareSelectedMonth) : 'all';
+          var optsHtml = '<option value="all">Todos los meses (M1 – M' + maxMonths + ')</option>';
+          for (var mOpt = 1; mOpt <= maxMonths; mOpt++) {
+            optsHtml += '<option value="' + mOpt + '">Mes ' + mOpt + ' desde recogida</option>';
+          }
+          filterSel.innerHTML = optsHtml;
+          if (prevVal !== 'all' && parseInt(prevVal, 10) <= maxMonths) {
+            filterSel.value = prevVal;
+          } else {
+            expCompareSelectedMonth = null;
+            filterSel.value = 'all';
+          }
         }
 
-        if (validSeries.length === 0) {
-          wrap.innerHTML = '<div style="text-align:center; padding: 16px 8px; color: var(--text-muted, #94a3b8); font-size: 12.5px;">Registra gastos o configura fechas de recogida para comparar el consumo mensual entre vehículos.</div>';
+        /* Si hay un mes concreto filtrado, ocultar también los coches con valor 0 en ese mes */
+        var activeSeries = nonZeroSeries;
+        if (expCompareSelectedMonth !== null) {
+          var mIdxCheck = expCompareSelectedMonth - 1;
+          activeSeries = nonZeroSeries.filter(function (s) {
+            var b = s.months[mIdxCheck];
+            return b && (Number(b[metricKey]) || 0) > 0;
+          });
+        }
+
+        if (badgeEl) {
+          badgeEl.textContent = activeSeries.length + (activeSeries.length === 1 ? ' coche' : ' coches');
+        }
+
+        if (activeSeries.length === 0) {
+          wrap.innerHTML = '<div style="text-align:center; padding: 16px 8px; color: var(--text-muted, #94a3b8); font-size: 12.5px;">No hay vehículos con consumo distinto de 0 € en este periodo o métrica.</div>';
           legendEl.innerHTML = '';
           if (detailEl) detailEl.style.display = 'none';
           return;
         }
 
-        var palette = ['#e59c6b', '#38bdf8', '#10b981', '#a78bfa', '#f59e0b'];
+        var palette = ['#e59c6b', '#38bdf8', '#10b981', '#a78bfa', '#f59e0b', '#fb7185'];
         var histColorIdx = 1;
-        validSeries.forEach(function (s) {
+        activeSeries.forEach(function (s) {
           if (s.isCurrent) {
             s.color = palette[0];
           } else {
@@ -5068,123 +5173,137 @@
           }
         });
 
-        var maxMonths = 1;
-        validSeries.forEach(function (s) {
-          if (s.months.length > maxMonths) maxMonths = s.months.length;
-        });
-
-        var metricKey = expCompareMetric;
-        var unitSuffix = metricKey === 'eur' ? ' €' : (metricKey === 'fuel' ? ' L/kg' : ' kW');
-
-        var maxVal = metricKey === 'eur' ? 50 : 20;
-        validSeries.forEach(function (s) {
-          s.months.forEach(function (m) {
-            var v = Number(m[metricKey]) || 0;
-            if (v > maxVal) maxVal = v;
-          });
-        });
-        var stepBase = maxVal <= 60 ? 10 : (maxVal <= 200 ? 25 : 50);
-        maxVal = Math.ceil((maxVal * 1.12) / stepBase) * stepBase;
-
         var textColor = state.theme === 'dark' ? '#cbd5e1' : '#334155';
         var gridColor = state.theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)';
-
-        var W = 360, H = 195, padL = 44, padR = 14, padT = 14, padB = 28;
+        var W = 360, H = 200, padL = 44, padR = 14, padT = 18, padB = 30;
         var plotW = W - padL - padR;
         var plotH = H - padT - padB;
 
-        if (expCompareSelectedMonth !== null && (expCompareSelectedMonth < 1 || expCompareSelectedMonth > maxMonths)) {
-          expCompareSelectedMonth = null;
-        }
-
         var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
-        for (var g = 0; g <= 4; g++) {
-          var yPos = padT + (plotH * g) / 4;
-          var yVal = Math.round(maxVal * (1 - g / 4));
-          svg += '<line x1="' + padL + '" y1="' + yPos.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yPos.toFixed(1) + '" stroke="' + gridColor + '" stroke-width="1"/>';
-          svg += '<text x="' + (padL - 5) + '" y="' + (yPos + 3).toFixed(1) + '" text-anchor="end" fill="' + textColor + '" font-size="9">' + fmtInt(yVal) + '</text>';
-        }
-
-        function xForMonth(mIdx) {
-          if (maxMonths === 1) return padL + plotW / 2;
-          return padL + (plotW * mIdx) / (maxMonths - 1);
-        }
 
         if (expCompareSelectedMonth !== null) {
-          var selX = xForMonth(expCompareSelectedMonth - 1);
-          svg += '<line x1="' + selX.toFixed(1) + '" y1="' + padT + '" x2="' + selX.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#e59c6b" stroke-width="1.4" stroke-dasharray="3,2"/>';
-        }
-
-        for (var mIdx = 0; mIdx < maxMonths; mIdx++) {
-          var xLbl = xForMonth(mIdx);
-          if (maxMonths <= 12 || mIdx === 0 || mIdx === maxMonths - 1 || (mIdx + 1) % 2 === 1) {
-            svg += '<text x="' + xLbl.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="' + textColor + '" font-size="9">M' + (mIdx + 1) + '</text>';
-          }
-        }
-
-        /* Dibujar primero históricos y encima el coche actual */
-        var drawOrder = validSeries.slice().reverse();
-        drawOrder.forEach(function (s) {
-          var coords = [];
-          s.months.forEach(function (mObj, idx) {
-            var xP = xForMonth(idx);
-            var val = Number(mObj[metricKey]) || 0;
-            var yP = padT + plotH - (val / maxVal) * plotH;
-            coords.push({ x: xP, y: yP, val: val });
+          /* MODO MES FILTRADO: una barra vertical por coche con valor > 0 en ese mes */
+          var selIdx = expCompareSelectedMonth - 1;
+          var maxSingle = metricKey === 'eur' ? 20 : 10;
+          activeSeries.forEach(function (s) {
+            var v = Number(s.months[selIdx][metricKey]) || 0;
+            if (v > maxSingle) maxSingle = v;
           });
+          var stepS = maxSingle <= 60 ? 10 : (maxSingle <= 200 ? 25 : 50);
+          maxSingle = Math.ceil((maxSingle * 1.18) / stepS) * stepS;
 
-          if (coords.length > 1) {
-            var ptsStr = coords.map(function (c) { return c.x.toFixed(1) + ',' + c.y.toFixed(1); }).join(' ');
-            if (s.isCurrent) {
-              var baseLineY = (padT + plotH).toFixed(1);
-              svg += '<polygon fill="rgba(229,156,107,0.16)" points="' + coords[0].x.toFixed(1) + ',' + baseLineY + ' ' + ptsStr + ' ' + coords[coords.length - 1].x.toFixed(1) + ',' + baseLineY + '"/>';
+          for (var gs = 0; gs <= 4; gs++) {
+            var yPs = padT + (plotH * gs) / 4;
+            var yVs = Math.round(maxSingle * (1 - gs / 4));
+            svg += '<line x1="' + padL + '" y1="' + yPs.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yPs.toFixed(1) + '" stroke="' + gridColor + '" stroke-width="1"/>';
+            svg += '<text x="' + (padL - 5) + '" y="' + (yPs + 3).toFixed(1) + '" text-anchor="end" fill="' + textColor + '" font-size="9">' + fmtInt(yVs) + '</text>';
+          }
+
+          var slotW = plotW / activeSeries.length;
+          var bW = Math.min(44, slotW * 0.56);
+
+          activeSeries.forEach(function (s, idx) {
+            var bObj = s.months[selIdx];
+            var val = Number(bObj[metricKey]) || 0;
+            var hBar = (val / maxSingle) * plotH;
+            var cx = padL + slotW * idx + slotW / 2;
+            var yBar = padT + plotH - hBar;
+            var shortName = s.name.length > 13 ? (s.name.slice(0, 12) + '…') : s.name;
+
+            svg += '<rect x="' + (cx - bW / 2).toFixed(1) + '" y="' + yBar.toFixed(1) + '" width="' + bW.toFixed(1) + '" height="' + Math.max(2, hBar).toFixed(1) + '" rx="4" fill="' + s.color + '"/>';
+            svg += '<text x="' + cx.toFixed(1) + '" y="' + Math.max(11, yBar - 4).toFixed(1) + '" text-anchor="middle" fill="' + s.color + '" font-size="9.5" font-weight="800">' + fmtDec(val, 1) + '</text>';
+            svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" fill="' + textColor + '" font-size="8.8">' + escapeHtml(shortName) + '</text>';
+          });
+        } else {
+          /* MODO TODOS LOS MESES: gráfica de barras agrupadas M1..Mn */
+          var maxVal = metricKey === 'eur' ? 50 : 20;
+          activeSeries.forEach(function (s) {
+            for (var mi = 0; mi < maxMonths; mi++) {
+              var mItem = s.months[mi];
+              var v = mItem ? (Number(mItem[metricKey]) || 0) : 0;
+              if (v > maxVal) maxVal = v;
             }
-            svg += '<polyline fill="none" stroke="' + s.color + '" stroke-width="' + (s.isCurrent ? '2.6' : '1.9') + '"' + (s.isCurrent ? '' : ' stroke-dasharray="4,2"') + ' points="' + ptsStr + '"/>';
+          });
+          var stepBase = maxVal <= 60 ? 10 : (maxVal <= 200 ? 25 : 50);
+          maxVal = Math.ceil((maxVal * 1.12) / stepBase) * stepBase;
+
+          for (var g = 0; g <= 4; g++) {
+            var yPos = padT + (plotH * g) / 4;
+            var yVal = Math.round(maxVal * (1 - g / 4));
+            svg += '<line x1="' + padL + '" y1="' + yPos.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yPos.toFixed(1) + '" stroke="' + gridColor + '" stroke-width="1"/>';
+            svg += '<text x="' + (padL - 5) + '" y="' + (yPos + 3).toFixed(1) + '" text-anchor="end" fill="' + textColor + '" font-size="9">' + fmtInt(yVal) + '</text>';
           }
 
-          coords.forEach(function (c) {
-            svg += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="' + (s.isCurrent ? '3.4' : '2.7') + '" fill="' + s.color + '"/>';
-          });
-        });
+          var groupW = plotW / maxMonths;
+          var nCars = activeSeries.length;
+          var innerW = groupW * 0.78;
+          var gapPx = nCars > 1 ? 2 : 0;
+          var barW = Math.max(3, Math.min(22, (innerW - gapPx * (nCars - 1)) / nCars));
+          var clusterW = barW * nCars + gapPx * (nCars - 1);
 
-        /* Zonas táctiles invisibles por columna de mes para inspección rápida */
-        var hitW = maxMonths > 1 ? (plotW / (maxMonths - 1)) : plotW;
-        for (var hIdx = 0; hIdx < maxMonths; hIdx++) {
-          var hx = xForMonth(hIdx) - hitW / 2;
-          svg += '<rect x="' + Math.max(padL - 6, hx).toFixed(1) + '" y="' + padT + '" width="' + hitW.toFixed(1) + '" height="' + (plotH + 18) + '" fill="transparent" style="cursor:pointer;" data-exp-month="' + (hIdx + 1) + '"/>';
+          for (var mIdx = 0; mIdx < maxMonths; mIdx++) {
+            var groupCenterX = padL + groupW * mIdx + groupW / 2;
+            var startBarX = groupCenterX - clusterW / 2;
+
+            activeSeries.forEach(function (s, cIdx) {
+              var mObj = s.months[mIdx];
+              var val = mObj ? (Number(mObj[metricKey]) || 0) : 0;
+              if (val <= 0) return; /* No dibujar barras de valor cero */
+              var hBar = (val / maxVal) * plotH;
+              var bx = startBarX + cIdx * (barW + gapPx);
+              var by = padT + plotH - hBar;
+              svg += '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(2, hBar).toFixed(1) + '" rx="2.5" fill="' + s.color + '"' + (s.isCurrent ? '' : ' opacity="0.88"') + '/>';
+            });
+
+            if (maxMonths <= 12 || mIdx === 0 || mIdx === maxMonths - 1 || (mIdx + 1) % 2 === 1) {
+              svg += '<text x="' + groupCenterX.toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" fill="' + textColor + '" font-size="9">M' + (mIdx + 1) + '</text>';
+            }
+
+            /* Zona táctil para seleccionar el mes al tocar la barra */
+            var hitX = padL + groupW * mIdx;
+            svg += '<rect x="' + hitX.toFixed(1) + '" y="' + padT + '" width="' + groupW.toFixed(1) + '" height="' + (plotH + 20) + '" fill="transparent" style="cursor:pointer;" data-exp-month="' + (mIdx + 1) + '"/>';
+          }
         }
 
         svg += '</svg>';
         wrap.innerHTML = svg;
 
-        /* Leyenda con media mensual por vehículo */
+        /* Leyenda con media mensual (o dato del mes filtrado) por vehículo */
         var legendHtml = '';
-        validSeries.forEach(function (s) {
-          var avgVal = metricKey === 'eur' ? s.avgEur : (metricKey === 'fuel' ? s.avgFuel : s.avgEv);
+        activeSeries.forEach(function (s) {
           var tag = s.isCurrent ? ' (Actual)' : '';
+          var statText = '';
+          if (expCompareSelectedMonth !== null) {
+            var mData = s.months[expCompareSelectedMonth - 1];
+            statText = fmtDec(mData ? mData[metricKey] : 0, 2) + unitSuffix;
+          } else {
+            var avgVal = metricKey === 'eur' ? s.avgEur : (metricKey === 'fuel' ? s.avgFuel : s.avgEv);
+            statText = fmtDec(avgVal, 1) + unitSuffix + '/mes';
+          }
           legendHtml +=
             '<div class="exp-car-pill">' +
               '<span class="legend-dot" style="background:' + s.color + '; margin-right:0; flex-shrink:0;"></span>' +
               '<span class="exp-car-pill-name">' + escapeHtml(s.name) + tag + '</span>' +
-              '<strong style="color:' + s.color + '; white-space:nowrap;">' + fmtDec(avgVal, 1) + unitSuffix + '/mes</strong>' +
+              '<strong style="color:' + s.color + '; white-space:nowrap;">' + statText + '</strong>' +
             '</div>';
         });
         legendEl.innerHTML = legendHtml;
 
-        /* Detalle del mes tocado */
+        /* Detalle del periodo mensual de cada coche */
         if (detailEl) {
           if (expCompareSelectedMonth !== null) {
             var mNum = expCompareSelectedMonth;
             var parts = [];
-            validSeries.forEach(function (s) {
+            activeSeries.forEach(function (s) {
               var found = s.months[mNum - 1];
-              var vStr = found ? (fmtDec(found[metricKey], 2) + unitSuffix) : 'Sin uso';
+              var pRange = found ? (' [' + formatShortES(found.periodStart) + '→' + formatShortES(found.periodEnd) + ']') : '';
+              var vStr = found ? (fmtDec(found[metricKey], 2) + unitSuffix + pRange) : '0';
               parts.push('<strong style="color:' + s.color + ';">' + escapeHtml(s.name) + ':</strong> ' + vStr);
             });
-            detailEl.innerHTML = '📆 <strong>Mes ' + mNum + ' de uso:</strong> ' + parts.join(' · ');
+            detailEl.innerHTML = '📆 <strong>Mes ' + mNum + ' desde recogida:</strong> ' + parts.join(' · ');
             detailEl.style.display = 'block';
           } else {
-            detailEl.innerHTML = '💡 Toca cualquier mes (M1..M' + maxMonths + ') en la gráfica para ver el detalle exacto.';
+            detailEl.innerHTML = '💡 Cada mes (M1..M' + maxMonths + ') corresponde a 1 mes desde la recogida de cada coche. Toca una barra o usa el filtro para ver fechas.';
             detailEl.style.display = 'block';
           }
         }
@@ -5974,6 +6093,11 @@
             });
             renderExpensesComparisonChart();
           });
+        });
+        on('exp-compare-month-filter', 'change', function () {
+          var val = this.value;
+          expCompareSelectedMonth = (val === 'all') ? null : parseInt(val, 10);
+          renderExpensesComparisonChart();
         });
         on('svg-chart-exp-compare', 'click', function (e) {
           var target = e.target.closest('[data-exp-month]');
