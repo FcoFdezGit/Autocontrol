@@ -2679,28 +2679,21 @@
         </form>
       </div>
 
-      <!-- Gráfica de dinero gastado por meses desglosado por tipo (Gasolina, Gasoil, GNC, Eléctrico) -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">💶 Dinero gastado por mes</div>
-          <button type="button" id="btn-exp-fuel-scope" class="badge badge-copper" style="cursor:pointer;" title="Alternar entre coche actual y todos los registros">Coche actual</button>
-        </div>
-        <div id="svg-chart-exp-fuel-months" class="svg-chart-wrap"></div>
-        <div id="exp-fuel-months-legend" class="exp-cars-legend"></div>
-        <div id="exp-fuel-months-detail" class="exp-month-detail-box" style="display: none;"></div>
-      </div>
-
-      <!-- Gráfica comparativa por meses de utilización: Coche actual vs. Históricos -->
+      <!-- Gráfica comparativa unificada por meses de utilización: Euros por combustible y Cantidades -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">📊 Consumo por mes de uso</div>
           <span id="badge-exp-comp-cars" class="badge badge-copper">Actual vs. Hist.</span>
         </div>
 
-        <div class="exp-chart-metric-bar" role="tablist" aria-label="Métrica gráfica consumo">
-          <button type="button" class="exp-metric-btn active" data-exp-metric="eur">💶 Gasto (€)</button>
-          <button type="button" class="exp-metric-btn" data-exp-metric="fuel">⛽ Litros / kg</button>
-          <button type="button" class="exp-metric-btn" data-exp-metric="ev">⚡ Eléctrico (kW)</button>
+        <div class="exp-chart-metric-bar" role="tablist" aria-label="Métrica gasto en euros">
+          <button type="button" class="exp-metric-btn active" data-exp-metric="eur">💶 Total (€)</button>
+          <button type="button" class="exp-metric-btn" data-exp-metric="fuel_eur">⛽ Combust. (€)</button>
+          <button type="button" class="exp-metric-btn" data-exp-metric="ev_eur">⚡ Eléctrico (€)</button>
+        </div>
+        <div class="exp-chart-metric-bar" style="grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: -3px;" role="tablist" aria-label="Métrica cantidades">
+          <button type="button" class="exp-metric-btn" data-exp-metric="fuel">🛢️ Litros / kg</button>
+          <button type="button" class="exp-metric-btn" data-exp-metric="ev">🔋 Energía (kW)</button>
         </div>
 
         <div class="exp-chart-filter-row">
@@ -2711,6 +2704,7 @@
         </div>
 
         <div id="svg-chart-exp-compare" class="svg-chart-wrap"></div>
+        <div id="exp-compare-fuel-key" class="exp-cars-legend" style="display: none; margin-top: 6px;"></div>
         <div id="exp-compare-legend" class="exp-cars-legend"></div>
         <div id="exp-compare-detail" class="exp-month-detail-box" style="display: none;"></div>
       </div>
@@ -3145,8 +3139,6 @@
       var expCompareSelectedMonth = null;
       var expCompareSelectedCarIdx = null;
       var expCompareSelectedBarMonth = null;
-      var expFuelMonthScope = 'current';
-      var expFuelMonthSelectedIdx = null;
       var xlsxLoadingPromise = null;
 
       /* Fotos en IndexedDB (localStorage solo guarda datos ligeros) */
@@ -5006,8 +4998,6 @@
         if ($('exp-sum-total')) $('exp-sum-total').textContent = fmtDec(gasTotal + dieselTotal + gncTotal + evTotal) + ' €';
         if ($('exp-sum-count')) $('exp-sum-count').textContent = curExpenses.length + ' reg.';
 
-        renderExpensesFuelByMonthChart();
-
         var listEl = $('expenses-list');
         if (sorted.length === 0) {
           listEl.innerHTML = '<div style="text-align:center; padding: 16px; color: var(--text-muted, #94a3b8); font-size: 13px;">' +
@@ -5051,232 +5041,6 @@
         renderExpensesComparisonChart();
       }
 
-      function renderExpensesFuelByMonthChart() {
-        var wrap = $('svg-chart-exp-fuel-months');
-        var legendEl = $('exp-fuel-months-legend');
-        var detailEl = $('exp-fuel-months-detail');
-        var scopeBtn = $('btn-exp-fuel-scope');
-        if (!wrap || !legendEl) return;
-
-        var isAll = (expFuelMonthScope === 'all');
-        if (scopeBtn) {
-          scopeBtn.textContent = isAll ? 'Todos los coches' : 'Coche actual';
-        }
-
-        var sourceExpenses = isAll ? state.expenses.slice() : currentVehicleExpenses();
-        var controlDay = getControlDay(state.pickupDate, state.deliveryDate);
-        var monthNamesES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-
-        var groupsMap = Object.create(null);
-        var groupsList = [];
-
-        if (!isAll && state.pickupDate) {
-          /* Generar periodos mensuales consecutivos desde recogida hasta hoy/entrega */
-          var today = todayISO();
-          var endLimit = (state.deliveryDate && state.deliveryDate < today) ? state.deliveryDate : today;
-          if (endLimit < state.pickupDate) endLimit = state.pickupDate;
-          var spanM = Math.max(1, Math.min(24, Math.ceil(diffMonthsExact(state.pickupDate, endLimit))));
-          for (var m = 0; m < spanM; m++) {
-            var pStart = addMonthsSafe(state.pickupDate, m);
-            var nextP = addMonthsSafe(state.pickupDate, m + 1);
-            var pEnd = nextP ? addDaysISO(nextP, -1) : pStart;
-            var key = pStart.slice(0, 7);
-            var dtP = parseISO(pStart);
-            var lbl = dtP ? (monthNamesES[dtP.getMonth()] + ' ' + String(dtP.getFullYear()).slice(-2)) : formatShortES(pStart);
-            var obj = {
-              key: key,
-              label: lbl,
-              periodStart: pStart,
-              periodEnd: pEnd,
-              gasolina: 0,
-              gasoil: 0,
-              gnc: 0,
-              electrico: 0,
-              total: 0
-            };
-            groupsMap[key] = obj;
-            groupsList.push(obj);
-          }
-        }
-
-        sourceExpenses.forEach(function (exp) {
-          if (!exp.date) return;
-          var gKey = '';
-          var gLabel = '';
-          var pStart = '';
-          var pEnd = '';
-
-          if (!isAll && state.pickupDate) {
-            var pb = getPeriodBoundsForDate(exp.date, controlDay);
-            gKey = pb.key;
-            pStart = pb.startISO;
-            pEnd = pb.endISO;
-            var dtS = parseISO(pStart);
-            gLabel = dtS ? (monthNamesES[dtS.getMonth()] + ' ' + String(dtS.getFullYear()).slice(-2)) : pb.shortLabel;
-          } else {
-            gKey = exp.date.slice(0, 7);
-            var parts = gKey.split('-');
-            var yNum = parseInt(parts[0], 10) || 2026;
-            var mNum = (parseInt(parts[1], 10) || 1) - 1;
-            gLabel = monthNamesES[mNum] + ' ' + String(yNum).slice(-2);
-            pStart = gKey + '-01';
-            var lastD = new Date(yNum, mNum + 1, 0, 12, 0, 0).getDate();
-            pEnd = gKey + '-' + String(lastD).padStart(2, '0');
-          }
-
-          if (!groupsMap[gKey]) {
-            var newGrp = {
-              key: gKey,
-              label: gLabel,
-              periodStart: pStart,
-              periodEnd: pEnd,
-              gasolina: 0,
-              gasoil: 0,
-              gnc: 0,
-              electrico: 0,
-              total: 0
-            };
-            groupsMap[gKey] = newGrp;
-            groupsList.push(newGrp);
-          }
-
-          var amt = Math.max(0, Number(exp.amount) || 0);
-          var t = normalizeExpenseType(exp.type);
-          groupsMap[gKey][t] += amt;
-          groupsMap[gKey].total += amt;
-        });
-
-        groupsList.sort(function (a, b) { return a.key.localeCompare(b.key); });
-        if (isAll) {
-          groupsList = groupsList.filter(function (g) { return g.total > 0; }).slice(-8);
-        } else {
-          groupsList = groupsList.slice(-8);
-        }
-
-        var sumGas = 0, sumDiesel = 0, sumGnc = 0, sumEv = 0, sumAll = 0;
-        groupsList.forEach(function (g) {
-          sumGas += g.gasolina;
-          sumDiesel += g.gasoil;
-          sumGnc += g.gnc;
-          sumEv += g.electrico;
-          sumAll += g.total;
-        });
-
-        if (groupsList.length === 0 || (isAll && sumAll <= 0)) {
-          wrap.innerHTML = '<div style="text-align:center; padding: 16px 8px; color: var(--text-muted, #94a3b8); font-size: 12.5px;">No hay gastos registrados para mostrar por meses.</div>';
-          legendEl.innerHTML = '';
-          if (detailEl) detailEl.style.display = 'none';
-          return;
-        }
-
-        if (expFuelMonthSelectedIdx !== null && (expFuelMonthSelectedIdx < 0 || expFuelMonthSelectedIdx >= groupsList.length)) {
-          expFuelMonthSelectedIdx = null;
-        }
-
-        var fuelDefs = [
-          { key: 'gasolina', label: '⛽ Gasolina', color: '#e59c6b', total: sumGas },
-          { key: 'gasoil', label: '🛢️ Gasoil', color: '#f59e0b', total: sumDiesel },
-          { key: 'gnc', label: '🌿 GNC', color: '#10b981', total: sumGnc },
-          { key: 'electrico', label: '⚡ Eléctrico', color: '#38bdf8', total: sumEv }
-        ];
-        var activeFuels = fuelDefs.filter(function (f) { return f.total > 0; });
-        if (activeFuels.length === 0) {
-          activeFuels = [fuelDefs[0], fuelDefs[3]];
-        }
-
-        var maxMonthTotal = 20;
-        groupsList.forEach(function (g) {
-          if (g.total > maxMonthTotal) maxMonthTotal = g.total;
-        });
-        var stepM = maxMonthTotal <= 50 ? 10 : (maxMonthTotal <= 200 ? 25 : 50);
-        maxMonthTotal = Math.ceil((maxMonthTotal * 1.18) / stepM) * stepM;
-
-        var textColor = state.theme === 'dark' ? '#cbd5e1' : '#334155';
-        var gridColor = state.theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)';
-        var W = 360, H = 192, padL = 44, padR = 14, padT = 18, padB = 26;
-        var plotW = W - padL - padR;
-        var plotH = H - padT - padB;
-
-        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
-        for (var g = 0; g <= 4; g++) {
-          var yPos = padT + (plotH * g) / 4;
-          var yVal = Math.round(maxMonthTotal * (1 - g / 4));
-          svg += '<line x1="' + padL + '" y1="' + yPos.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yPos.toFixed(1) + '" stroke="' + gridColor + '" stroke-width="1"/>';
-          svg += '<text x="' + (padL - 5) + '" y="' + (yPos + 3).toFixed(1) + '" text-anchor="end" fill="' + textColor + '" font-size="9">' + fmtInt(yVal) + '€</text>';
-        }
-
-        var slotW = plotW / groupsList.length;
-        var barW = Math.min(34, slotW * 0.56);
-
-        groupsList.forEach(function (grp, idx) {
-          var cx = padL + slotW * idx + slotW / 2;
-          var bx = cx - barW / 2;
-          var isSel = (expFuelMonthSelectedIdx === idx);
-          var dimAttr = (expFuelMonthSelectedIdx !== null && !isSel) ? ' opacity="0.45"' : '';
-
-          var curBottomY = padT + plotH;
-          fuelDefs.forEach(function (fd) {
-            var val = Number(grp[fd.key]) || 0;
-            if (val <= 0) return;
-            var segH = Math.max(2, (val / maxMonthTotal) * plotH);
-            var segY = curBottomY - segH;
-            svg += '<rect x="' + bx.toFixed(1) + '" y="' + segY.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + segH.toFixed(1) + '" rx="2" fill="' + fd.color + '"' + dimAttr + '/>';
-            curBottomY = segY;
-          });
-
-          if (grp.total > 0) {
-            if (isSel) {
-              var totalH = (padT + plotH) - curBottomY;
-              svg += '<rect x="' + (bx - 1).toFixed(1) + '" y="' + (curBottomY - 1).toFixed(1) + '" width="' + (barW + 2).toFixed(1) + '" height="' + (totalH + 2).toFixed(1) + '" rx="3" fill="none" stroke="#ffffff" stroke-width="1.5"/>';
-            }
-            svg += '<text x="' + cx.toFixed(1) + '" y="' + Math.max(11, curBottomY - 4).toFixed(1) + '" text-anchor="middle" fill="' + (isSel ? '#ffffff' : textColor) + '" font-size="' + (isSel ? '9.8' : '8.8') + '" font-weight="800">' + fmtDec(grp.total, 0) + '€</text>';
-          } else {
-            svg += '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH - 4).toFixed(1) + '" text-anchor="middle" fill="' + textColor + '" font-size="8.5" opacity="0.6">0€</text>';
-          }
-
-          svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="' + (isSel ? '#e59c6b' : textColor) + '" font-size="9" font-weight="' + (isSel ? '800' : '600') + '">' + escapeHtml(grp.label) + '</text>';
-
-          var hitX = padL + slotW * idx;
-          svg += '<rect x="' + hitX.toFixed(1) + '" y="' + padT + '" width="' + slotW.toFixed(1) + '" height="' + (plotH + 22) + '" fill="transparent" style="cursor:pointer;" data-exp-fuel-month-idx="' + idx + '"/>';
-        });
-
-        svg += '</svg>';
-        wrap.innerHTML = svg;
-
-        var legendHtml = '';
-        activeFuels.forEach(function (fd) {
-          legendHtml +=
-            '<div class="exp-car-pill" style="cursor:default;">' +
-              '<span class="legend-dot" style="background:' + fd.color + '; margin-right:0; flex-shrink:0;"></span>' +
-              '<span>' + fd.label + '</span>' +
-              '<strong style="color:' + fd.color + '; white-space:nowrap;">' + fmtDec(fd.total, 2) + ' €</strong>' +
-            '</div>';
-        });
-        legendEl.innerHTML = legendHtml;
-
-        if (detailEl) {
-          if (expFuelMonthSelectedIdx !== null && groupsList[expFuelMonthSelectedIdx]) {
-            var selGrp = groupsList[expFuelMonthSelectedIdx];
-            var breakdown = [];
-            fuelDefs.forEach(function (fd) {
-              var v = Number(selGrp[fd.key]) || 0;
-              if (v > 0) {
-                breakdown.push('<strong style="color:' + fd.color + ';">' + fd.label + ':</strong> ' + fmtDec(v, 2) + ' €');
-              }
-            });
-            var rangeTxt = ' [' + formatShortES(selGrp.periodStart) + ' → ' + formatShortES(selGrp.periodEnd) + ']';
-            detailEl.innerHTML =
-              '💶 <strong>' + escapeHtml(selGrp.label) + rangeTxt + ':</strong> ' +
-              (breakdown.length > 0 ? breakdown.join(' · ') : '0,00 €') +
-              ' (Total: <strong>' + fmtDec(selGrp.total, 2) + ' €</strong>)';
-            detailEl.style.display = 'block';
-          } else {
-            detailEl.innerHTML = '👆 Toca cualquier mes en la gráfica para ver el desglose en euros por combustible.';
-            detailEl.style.display = 'block';
-          }
-        }
-      }
-
       function buildCarMonthlyFuelSeries(carObj, isCurrent) {
         var today = todayISO();
         var start = carObj.pickupDate || '';
@@ -5318,9 +5082,13 @@
             pickupDate: start,
             months: [],
             sumEur: 0,
+            sumFuelEur: 0,
+            sumEvEur: 0,
             sumFuel: 0,
             sumEv: 0,
             avgEur: 0,
+            avgFuelEur: 0,
+            avgEvEur: 0,
             avgFuel: 0,
             avgEv: 0
           };
@@ -5338,6 +5106,11 @@
             periodStart: pStart,
             periodEnd: pEnd,
             eur: 0,
+            fuel_eur: 0,
+            ev_eur: 0,
+            gas_eur: 0,
+            diesel_eur: 0,
+            gnc_eur: 0,
             fuel: 0,
             ev: 0,
             count: 0
@@ -5361,19 +5134,27 @@
           }
           var amt = Number(exp.amount) || 0;
           var qty = Number(exp.quantity) || 0;
+          var t = normalizeExpenseType(exp.type);
           buckets[idx].eur += amt;
           buckets[idx].count += 1;
-          if (exp.type === 'electrico') {
+          if (t === 'electrico') {
+            buckets[idx].ev_eur += amt;
             buckets[idx].ev += qty;
           } else {
+            buckets[idx].fuel_eur += amt;
             buckets[idx].fuel += qty;
+            if (t === 'gnc') buckets[idx].gnc_eur += amt;
+            else if (t === 'gasoil') buckets[idx].diesel_eur += amt;
+            else buckets[idx].gas_eur += amt;
           }
         });
 
-        var sumEur = 0, sumFuel = 0, sumEv = 0;
+        var sumEur = 0, sumFuelEur = 0, sumEvEur = 0, sumFuel = 0, sumEv = 0;
         var activeMonthsCount = 0;
         buckets.forEach(function (b) {
           sumEur += b.eur;
+          sumFuelEur += b.fuel_eur;
+          sumEvEur += b.ev_eur;
           sumFuel += b.fuel;
           sumEv += b.ev;
           if (b.eur > 0 || b.fuel > 0 || b.ev > 0) activeMonthsCount++;
@@ -5386,9 +5167,13 @@
           pickupDate: start,
           months: buckets,
           sumEur: sumEur,
+          sumFuelEur: sumFuelEur,
+          sumEvEur: sumEvEur,
           sumFuel: sumFuel,
           sumEv: sumEv,
           avgEur: sumEur / div,
+          avgFuelEur: sumFuelEur / div,
+          avgEvEur: sumEvEur / div,
           avgFuel: sumFuel / div,
           avgEv: sumEv / div
         };
@@ -5396,6 +5181,7 @@
 
       function renderExpensesComparisonChart() {
         var wrap = $('svg-chart-exp-compare');
+        var fuelKeyEl = $('exp-compare-fuel-key');
         var legendEl = $('exp-compare-legend');
         var detailEl = $('exp-compare-detail');
         var badgeEl = $('badge-exp-comp-cars');
@@ -5425,12 +5211,36 @@
         });
 
         var metricKey = expCompareMetric;
-        var sumProp = metricKey === 'eur' ? 'sumEur' : (metricKey === 'fuel' ? 'sumFuel' : 'sumEv');
-        var unitSuffix = metricKey === 'eur' ? ' €' : (metricKey === 'fuel' ? ' L/kg' : ' kW');
+        var sumPropMap = {
+          eur: 'sumEur',
+          fuel_eur: 'sumFuelEur',
+          ev_eur: 'sumEvEur',
+          fuel: 'sumFuel',
+          ev: 'sumEv'
+        };
+        var avgPropMap = {
+          eur: 'avgEur',
+          fuel_eur: 'avgFuelEur',
+          ev_eur: 'avgEvEur',
+          fuel: 'avgFuel',
+          ev: 'avgEv'
+        };
+        var unitSuffixMap = {
+          eur: ' €',
+          fuel_eur: ' €',
+          ev_eur: ' €',
+          fuel: ' L/kg',
+          ev: ' kW'
+        };
+
+        var sumProp = sumPropMap[metricKey] || 'sumEur';
+        var avgProp = avgPropMap[metricKey] || 'avgEur';
+        var unitSuffix = unitSuffixMap[metricKey] || ' €';
+        var isEuroMetric = (metricKey === 'eur' || metricKey === 'fuel_eur' || metricKey === 'ev_eur');
 
         /* Excluir coches con valor cero */
         var nonZeroSeries = seriesList.filter(function (s) {
-          return s.months.length > 0 && s.sumEur > 0 && (Number(s[sumProp]) || 0) > 0;
+          return s.months.length > 0 && (Number(s[sumProp]) || 0) > 0;
         });
 
         var maxMonths = 1;
@@ -5474,7 +5284,8 @@
         }
 
         if (activeSeries.length === 0) {
-          wrap.innerHTML = '<div style="text-align:center; padding: 16px 8px; color: var(--text-muted, #94a3b8); font-size: 12.5px;">No hay vehículos con consumo distinto de 0 € en este periodo o métrica.</div>';
+          wrap.innerHTML = '<div style="text-align:center; padding: 16px 8px; color: var(--text-muted, #94a3b8); font-size: 12.5px;">No hay vehículos con valor distinto de cero en este periodo o métrica.</div>';
+          if (fuelKeyEl) { fuelKeyEl.style.display = 'none'; fuelKeyEl.innerHTML = ''; }
           legendEl.innerHTML = '';
           if (detailEl) detailEl.style.display = 'none';
           return;
@@ -5503,12 +5314,20 @@
         var plotW = W - padL - padR;
         var plotH = H - padT - padB;
 
+        var fuelSegmentDefs = [
+          { prop: 'gas_eur', label: '⛽ Gasolina', color: '#e59c6b' },
+          { prop: 'diesel_eur', label: '🛢️ Gasoil', color: '#f59e0b' },
+          { prop: 'gnc_eur', label: '🌿 GNC', color: '#10b981' },
+          { prop: 'ev_eur', label: '⚡ Eléctrico', color: '#38bdf8' }
+        ];
+
         var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
+        var showStackedFuelKey = false;
 
         if (expCompareSelectedMonth !== null) {
-          /* MODO MES FILTRADO: barras limpias sin nombres amontonados debajo; al tocar muestra modelo */
+          /* MODO MES FILTRADO: barras verticales limpias (#1, #2...); si metricKey === 'eur', barra apilada por combustible */
           var selIdx = expCompareSelectedMonth - 1;
-          var maxSingle = metricKey === 'eur' ? 20 : 10;
+          var maxSingle = isEuroMetric ? 20 : 10;
           activeSeries.forEach(function (s) {
             var v = Number(s.months[selIdx][metricKey]) || 0;
             if (v > maxSingle) maxSingle = v;
@@ -5520,33 +5339,56 @@
             var yPs = padT + (plotH * gs) / 4;
             var yVs = Math.round(maxSingle * (1 - gs / 4));
             svg += '<line x1="' + padL + '" y1="' + yPs.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yPs.toFixed(1) + '" stroke="' + gridColor + '" stroke-width="1"/>';
-            svg += '<text x="' + (padL - 5) + '" y="' + (yPs + 3).toFixed(1) + '" text-anchor="end" fill="' + textColor + '" font-size="9">' + fmtInt(yVs) + '</text>';
+            svg += '<text x="' + (padL - 5) + '" y="' + (yPs + 3).toFixed(1) + '" text-anchor="end" fill="' + textColor + '" font-size="9">' + fmtInt(yVs) + (isEuroMetric ? '€' : '') + '</text>';
           }
 
           var slotW = plotW / activeSeries.length;
           var bW = Math.min(42, slotW * 0.62);
+          showStackedFuelKey = (metricKey === 'eur');
 
           activeSeries.forEach(function (s, idx) {
             var bObj = s.months[selIdx];
             var val = Number(bObj[metricKey]) || 0;
             var hBar = (val / maxSingle) * plotH;
             var cx = padL + slotW * idx + slotW / 2;
+            var bx = cx - bW / 2;
             var yBar = padT + plotH - hBar;
             var isSel = (expCompareSelectedCarIdx === idx);
-            var dimAttr = (expCompareSelectedCarIdx !== null && !isSel) ? ' opacity="0.48"' : '';
-            var strokeAttr = isSel ? ' stroke="#ffffff" stroke-width="1.8"' : '';
+            var dimAttr = (expCompareSelectedCarIdx !== null && !isSel) ? ' opacity="0.45"' : '';
 
-            svg += '<rect x="' + (cx - bW / 2).toFixed(1) + '" y="' + yBar.toFixed(1) + '" width="' + bW.toFixed(1) + '" height="' + Math.max(2, hBar).toFixed(1) + '" rx="4" fill="' + s.color + '"' + dimAttr + strokeAttr + '/>';
-            svg += '<text x="' + cx.toFixed(1) + '" y="' + Math.max(11, yBar - 4).toFixed(1) + '" text-anchor="middle" fill="' + s.color + '" font-size="' + (isSel ? '10.5' : '9.2') + '" font-weight="800">' + fmtDec(val, 1) + '</text>';
+            if (metricKey === 'eur') {
+              /* Barra apilada en euros por tipo de combustible (Gasolina, Gasoil, GNC, Eléctrico) */
+              var curBottomY = padT + plotH;
+              fuelSegmentDefs.forEach(function (fd) {
+                var segVal = Number(bObj[fd.prop]) || 0;
+                if (segVal <= 0) return;
+                var segH = Math.max(2, (segVal / maxSingle) * plotH);
+                var segY = curBottomY - segH;
+                svg += '<rect x="' + bx.toFixed(1) + '" y="' + segY.toFixed(1) + '" width="' + bW.toFixed(1) + '" height="' + segH.toFixed(1) + '" rx="2" fill="' + fd.color + '"' + dimAttr + '/>';
+                curBottomY = segY;
+              });
+              yBar = curBottomY;
+              if (isSel) {
+                var totH = (padT + plotH) - yBar;
+                svg += '<rect x="' + (bx - 1).toFixed(1) + '" y="' + (yBar - 1).toFixed(1) + '" width="' + (bW + 2).toFixed(1) + '" height="' + (totH + 2).toFixed(1) + '" rx="4" fill="none" stroke="#ffffff" stroke-width="1.8"/>';
+              }
+            } else {
+              var barFill = metricKey === 'ev_eur' ? '#38bdf8' : (metricKey === 'fuel_eur' ? '#e59c6b' : s.color);
+              var strokeAttr = isSel ? ' stroke="#ffffff" stroke-width="1.8"' : '';
+              svg += '<rect x="' + bx.toFixed(1) + '" y="' + yBar.toFixed(1) + '" width="' + bW.toFixed(1) + '" height="' + Math.max(2, hBar).toFixed(1) + '" rx="4" fill="' + barFill + '"' + dimAttr + strokeAttr + '/>';
+            }
+
+            var topValLabel = isEuroMetric ? (fmtDec(val, 1) + '€') : fmtDec(val, 1);
+            var topValColor = (metricKey === 'eur') ? (isSel ? '#ffffff' : textColor) : (metricKey === 'ev_eur' ? '#38bdf8' : (metricKey === 'fuel_eur' ? '#e59c6b' : s.color));
+            svg += '<text x="' + cx.toFixed(1) + '" y="' + Math.max(11, yBar - 4).toFixed(1) + '" text-anchor="middle" fill="' + topValColor + '" font-size="' + (isSel ? '10.2' : '9.0') + '" font-weight="800">' + topValLabel + '</text>';
             svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle" fill="' + (isSel ? s.color : textColor) + '" font-size="9.5" font-weight="' + (isSel ? '800' : '600') + '">#' + (idx + 1) + '</text>';
 
-            /* Área táctil amplia para cada barra */
             var hitSlotX = padL + slotW * idx;
             svg += '<rect x="' + hitSlotX.toFixed(1) + '" y="' + padT + '" width="' + slotW.toFixed(1) + '" height="' + (plotH + 22) + '" fill="transparent" style="cursor:pointer;" data-exp-car-bar="' + idx + '" data-exp-bar-month="' + expCompareSelectedMonth + '"/>';
           });
         } else {
           /* MODO TODOS LOS MESES: barras agrupadas M1..Mn */
-          var maxVal = metricKey === 'eur' ? 50 : 20;
+          var maxVal = isEuroMetric ? 50 : 20;
           activeSeries.forEach(function (s) {
             for (var mi = 0; mi < maxMonths; mi++) {
               var mItem = s.months[mi];
@@ -5561,7 +5403,7 @@
             var yPos = padT + (plotH * g) / 4;
             var yVal = Math.round(maxVal * (1 - g / 4));
             svg += '<line x1="' + padL + '" y1="' + yPos.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yPos.toFixed(1) + '" stroke="' + gridColor + '" stroke-width="1"/>';
-            svg += '<text x="' + (padL - 5) + '" y="' + (yPos + 3).toFixed(1) + '" text-anchor="end" fill="' + textColor + '" font-size="9">' + fmtInt(yVal) + '</text>';
+            svg += '<text x="' + (padL - 5) + '" y="' + (yPos + 3).toFixed(1) + '" text-anchor="end" fill="' + textColor + '" font-size="9">' + fmtInt(yVal) + (isEuroMetric ? '€' : '') + '</text>';
           }
 
           var groupW = plotW / maxMonths;
@@ -5587,7 +5429,6 @@
               var strokeB = isBarSel ? ' stroke="#ffffff" stroke-width="1.4"' : '';
 
               svg += '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(2, hBar).toFixed(1) + '" rx="2.5" fill="' + s.color + '"' + dimB + strokeB + '/>';
-              /* Zona táctil por barra individual para mostrar el modelo al tocar */
               svg += '<rect x="' + (bx - 2).toFixed(1) + '" y="' + padT + '" width="' + (barW + 4).toFixed(1) + '" height="' + plotH + '" fill="transparent" style="cursor:pointer;" data-exp-car-bar="' + cIdx + '" data-exp-bar-month="' + (mIdx + 1) + '"/>';
             });
 
@@ -5600,7 +5441,31 @@
         svg += '</svg>';
         wrap.innerHTML = svg;
 
-        /* Leyenda interactiva con número #idx y media o valor del mes */
+        /* Leyenda de colores por combustible cuando se visualiza Total (€) de un mes seleccionado */
+        if (fuelKeyEl) {
+          if (showStackedFuelKey) {
+            var selMIdx = expCompareSelectedMonth - 1;
+            var presentFuels = fuelSegmentDefs.filter(function (fd) {
+              return activeSeries.some(function (s) { return (Number(s.months[selMIdx][fd.prop]) || 0) > 0; });
+            });
+            if (presentFuels.length > 0) {
+              fuelKeyEl.innerHTML = presentFuels.map(function (fd) {
+                return '<div class="exp-car-pill" style="cursor:default; padding: 3px 7px; font-size: 10.5px;">' +
+                  '<span class="legend-dot" style="background:' + fd.color + '; margin-right:0;"></span>' +
+                  '<span>' + fd.label + '</span>' +
+                '</div>';
+              }).join('');
+              fuelKeyEl.style.display = 'flex';
+            } else {
+              fuelKeyEl.style.display = 'none';
+            }
+          } else {
+            fuelKeyEl.style.display = 'none';
+            fuelKeyEl.innerHTML = '';
+          }
+        }
+
+        /* Leyenda interactiva por coche */
         var legendHtml = '';
         activeSeries.forEach(function (s, idx) {
           var tag = s.isCurrent ? ' (Actual)' : '';
@@ -5609,7 +5474,7 @@
             var mData = s.months[expCompareSelectedMonth - 1];
             statText = fmtDec(mData ? mData[metricKey] : 0, 2) + unitSuffix;
           } else {
-            var avgVal = metricKey === 'eur' ? s.avgEur : (metricKey === 'fuel' ? s.avgFuel : s.avgEv);
+            var avgVal = Number(s[avgProp]) || 0;
             statText = fmtDec(avgVal, 1) + unitSuffix + '/mes';
           }
           var selCls = (expCompareSelectedCarIdx === idx) ? ' selected' : '';
@@ -5623,7 +5488,7 @@
         });
         legendEl.innerHTML = legendHtml;
 
-        /* Detalle al tocar una barra: muestra el modelo completo del coche seleccionado */
+        /* Detalle al tocar una barra: muestra modelo completo, periodo y desglose en euros por combustible */
         if (detailEl) {
           if (expCompareSelectedCarIdx !== null && activeSeries[expCompareSelectedCarIdx]) {
             var selCar = activeSeries[expCompareSelectedCarIdx];
@@ -5634,26 +5499,37 @@
             var cTag = selCar.isCurrent ? ' (Actual)' : '';
             if (mEntry) {
               var pSpan = ' [' + formatShortES(mEntry.periodStart) + ' → ' + formatShortES(mEntry.periodEnd) + ']';
+              var fuelBreakdown = [];
+              fuelSegmentDefs.forEach(function (fd) {
+                var fv = Number(mEntry[fd.prop]) || 0;
+                if (fv > 0) {
+                  fuelBreakdown.push('<strong style="color:' + fd.color + ';">' + fd.label + ':</strong> ' + fmtDec(fv, 2) + ' €');
+                }
+              });
+              var extraEuroHtml = (isEuroMetric && fuelBreakdown.length > 0)
+                ? ('<br>' + fuelBreakdown.join(' · '))
+                : '';
               detailEl.innerHTML =
                 '🚘 <strong style="color:' + selCar.color + ';">' + escapeHtml(selCar.name) + cTag + '</strong>' +
-                ' · Mes ' + targetM + pSpan + ': <strong>' + fmtDec(mEntry[metricKey], 2) + unitSuffix + '</strong>';
+                ' · Mes ' + targetM + pSpan + ': <strong>' + fmtDec(mEntry[metricKey], 2) + unitSuffix + '</strong>' +
+                extraEuroHtml;
             } else {
               detailEl.innerHTML =
                 '🚘 <strong style="color:' + selCar.color + ';">' + escapeHtml(selCar.name) + cTag + '</strong>' +
-                ' · Media mensual: <strong>' + fmtDec(metricKey === 'eur' ? selCar.avgEur : (metricKey === 'fuel' ? selCar.avgFuel : selCar.avgEv), 2) + unitSuffix + '</strong>';
+                ' · Media mensual: <strong>' + fmtDec(Number(selCar[avgProp]) || 0, 2) + unitSuffix + '</strong>';
             }
             detailEl.style.display = 'block';
           } else if (expCompareSelectedMonth !== null) {
-            detailEl.innerHTML = '👆 Toca cualquier barra (<strong>#1 – #' + activeSeries.length + '</strong>) para ver el modelo de coche y su periodo.';
+            detailEl.innerHTML = '👆 Toca cualquier barra (<strong>#1 – #' + activeSeries.length + '</strong>) para ver el modelo de coche y su desglose en euros.';
             detailEl.style.display = 'block';
           } else {
-            detailEl.innerHTML = '👆 Toca cualquier barra para ver el <strong>modelo de coche</strong>, mes y consumo exacto.';
+            detailEl.innerHTML = '👆 Toca cualquier barra para ver el <strong>modelo de coche</strong>, mes y desglose en euros.';
             detailEl.style.display = 'block';
           }
         }
       }
 
-            /* ============================================================
+      /* ============================================================
          RENDERIZADO PESTAÑA 4: HISTÓRICOS
          ============================================================ */
       function renderHistoricos() {
@@ -6426,18 +6302,6 @@
         setExpenseTypeUI('electrico');
         on('seg-btn-gas', 'click', function () { setExpenseTypeUI('gasolina'); });
         on('seg-btn-ev', 'click', function () { setExpenseTypeUI('electrico'); });
-        on('btn-exp-fuel-scope', 'click', function () {
-          expFuelMonthScope = (expFuelMonthScope === 'current') ? 'all' : 'current';
-          expFuelMonthSelectedIdx = null;
-          renderExpensesFuelByMonthChart();
-        });
-        on('svg-chart-exp-fuel-months', 'click', function (e) {
-          var target = e.target.closest('[data-exp-fuel-month-idx]');
-          if (!target) return;
-          var idx = parseInt(target.getAttribute('data-exp-fuel-month-idx'), 10);
-          expFuelMonthSelectedIdx = (expFuelMonthSelectedIdx === idx) ? null : idx;
-          renderExpensesFuelByMonthChart();
-        });
         on('btn-toggle-exp-history', 'click', function () {
           showHistoricalExpenses = !showHistoricalExpenses;
           renderExpenses();
